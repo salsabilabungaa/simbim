@@ -127,7 +127,12 @@ class MahasiswaNewAccountSyncTest extends TestCase
             'topik' => 'Konsultasi KRS Semester Awal PSTI',
         ]);
 
-        // 2. Mahasiswa baru mengunggah & mengajukan draf skripsi awal ke Dosen Pembimbing
+        // 2. Mahasiswa memenuhi syarat skripsi (Semester 7 / SKS terpenuhi) dan mengunggah draf skripsi awal
+        PerwalianMahasiswa::where('mahasiswa_id', $mahasiswa->id)->update([
+            'semester_berjalan' => 7,
+            'sks_diambil' => 120,
+        ]);
+
         $draftFile = UploadedFile::fake()->createWithContent(
             'Proposal_Kiki_Bab1.txt',
             "## BAB I — PENDAHULUAN\n\n### 1.1 Latar Belakang\nPenelitian sistem adaptif untuk mahasiswa PSTI UPI."
@@ -187,11 +192,15 @@ class MahasiswaNewAccountSyncTest extends TestCase
             ->assertSee('Kiki Mahasiswa Baru')
             ->assertSee('Konsultasi KRS Semester Awal PSTI');
 
-        $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa'))
+        $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa', ['kategori' => 'akademik']))
             ->assertStatus(200)
             ->assertSee('Kiki Mahasiswa Baru')
-            ->assertSee('Dr. Pembimbing Baru PSTI')
             ->assertSee('Dr. Wali Baru PSTI');
+
+        $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa', ['kategori' => 'skripsi']))
+            ->assertStatus(200)
+            ->assertSee('Kiki Mahasiswa Baru')
+            ->assertSee('Dr. Pembimbing Baru PSTI');
     }
 
     public function test_validasi_pengajuan_awal_mahasiswa_menolak_dosen_tidak_valid_dan_guest(): void
@@ -330,5 +339,29 @@ class MahasiswaNewAccountSyncTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Dr. Wali Pengganti PSTI')
             ->assertDontSee('Dr. Wali Penetapan Admin PSTI');
+    }
+
+    public function test_mahasiswa_di_bawah_semester_7_tidak_dapat_mengajukan_skripsi(): void
+    {
+        $dosenPembimbing = User::factory()->dosen()->create();
+        $mahasiswaJunior = User::factory()->mahasiswa()->create();
+
+        PerwalianMahasiswa::factory()->create([
+            'mahasiswa_id' => $mahasiswaJunior->id,
+            'semester_berjalan' => 5,
+            'sks_diambil' => 85,
+        ]);
+
+        $response = $this->actingAs($mahasiswaJunior)->post(route('mahasiswa.bimbingan-skripsi.store-awal'), [
+            'dosen_pembimbing_id' => $dosenPembimbing->id,
+            'judul_skripsi' => 'Pengujian Pengajuan Skripsi Mahasiswa Semester 5',
+            'bab_aktif' => 'Bab I (Pendahuluan)',
+            'detail_agenda' => 'Pengajuan proposal skripsi.',
+        ]);
+
+        $response->assertSessionHas('error');
+        $this->assertDatabaseMissing('skripsi_dokumens', [
+            'mahasiswa_id' => $mahasiswaJunior->id,
+        ]);
     }
 }

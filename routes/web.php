@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AkreditasiController as AdminAkreditasiController;
 use App\Http\Controllers\Admin\BerandaController as AdminBerandaController;
 use App\Http\Controllers\Admin\MonitoringController as AdminMonitoringController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -60,9 +61,20 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // 3. Hak Akses Global: Pemantauan Data 4 Role
     Route::prefix('monitoring')->name('monitoring.')->group(function () {
         Route::get('/mahasiswa', [AdminMonitoringController::class, 'mahasiswa'])->name('mahasiswa');
+        Route::get('/mahasiswa/akademik', [AdminMonitoringController::class, 'mahasiswaAkademik'])->name('mahasiswa.akademik');
+        Route::get('/mahasiswa/skripsi', [AdminMonitoringController::class, 'mahasiswaSkripsi'])->name('mahasiswa.skripsi');
         Route::get('/dosen', [AdminMonitoringController::class, 'dosen'])->name('dosen');
         Route::get('/dewan-skripsi', [AdminMonitoringController::class, 'dewanSkripsi'])->name('dewan-skripsi');
         Route::get('/gkm', [AdminMonitoringController::class, 'gkm'])->name('gkm');
+    });
+
+    // 4. Kebutuhan Akreditasi: Riwayat Bimbingan Akademik, Riwayat Bimbingan Skripsi, Dokumen Skripsi
+    Route::prefix('akreditasi')->name('akreditasi.')->group(function () {
+        Route::get('/akademik', [AdminAkreditasiController::class, 'bimbinganAkademik'])->name('akademik');
+        Route::get('/skripsi', [AdminAkreditasiController::class, 'bimbinganSkripsi'])->name('skripsi');
+        Route::get('/dokumen-skripsi', [AdminAkreditasiController::class, 'dokumenSkripsi'])->name('dokumen-skripsi');
+        Route::get('/dokumen-skripsi/{dokumen}/download', [AdminAkreditasiController::class, 'downloadDokumen'])->name('dokumen-skripsi.download');
+        Route::get('/dokumen-skripsi/{dokumen}/preview', [AdminAkreditasiController::class, 'previewDokumen'])->name('dokumen-skripsi.preview');
     });
 });
 

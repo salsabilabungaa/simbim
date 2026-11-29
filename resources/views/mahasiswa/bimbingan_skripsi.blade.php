@@ -19,11 +19,33 @@
     </div>
 @endif
 
+@if (session('error'))
+    <div class="alert alert-danger d-flex align-items-center p-4 mb-5 shadow-sm">
+        <i class="fas fa-exclamation-triangle fs-3 text-danger me-3"></i>
+        <div class="fs-7 fw-bold">{{ session('error') }}</div>
+    </div>
+@endif
+
+@if (empty($is_eligible_skripsi))
+    <div class="alert alert-light-warning d-flex align-items-center p-4 mb-5 border-dashed border-warning rounded-3 shadow-sm">
+        <i class="fas fa-info-circle text-warning fs-2 me-3"></i>
+        <div class="fs-7 text-gray-800 fw-semibold">
+            <strong>Syarat Pengajuan Skripsi:</strong> Pengajuan bimbingan skripsi hanya diperuntukkan bagi mahasiswa aktif semester 7 ke atas atau yang telah memenuhi ketentuan SKS kelulusan Program Studi PSTI UPI.
+        </div>
+    </div>
+@endif
+
 <!-- Tombol Akses Ajukan Bimbingan Skripsi (Pojok Kanan Atas Konten) -->
 <div class="d-flex justify-content-end mb-6">
-    <button type="button" class="btn btn-primary fw-bolder px-5 py-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modal_ajukan_skripsi">
-        <i class="fas fa-calendar-plus fs-4 me-2"></i> Ajukan Bimbingan Skripsi
-    </button>
+    @if (! empty($is_eligible_skripsi))
+        <button type="button" class="btn btn-primary fw-bolder px-5 py-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modal_ajukan_skripsi">
+            <i class="fas fa-calendar-plus fs-4 me-2"></i> Ajukan Bimbingan Skripsi
+        </button>
+    @else
+        <button type="button" class="btn btn-secondary fw-bolder px-5 py-3 shadow-sm text-muted cursor-not-allowed" disabled title="Hanya untuk mahasiswa semester 7 ke atas / memenuhi SKS">
+            <i class="fas fa-lock fs-4 me-2 text-muted"></i> Ajukan Bimbingan Skripsi
+        </button>
+    @endif
 </div>
 
 <!-- 1. Ringkasan Kartu Statistik Skripsi (4 Cards) -->
