@@ -56,20 +56,40 @@
                     </a>
                 </div>
 
-                <!-- 3. Hak Akses Global 4 Role -->
+                <!-- 3. Pemantauan -->
                 <div class="menu-item">
                     <div class="menu-content pt-6 pb-2">
-                        <span class="menu-section text-muted text-uppercase fs-8 ls-1">Hak Akses Global (4 Role)</span>
+                        <span class="menu-section text-muted text-uppercase fs-8 ls-1">Pemantauan</span>
                     </div>
                 </div>
 
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('admin.monitoring.mahasiswa*') ? 'active' : '' }}" href="{{ route('admin.monitoring.mahasiswa') }}">
+                <!-- Data Mahasiswa (Dropdown: Bimbingan Akademik & Bimbingan Skripsi) -->
+                <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('admin.monitoring.mahasiswa*') ? 'here show' : '' }}">
+                    <span class="menu-link">
                         <span class="menu-icon">
                             <i class="fas fa-user-graduate fs-3 text-primary"></i>
                         </span>
                         <span class="menu-title">Data Mahasiswa</span>
-                    </a>
+                        <span class="menu-arrow"></span>
+                    </span>
+                    <div class="menu-sub menu-sub-accordion">
+                        <div class="menu-item">
+                            <a class="menu-link {{ request()->routeIs('admin.monitoring.mahasiswa.akademik*') || (request()->routeIs('admin.monitoring.mahasiswa') && request('tipe') === 'akademik') ? 'active' : '' }}" href="{{ route('admin.monitoring.mahasiswa.akademik') }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Bimbingan Akademik</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a class="menu-link {{ request()->routeIs('admin.monitoring.mahasiswa.skripsi*') || (request()->routeIs('admin.monitoring.mahasiswa') && request('tipe') === 'skripsi') ? 'active' : '' }}" href="{{ route('admin.monitoring.mahasiswa.skripsi') }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Bimbingan Skripsi</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="menu-item">
@@ -99,20 +119,41 @@
                     </a>
                 </div>
 
-                <!-- 4. Pengaturan Akun -->
-                <div class="menu-item">
-                    <div class="menu-content pt-6 pb-2">
-                        <span class="menu-section text-muted text-uppercase fs-8 ls-1">Pengaturan</span>
-                    </div>
-                </div>
-
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
+                <!-- Kebutuhan Akreditasi (Dropdown 3 Button: Riwayat Bimbingan Akademik, Riwayat Bimbingan Skripsi, Dokumen Skripsi) -->
+                <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('admin.akreditasi*') ? 'here show' : '' }}">
+                    <span class="menu-link">
                         <span class="menu-icon">
-                            <i class="fas fa-user-edit fs-3 text-warning"></i>
+                            <i class="fas fa-file-contract fs-3" style="color: #00A3FF;"></i>
                         </span>
-                        <span class="menu-title">Edit Profil Saya</span>
-                    </a>
+                        <span class="menu-title">Kebutuhan Akreditasi</span>
+                        <span class="menu-arrow"></span>
+                    </span>
+                    <div class="menu-sub menu-sub-accordion">
+                        <div class="menu-item">
+                            <a class="menu-link {{ request()->routeIs('admin.akreditasi.akademik*') ? 'active' : '' }}" href="{{ route('admin.akreditasi.akademik') }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Riwayat Bimbingan Akademik</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a class="menu-link {{ request()->routeIs('admin.akreditasi.skripsi*') ? 'active' : '' }}" href="{{ route('admin.akreditasi.skripsi') }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Riwayat Bimbingan Skripsi</span>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a class="menu-link {{ request()->routeIs('admin.akreditasi.dokumen*') ? 'active' : '' }}" href="{{ route('admin.akreditasi.dokumen-skripsi') }}">
+                                <span class="menu-bullet">
+                                    <span class="bullet bullet-dot"></span>
+                                </span>
+                                <span class="menu-title">Dokumen Skripsi</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
