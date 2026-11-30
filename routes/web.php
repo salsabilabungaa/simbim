@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AkreditasiController as AdminAkreditasiController;
+use App\Http\Controllers\Admin\ApiTokenController as AdminApiTokenController;
 use App\Http\Controllers\Admin\BerandaController as AdminBerandaController;
 use App\Http\Controllers\Admin\MonitoringController as AdminMonitoringController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -75,6 +76,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::get('/dokumen-skripsi', [AdminAkreditasiController::class, 'dokumenSkripsi'])->name('dokumen-skripsi');
         Route::get('/dokumen-skripsi/{dokumen}/download', [AdminAkreditasiController::class, 'downloadDokumen'])->name('dokumen-skripsi.download');
         Route::get('/dokumen-skripsi/{dokumen}/preview', [AdminAkreditasiController::class, 'previewDokumen'])->name('dokumen-skripsi.preview');
+    });
+
+    // 5. Integrasi API: Manajemen API Key
+    Route::prefix('api-keys')->name('api-keys.')->group(function () {
+        Route::get('/', [AdminApiTokenController::class, 'index'])->name('index');
+        Route::post('/', [AdminApiTokenController::class, 'store'])->name('store');
+        Route::patch('/{apiToken}/revoke', [AdminApiTokenController::class, 'revoke'])->name('revoke');
+        Route::delete('/{apiToken}', [AdminApiTokenController::class, 'destroy'])->name('destroy');
     });
 });
 

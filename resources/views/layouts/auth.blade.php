@@ -55,13 +55,8 @@
             <div class="w-100 mw-550px">
                 <!-- Top Brand Logo -->
                 <div class="text-center mb-8">
-<<<<<<< HEAD
-                    <a href="{{ url('/') }}" class="d-inline-flex flex-column align-items-center text-decoration-none mb-2">
-                        <img alt="Logo" src="{{ asset('assets/media/logos/logo-1.svg') }}" class="h-45px mb-2" />
-=======
                     <a href="{{ url('/') }}" class="d-inline-flex flex-column align-items-center text-decoration-none mb-3">
                         <img alt="BIMASTI - Universitas Pendidikan Indonesia" src="{{ asset('assets/media/logos/psti-logo.png') }}" class="h-60px mb-1" style="max-width: 270px; object-fit: contain;" />
->>>>>>> origin/main
                     </a>
                     <div class="d-flex justify-content-center align-items-center gap-2 mb-1">
                         <span class="badge badge-light-primary fw-bolder fs-7 px-3 py-1.5 text-uppercase ls-1">

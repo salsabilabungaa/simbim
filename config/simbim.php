@@ -13,4 +13,7 @@ return [
     'email_domain' => 'upi.edu',
     'lokasi' => 'Kampus Universitas Pendidikan Indonesia (UPI)',
     'ruang_prodi' => 'Gedung Prodi PSTI UPI Lt. 2',
+    'api' => [
+        'token' => env('SIMBIM_API_TOKEN'),
+    ],
 ];
