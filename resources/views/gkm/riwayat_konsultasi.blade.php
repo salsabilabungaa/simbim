@@ -4,16 +4,16 @@
 
 @section('content')
 <!-- Header Banner -->
-<div class="card card-flush pb-0 mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #1e1e2d 0%, #151521 55%, #1c2438 100%);">
+<div class="card card-flush pb-0 mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body pt-8 pb-8">
         <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-5">
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="badge badge-light-warning fw-bolder px-3 py-1 fs-8">
-                        <i class="fas fa-lock me-1 text-warning"></i> MODE VIEW ONLY — ARSIP TERKUNCI
+                        MODE VIEW ONLY — ARSIP TERKUNCI
                     </span>
                     <span class="badge badge-light-info fw-bolder px-3 py-1 fs-8">
-                        <i class="fas fa-university me-1 text-info"></i> {{ config('simbim.prodi') }} &mdash; {{ config('simbim.universitas') }}
+                        {{ config('simbim.prodi') }} &mdash; {{ config('simbim.universitas') }}
                     </span>
                 </div>
                 <h1 class="text-white fw-bolder fs-2x mb-2">Riwayat &amp; Log Konsultasi Perwalian</h1>
@@ -27,9 +27,6 @@
 
 <!-- Integrity Notice Bar -->
 <div class="notice d-flex bg-light-warning rounded border-warning border border-dashed mb-7 p-5">
-    <span class="svg-icon svg-icon-2tx svg-icon-warning me-4 mt-1">
-        <i class="fas fa-shield-alt fs-1 text-warning"></i>
-    </span>
     <div class="d-flex flex-stack flex-grow-1">
         <div class="fw-semibold">
             <h5 class="text-gray-900 fw-bolder mb-1">Akses Baca Saja (View-Only Audit Trail)</h5>
@@ -138,11 +135,11 @@
             <div class="col-md-6 d-flex justify-content-md-end gap-2">
                 @if (collect($filters)->filter()->isNotEmpty())
                     <a href="{{ route('gkm.riwayat-konsultasi') }}" class="btn btn-sm btn-light border fw-bold">
-                        <i class="fas fa-undo me-1"></i> Reset Filter
+                        Reset Filter
                     </a>
                 @endif
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder px-5">
-                    <i class="fas fa-filter me-1"></i> Tampilkan Log
+                    Tampilkan Log
                 </button>
             </div>
         </form>
@@ -158,7 +155,7 @@
         </div>
         <div class="card-toolbar">
             <span class="badge badge-light-warning fw-bolder fs-8 px-3 py-2">
-                <i class="fas fa-lock me-1 text-warning"></i> Read-Only Record
+                Read-Only Record
             </span>
         </div>
     </div>
@@ -188,7 +185,7 @@
                                     {{ $log->tanggal_konsultasi?->format('d M Y') ?? '-' }}
                                 </div>
                                 <div class="text-muted fs-8">
-                                    <i class="far fa-clock me-1 text-primary"></i>{{ $log->waktu_konsultasi ?? '-' }}
+                                    {{ $log->waktu_konsultasi ?? '-' }}
                                 </div>
                                 <span class="badge badge-light-dark fs-9 mt-1">{{ $log->metode }}</span>
                             </td>
@@ -219,7 +216,7 @@
                                 </div>
                                 @if ($log->lampiran_krs)
                                     <div class="text-muted fs-9 mt-1">
-                                        <i class="fas fa-paperclip me-1"></i>{{ $log->lampiran_krs }}
+                                        {{ $log->lampiran_krs }}
                                     </div>
                                 @endif
                             </td>
@@ -239,7 +236,6 @@
                     @empty
                         <tr>
                             <td colspan="7" class="text-center py-10 text-muted">
-                                <i class="fas fa-clipboard-check fs-2x mb-3 text-gray-400 d-block"></i>
                                 Belum ada log konsultasi bimbingan akademik yang cocok dengan kriteria pencarian.
                             </td>
                         </tr>

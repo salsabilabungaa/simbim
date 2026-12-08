@@ -17,7 +17,7 @@
             </div>
             <div class="flex-shrink-0">
                 <button type="button" class="btn btn-primary fw-bolder shadow-sm" data-bs-toggle="modal" data-bs-target="#modalBuatApiKey">
-                    <i class="fas fa-plus me-2"></i> Buat API Key
+                    Buat API Key
                 </button>
             </div>
         </div>
@@ -28,19 +28,18 @@
 <div class="card card-flush shadow-sm mb-6">
     <div class="card-header border-0 pt-6">
         <h3 class="card-title fw-bolder" style="color: #1B2A4A;">
-            <i class="fas fa-key me-2" style="color: #00A3FF;"></i> Daftar API Key
+            Daftar API Key
         </h3>
     </div>
     <div class="card-body pt-0">
         @if ($tokens->isEmpty())
             <div class="text-center py-12">
                 <div class="mb-3">
-                    <i class="fas fa-key fs-3x text-gray-300"></i>
                 </div>
                 <div class="fw-bolder text-gray-700 fs-6 mb-1">Belum Ada API Key</div>
                 <div class="text-muted fs-7 mb-5">Klik tombol <strong>Buat API Key Baru</strong> untuk mulai mengintegrasikan sistem</div>
                 <button type="button" class="btn btn-sm btn-primary fw-bolder" data-bs-toggle="modal" data-bs-target="#modalBuatApiKey">
-                    <i class="fas fa-plus me-1"></i> Buat API Key Baru
+                    Buat API Key Baru
                 </button>
             </div>
         @else
@@ -91,7 +90,7 @@
                                         data-kt-menu-placement="bottom-end"
                                         title="Aksi"
                                     >
-                                        <i class="fas fa-bars fs-5"></i>
+                                        <i class="fas fa-ellipsis-v fs-5"></i>
                                     </button>
                                     <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-150px py-3" data-kt-menu="true">
                                         @if ($token->isUsable())
@@ -100,7 +99,7 @@
                                                     @csrf
                                                     @method('PATCH')
                                                     <button type="submit" class="menu-link px-3 w-100 border-0 bg-transparent text-start text-warning fw-bolder">
-                                                        <i class="fas fa-ban text-warning me-2"></i> Cabut
+                                                        Cabut
                                                     </button>
                                                 </form>
                                             </div>
@@ -110,7 +109,7 @@
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="menu-link px-3 w-100 border-0 bg-transparent text-start text-danger fw-bolder">
-                                                    <i class="fas fa-trash text-danger me-2"></i> Hapus
+                                                    Hapus
                                                 </button>
                                             </form>
                                         </div>
@@ -130,7 +129,7 @@
     <div class="card-header border-0 pt-6">
         <div>
             <h3 class="card-title fw-bolder mb-1" style="color: #1B2A4A;">
-                <i class="fas fa-plug me-2" style="color: #00A3FF;"></i> Referensi Endpoint API v1
+                Referensi Endpoint API v1
             </h3>
             <span class="text-muted fs-7">
                 Sertakan header <code>Accept: application/json</code> dan <code>Authorization: Bearer &lt;API_KEY&gt;</code> di setiap permintaan.
@@ -161,7 +160,7 @@
                             </td>
                             <td class="text-end pe-3">
                                 <button type="button" class="btn btn-sm btn-light-primary fw-bolder" onclick="copyTextValue('endpointUrl{{ $idx }}', this, 'Salin')">
-                                    <i class="fas fa-copy me-1"></i> Salin
+                                    Salin
                                 </button>
                             </td>
                         </tr>
@@ -180,7 +179,7 @@
                 @csrf
                 <div class="modal-header">
                     <h4 class="modal-title fw-bolder" id="modalBuatApiKeyLabel" style="color: #1B2A4A;">
-                        <i class="fas fa-key me-2 text-primary"></i> Buat API Key Baru
+                        Buat API Key Baru
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
@@ -228,7 +227,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light fw-bolder" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-primary fw-bolder">
-                        <i class="fas fa-key me-2"></i> Generate API Key
+                        Generate API Key
                     </button>
                 </div>
             </form>
@@ -246,7 +245,7 @@
             <div class="modal-content">
                 <div class="modal-header bg-light-success">
                     <h4 class="modal-title fw-bolder text-success" id="modalHasilApiKeyLabel">
-                        <i class="fas fa-check-circle me-2 text-success"></i> API Key Berhasil Dibuat
+                        API Key Berhasil Dibuat
                     </h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
@@ -267,13 +266,12 @@
                                 readonly
                             >
                             <button type="button" class="btn btn-primary fw-bolder" onclick="copyTextValue('generatedApiKeyInput', this, 'Salin')">
-                                <i class="fas fa-copy me-1"></i> Salin
+                                Salin
                             </button>
                         </div>
                     </div>
 
                     <div class="notice d-flex bg-light-warning rounded border-warning border border-dashed p-4">
-                        <i class="fas fa-exclamation-triangle fs-3 text-warning me-3 mt-1"></i>
                         <div class="fs-7 text-gray-800">
                             Segera salin dan simpan API Key ini. Demi keamanan, <strong>API Key hanya ditampilkan satu kali</strong> dan tidak dapat dilihat kembali setelah popup ini ditutup.
                         </div>
@@ -281,7 +279,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary fw-bolder w-100" data-bs-dismiss="modal">
-                        <i class="fas fa-check me-2"></i> Selesai
+                        Selesai
                     </button>
                 </div>
             </div>
@@ -299,9 +297,9 @@
         }
         navigator.clipboard.writeText(el.value).then(() => {
             if (btn) {
-                btn.innerHTML = '<i class="fas fa-check me-1"></i> Tersalin!';
+                btn.innerHTML = 'Tersalin!';
                 setTimeout(() => {
-                    btn.innerHTML = '<i class="fas fa-copy me-1"></i> ' + defaultLabel;
+                    btn.innerHTML = '' + defaultLabel;
                 }, 2000);
             }
         });

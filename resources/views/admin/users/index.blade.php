@@ -15,10 +15,10 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('admin.users.create') }}" class="btn btn-primary fw-bolder">
-                    <i class="fas fa-user-plus me-1"></i> Tambah Akun Manual
+                    Tambah Akun Manual
                 </a>
                 <a href="{{ route('admin.users.import-form') }}" class="btn btn-success fw-bolder">
-                    <i class="fas fa-file-excel me-1"></i> Import Excel / CSV
+                    Import Excel / CSV
                 </a>
             </div>
         </div>
@@ -31,7 +31,7 @@
     @endphp
     <div class="alert alert-dismissible bg-light-{{ $res['imported_count'] > 0 ? 'success' : 'danger' }} border border-{{ $res['imported_count'] > 0 ? 'success' : 'danger' }} border-dashed p-6 mb-6">
         <h4 class="text-{{ $res['imported_count'] > 0 ? 'success' : 'danger' }} fw-bolder mb-2">
-            <i class="fas fa-info-circle me-2"></i> Laporan Hasil Import Akun
+            Laporan Hasil Import Akun
         </h4>
         <div class="d-flex flex-wrap gap-4 mb-3">
             <div class="badge badge-light-primary fs-7 p-2 px-3">
@@ -108,17 +108,14 @@
                     </select>
                 </div>
                 <div class="position-relative">
-                    <span class="position-absolute top-50 translate-middle-y ms-3 text-gray-500">
-                        <i class="fas fa-search fs-6"></i>
-                    </span>
                     <input type="text" name="search" value="{{ request('search') }}" 
-                           class="form-control form-control-solid form-control-sm ps-10 w-220px" 
+                           class="form-control form-control-solid form-control-sm w-220px" 
                            placeholder="Cari nama, email, NIM / NIP..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if (request('search') || request('role'))
                     <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-light" title="Reset filter">
-                        <i class="fas fa-undo"></i>
+                        Reset
                     </a>
                 @endif
             </form>
@@ -210,11 +207,10 @@
                         <tr>
                             <td colspan="7" class="text-center py-10">
                                 <div class="d-flex flex-column align-items-center">
-                                    <i class="fas fa-user-slash fs-3x text-muted mb-3"></i>
                                     <div class="text-gray-600 fw-bold fs-6">Tidak ditemukan pengguna</div>
                                     <div class="text-muted fs-7 mb-4">Coba ubah kata kunci pencarian atau filter peran akun.</div>
                                     <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-primary">
-                                        <i class="fas fa-plus me-1"></i> Tambah Akun Baru
+                                        Tambah Akun Baru
                                     </a>
                                 </div>
                             </td>

@@ -1,8 +1,8 @@
 <div id="kt_aside" class="aside aside-dark aside-hoverable" data-kt-drawer="true" data-kt-drawer-name="aside" data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true" data-kt-drawer-width="{default:'200px', '300px': '250px'}" data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_aside_mobile_toggle">
     <div class="aside-logo flex-column-auto" id="kt_aside_logo">
         <a href="{{ route('dosen.beranda') }}" class="d-flex align-items-center">
-            <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-logo.png') }}" class="psti-brand-logo logo-default bg-white rounded px-2 py-1 me-2" />
-            <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-logo.png') }}" class="psti-brand-icon logo-minimize bg-white rounded p-1 d-none" />
+            <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="psti-brand-icon logo-default me-2" />
+            <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="psti-brand-icon logo-minimize d-none" />
             <span class="badge badge-navy fw-bolder fs-8 px-2 py-1 logo-default">DOSEN</span>
         </a>
         <div id="kt_aside_toggle" class="btn btn-icon w-auto px-0 btn-active-color-primary aside-toggle" data-kt-toggle="true" data-kt-toggle-state="active" data-kt-toggle-target="body" data-kt-toggle-name="aside-minimize">
@@ -27,16 +27,6 @@
                 <!-- 1. Beranda -->
                 <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('dosen.beranda*') ? 'active' : '' }}" href="{{ route('dosen.beranda') }}">
-                        <span class="menu-icon">
-                            <span class="svg-icon svg-icon-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <rect x="2" y="2" width="9" height="9" rx="2" fill="black" />
-                                    <rect opacity="0.3" x="13" y="2" width="9" height="9" rx="2" fill="black" />
-                                    <rect opacity="0.3" x="13" y="13" width="9" height="9" rx="2" fill="black" />
-                                    <rect opacity="0.3" x="2" y="13" width="9" height="9" rx="2" fill="black" />
-                                </svg>
-                            </span>
-                        </span>
                         <span class="menu-title">Beranda</span>
                     </a>
                 </div>
@@ -44,9 +34,6 @@
                 <!-- 2. Bimbingan (Dropdown: Mahasiswa Bimbingan & Pengajuan Bimbingan) -->
                 <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('dosen.bimbingan*') ? 'here show' : '' }}">
                     <span class="menu-link">
-                        <span class="menu-icon">
-                            <i class="fas fa-chalkboard-teacher fs-3"></i>
-                        </span>
                         <span class="menu-title">Bimbingan</span>
                         <span class="menu-arrow"></span>
                     </span>
@@ -73,22 +60,11 @@
                 <!-- 3. Riwayat Bimbingan -->
                 <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('dosen.riwayat-bimbingan*') ? 'active' : '' }}" href="{{ route('dosen.riwayat-bimbingan') }}">
-                        <span class="menu-icon">
-                            <i class="fas fa-history fs-3"></i>
-                        </span>
                         <span class="menu-title">Riwayat Bimbingan</span>
                     </a>
                 </div>
 
-                <!-- 4. Edit Profil -->
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
-                        <span class="menu-icon">
-                            <i class="fas fa-user-edit fs-3 text-warning"></i>
-                        </span>
-                        <span class="menu-title">Edit Profil Saya</span>
-                    </a>
-                </div>
+
             </div>
         </div>
     </div>

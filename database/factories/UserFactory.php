@@ -26,7 +26,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'email' => fake()->unique()->userName().'@gmail.com',
             'role' => 'mahasiswa',
             'nomor_induk' => (string) fake()->unique()->numerify('2108107######'),
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',

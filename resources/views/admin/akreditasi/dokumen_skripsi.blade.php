@@ -21,10 +21,10 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 <a href="{{ route('gkm.ekspor.pdf') }}" class="btn btn-sm btn-light-primary fw-bolder shadow-sm">
-                    <i class="fas fa-file-pdf me-1"></i> Ekspor PDF
+                    Ekspor PDF
                 </a>
-                <a href="{{ route('gkm.ekspor.excel') }}" class="btn btn-sm fw-bolder text-white shadow-sm" style="background-color: #1B2A4A;">
-                    <i class="fas fa-file-excel me-1 text-white"></i> Ekspor Excel
+                <a href="{{ route('gkm.ekspor.excel') }}" class="btn btn-sm btn-primary fw-bolder shadow-sm">
+                    Ekspor Excel
                 </a>
             </div>
         </div>
@@ -77,13 +77,12 @@
         <form action="{{ route('admin.akreditasi.dokumen-skripsi') }}" method="GET" class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div class="d-flex align-items-center gap-2">
                 <span class="fw-bolder fs-7 text-gray-700">
-                    <i class="fas fa-folder-open text-primary me-1"></i> Repositori Naskah Skripsi PSTI UPI
+                    Repositori Naskah Skripsi PSTI UPI
                 </span>
             </div>
             <div class="d-flex align-items-center gap-2">
                 <div class="position-relative">
-                    <i class="fas fa-search position-absolute top-50 translate-middle-y ms-3 text-gray-400"></i>
-                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid ps-9 w-260px" placeholder="Cari judul / mahasiswa / dosen..." />
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-260px" placeholder="Cari judul / mahasiswa / dosen..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if($search !== '')
@@ -98,7 +97,7 @@
 <div class="card card-flush shadow-sm">
     <div class="card-header pt-6">
         <h3 class="card-title fw-bolder" style="color: #1B2A4A;">
-            <i class="fas fa-file-alt me-2" style="color: #00A3FF;"></i> Daftar Dokumen Skripsi Mahasiswa
+            Daftar Dokumen Skripsi Mahasiswa
         </h3>
     </div>
     <div class="card-body pt-0">
@@ -124,7 +123,7 @@
                                         {{ $doc['judul_skripsi'] }}
                                     </span>
                                     <span class="fs-8 text-muted">
-                                        <i class="fas fa-file-pdf me-1 text-danger"></i> {{ $doc['nama_file'] }} ({{ $doc['ukuran'] }})
+                                        {{ $doc['nama_file'] }} ({{ $doc['ukuran'] }})
                                     </span>
                                 </div>
                             </td>
@@ -136,7 +135,7 @@
                             </td>
                             <td>
                                 <span class="fw-bold fs-7" style="color: #1B2A4A;">
-                                    <i class="fas fa-user-tie me-1" style="color: #00A3FF;"></i> {{ $doc['dosen_pembimbing'] }}
+                                    {{ $doc['dosen_pembimbing'] }}
                                 </span>
                             </td>
                             <td>
@@ -169,7 +168,7 @@
                                         <div class="modal-content text-start">
                                             <div class="modal-header">
                                                 <h4 class="modal-title fw-bolder" style="color: #1B2A4A;">
-                                                    <i class="fas fa-file-pdf text-danger me-2"></i> Pratinjau Dokumen Skripsi
+                                                    Pratinjau Dokumen Skripsi
                                                 </h4>
                                                 <div class="btn btn-icon btn-sm btn-active-light-primary ms-2" data-bs-dismiss="modal">
                                                     <i class="fas fa-times fs-4"></i>
@@ -197,7 +196,7 @@
                                                         <div class="col-md-6">
                                                             <div class="text-muted fs-8">Status Kelayakan / ACC:</div>
                                                             <div class="fw-bolder fs-7 text-primary">
-                                                                <i class="fas fa-check-circle text-primary me-1"></i> Selesai Disetujui (ACC)
+                                                                Selesai Disetujui (ACC)
                                                             </div>
                                                         </div>
                                                     </div>
@@ -206,7 +205,7 @@
                                                 <div class="border rounded-3 p-4 bg-white" style="min-height: 200px;">
                                                     <div class="d-flex align-items-center justify-content-between pb-3 border-bottom mb-3">
                                                         <span class="fw-bolder fs-7" style="color: #1B2A4A;">
-                                                            <i class="fas fa-align-left me-1" style="color: #00A3FF;"></i> Abstrak &amp; Ringkasan Naskah
+                                                            Abstrak &amp; Ringkasan Naskah
                                                         </span>
                                                         <span class="badge fw-bold fs-8" style="background-color: #e1f0ff; color: #0284c7;">Dokumen Akreditasi Tervalidasi</span>
                                                     </div>
@@ -218,8 +217,8 @@
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Tutup</button>
                                                 @if(!empty($doc['is_db']))
-                                                    <a href="{{ route('admin.akreditasi.dokumen-skripsi.download', $doc['id']) }}" class="btn btn-sm fw-bolder text-white" style="background-color: #1B2A4A;">
-                                                        <i class="fas fa-download me-1 text-white"></i> Unduh Naskah
+                                                    <a href="{{ route('admin.akreditasi.dokumen-skripsi.download', $doc['id']) }}" class="btn btn-sm btn-primary fw-bolder">
+                                                        Unduh Naskah
                                                     </a>
                                                 @endif
                                             </div>
@@ -231,7 +230,6 @@
                     @empty
                         <tr>
                             <td colspan="7" class="text-center py-8 text-muted fw-bold">
-                                <i class="fas fa-folder-open fs-2x mb-3 d-block text-muted"></i>
                                 Tidak ditemukan berkas dokumen skripsi pada kata kunci pencarian.
                             </td>
                         </tr>

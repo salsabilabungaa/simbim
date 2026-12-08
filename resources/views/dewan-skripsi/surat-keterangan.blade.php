@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
     <link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/css/simbim-theme.css') }}?v={{ @filemtime(public_path('assets/css/simbim-theme.css')) }}" rel="stylesheet" type="text/css" />
     <style>
         body {
             background-color: #f5f8fa;
@@ -47,10 +48,10 @@
     <div class="container py-4 no-print text-center">
         <div class="d-inline-flex gap-2">
             <a href="{{ route('dewan-skripsi.verifikasi-pasca-sidang') }}" class="btn btn-light fw-bold">
-                <i class="fas fa-arrow-left me-1"></i> Kembali ke Verifikasi Pasca-Sidang
+                Kembali ke Verifikasi Pasca-Sidang
             </a>
             <button onclick="window.print()" class="btn btn-primary fw-bolder">
-                <i class="fas fa-print me-1"></i> Cetak Dokumen SKL (Print / PDF)
+                Cetak Dokumen SKL (Print / PDF)
             </button>
         </div>
     </div>

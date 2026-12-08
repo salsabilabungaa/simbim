@@ -53,12 +53,12 @@ class AuthenticationTest extends TestCase
     public function test_pengguna_dapat_login_dengan_email(): void
     {
         $user = User::factory()->create([
-            'email' => 'auth_test_user@simbim.ac.id',
+            'email' => 'auth_test_user@gmail.com',
             'password' => 'password123',
         ]);
 
         $response = $this->post('/login', [
-            'login' => 'auth_test_user@simbim.ac.id',
+            'login' => 'auth_test_user@gmail.com',
             'password' => 'password123',
         ]);
 
@@ -85,12 +85,12 @@ class AuthenticationTest extends TestCase
     public function test_login_gagal_jika_password_salah(): void
     {
         $user = User::factory()->create([
-            'email' => 'test@simbim.ac.id',
+            'email' => 'test@gmail.com',
             'password' => 'password123',
         ]);
 
         $response = $this->from('/login')->post('/login', [
-            'login' => 'test@simbim.ac.id',
+            'login' => 'test@gmail.com',
             'password' => 'wrong-password',
         ]);
 
@@ -101,7 +101,7 @@ class AuthenticationTest extends TestCase
     public function test_login_mahasiswa_simbim_diarahkan_ke_dashboard_mahasiswa(): void
     {
         $response = $this->post('/login', [
-            'login' => 'mahasiswa@simbim.ac.id',
+            'login' => 'mahasiswa@gmail.com',
             'password' => 'password',
         ]);
 
@@ -125,7 +125,7 @@ class AuthenticationTest extends TestCase
     public function test_login_dosen_simbim_diarahkan_ke_dashboard_dosen(): void
     {
         $response = $this->post('/login', [
-            'login' => 'dosen@simbim.ac.id',
+            'login' => 'dosen@gmail.com',
             'password' => 'password',
         ]);
 
@@ -149,7 +149,7 @@ class AuthenticationTest extends TestCase
     public function test_login_dewan_skripsi_simbim_diarahkan_ke_dashboard_dewan_skripsi(): void
     {
         User::updateOrCreate(
-            ['email' => 'dskripsi@simbim.ac.id'],
+            ['email' => 'dskripsi@gmail.com'],
             [
                 'name' => 'Dewan Skripsi',
                 'role' => 'dewan_skripsi',
@@ -159,7 +159,7 @@ class AuthenticationTest extends TestCase
         );
 
         $response = $this->post('/login', [
-            'login' => 'dskripsi@simbim.ac.id',
+            'login' => 'dskripsi@gmail.com',
             'password' => 'password',
         ]);
 
@@ -171,7 +171,7 @@ class AuthenticationTest extends TestCase
 
     public function test_dosen_mencoba_akses_halaman_mahasiswa_dialihkan_ke_dashboard_dosen(): void
     {
-        $dosen = User::where('email', 'dosen@simbim.ac.id')->first()
+        $dosen = User::where('email', 'dosen@gmail.com')->first()
             ?? User::factory()->dosen()->create();
 
         $response = $this->actingAs($dosen)->get('/mahasiswa/beranda');
@@ -181,7 +181,7 @@ class AuthenticationTest extends TestCase
 
     public function test_mahasiswa_mencoba_akses_halaman_dosen_dialihkan_ke_dashboard_mahasiswa(): void
     {
-        $mahasiswa = User::where('email', 'mahasiswa@simbim.ac.id')->first()
+        $mahasiswa = User::where('email', 'mahasiswa@gmail.com')->first()
             ?? User::factory()->mahasiswa()->create();
 
         $response = $this->actingAs($mahasiswa)->get('/dosen/beranda');
@@ -192,12 +192,12 @@ class AuthenticationTest extends TestCase
     public function test_dosen_login_diarahkan_ke_dashboard_dosen(): void
     {
         $dosen = User::factory()->dosen()->create([
-            'email' => 'dosen_auth_test_custom@simbim.ac.id',
+            'email' => 'dosen_auth_test_custom@gmail.com',
             'password' => 'password123',
         ]);
 
         $response = $this->post('/login', [
-            'login' => 'dosen_auth_test_custom@simbim.ac.id',
+            'login' => 'dosen_auth_test_custom@gmail.com',
             'password' => 'password123',
         ]);
 

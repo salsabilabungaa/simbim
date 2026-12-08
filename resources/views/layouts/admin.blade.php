@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <base href="{{ url('/') }}/">
-    <title>@yield('title', 'Panel Administrator') — BIMASTI UPI</title>
+    <title>@yield('title', 'Panel Administrator') — BIMASTI</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
     <link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ asset('assets/css/simbim-theme.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/css/simbim-theme.css') }}?v={{ @filemtime(public_path('assets/css/simbim-theme.css')) }}" rel="stylesheet" type="text/css" />
     @stack('styles')
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
@@ -26,9 +26,6 @@
                         <div id="kt_content_container" class="container-xxl">
                             @if (session('success'))
                                 <div class="alert alert-dismissible bg-light-success d-flex flex-column flex-sm-row p-5 mb-7 border border-success border-dashed">
-                                    <span class="svg-icon svg-icon-2hx svg-icon-success me-4 mb-5 mb-sm-0">
-                                        <i class="fas fa-check-circle fs-1 text-success"></i>
-                                    </span>
                                     <div class="d-flex flex-column pe-0 pe-sm-10 justify-content-center">
                                         <h5 class="mb-1 text-success fw-bolder">Berhasil!</h5>
                                         <span class="text-gray-800 fs-6">{{ session('success') }}</span>
@@ -41,9 +38,6 @@
 
                             @if (session('error'))
                                 <div class="alert alert-dismissible bg-light-danger d-flex flex-column flex-sm-row p-5 mb-7 border border-danger border-dashed">
-                                    <span class="svg-icon svg-icon-2hx svg-icon-danger me-4 mb-5 mb-sm-0">
-                                        <i class="fas fa-exclamation-triangle fs-1 text-danger"></i>
-                                    </span>
                                     <div class="d-flex flex-column pe-0 pe-sm-10 justify-content-center">
                                         <h5 class="mb-1 text-danger fw-bolder">Perhatian / Gagal!</h5>
                                         <span class="text-gray-800 fs-6">{{ session('error') }}</span>

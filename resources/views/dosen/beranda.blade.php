@@ -5,22 +5,22 @@
 
 @section('content')
 <!-- 1. Hero Greeting Banner Dosen -->
-<div class="card mb-7 shadow-sm border-0 overflow-hidden" style="background: linear-gradient(135deg, #1e1e2d 0%, #151521 50%, #222736 100%);">
+<div class="card mb-7 shadow-sm border-0 overflow-hidden" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body p-7 p-lg-9 position-relative">
         <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between position-relative z-index-1">
             <div class="mb-4 mb-lg-0">
                 <div class="d-flex align-items-center mb-2 flex-wrap gap-2">
                     <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        <i class="fas fa-chalkboard-teacher me-1 text-primary"></i> {{ $dosen['jabatan'] }}
+                        {{ $dosen['jabatan'] }}
                     </span>
                     <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        <i class="fas fa-graduation-cap me-1 text-primary"></i> Program Studi {{ $dosen['program_studi'] }}
+                        Program Studi {{ $dosen['program_studi'] }}
                     </span>
                     <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        <i class="fas fa-map-marker-alt me-1 text-primary"></i> {{ $dosen['ruangan'] }}
+                        {{ $dosen['ruangan'] }}
                     </span>
                     <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        <i class="fas fa-check-circle me-1 text-primary"></i> {{ $dosen['status_hadir'] }}
+                        {{ $dosen['status_hadir'] }}
                     </span>
                 </div>
                 <h1 class="text-white fw-bolder fs-2x mb-1">
@@ -33,7 +33,7 @@
             </div>
             <!-- <div class="d-flex align-items-center gap-3">
                 <button type="button" class="btn btn-sm btn-primary fw-bolder shadow-sm px-4 py-3" onclick="#">
-                    <i class="fas fa-calendar-plus me-1"></i> Atur Jadwal Konsultasi
+                    Atur Jadwal Konsultasi
                 </button>
             </div> -->
         </div>
@@ -49,11 +49,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">BIMBINGAN SKRIPSI</span>
-                        <div class="symbol symbol-45px bg-light-primary">
-                            <span class="symbol-label">
-                                <i class="fas fa-book-reader text-primary fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['mahasiswa_skripsi'] }}</span>
@@ -63,7 +58,6 @@
                 </div>
                 <div class="pt-4 border-top border-gray-200 d-flex justify-content-between align-items-center mt-3">
                     <span class="badge badge-light-primary fw-bolder fs-8">Pembimbing Utama</span>
-                    <i class="fas fa-arrow-right text-gray-400 fs-7"></i>
                 </div>
             </div>
         </div>
@@ -76,11 +70,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">MAHASISWA PERWALIAN</span>
-                        <div class="symbol symbol-45px bg-light-primary">
-                            <span class="symbol-label">
-                                <i class="fas fa-user-friends text-primary fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['mahasiswa_perwalian'] }}</span>
@@ -90,7 +79,6 @@
                 </div>
                 <div class="pt-4 border-top border-gray-200 d-flex justify-content-between align-items-center mt-3">
                     <span class="badge badge-light-primary fw-bolder fs-8">Dosen Wali (DPA)</span>
-                    <i class="fas fa-arrow-right text-gray-400 fs-7"></i>
                 </div>
             </div>
         </div>
@@ -103,11 +91,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">MENUNGGU REVIEW</span>
-                        <div class="symbol symbol-45px bg-light-warning">
-                            <span class="symbol-label">
-                                <i class="fas fa-file-signature text-warning fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-warning me-2">{{ $statistik['menunggu_review'] }}</span>
@@ -117,7 +100,6 @@
                 </div>
                 <div class="pt-4 border-top border-gray-200 d-flex justify-content-between align-items-center mt-3">
                     <span class="badge badge-light-warning fw-bolder fs-8">Perlu Respon</span>
-                    <i class="fas fa-arrow-right text-gray-400 fs-7"></i>
                 </div>
             </div>
         </div>
@@ -130,11 +112,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">JADWAL PEKAN INI</span>
-                        <div class="symbol symbol-45px bg-light-primary">
-                            <span class="symbol-label">
-                                <i class="fas fa-calendar-check text-primary fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['sesi_pekan_ini'] }}</span>
@@ -144,7 +121,6 @@
                 </div>
                 <div class="pt-4 border-top border-gray-200 d-flex justify-content-between align-items-center mt-3">
                     <span class="badge badge-light-primary fw-bolder fs-8">Terorganisir</span>
-                    <i class="fas fa-arrow-right text-gray-400 fs-7"></i>
                 </div>
             </div>
         </div>
@@ -156,7 +132,6 @@
     <div class="card-header border-0 pt-6">
         <div class="card-title">
             <div class="d-flex align-items-center">
-                <i class="fas fa-users-cog text-primary fs-3 me-3"></i>
                 <div class="d-flex flex-column">
                     <h3 class="fw-bolder text-dark fs-5 mb-0">Daftar Mahasiswa Bimbingan & Perwalian</h3>
                     <span class="text-muted fs-8">Kelola kemajuan draf skripsi serta status studi mahasiswa perwalian</span>
@@ -167,12 +142,12 @@
             <ul class="nav nav-pills nav-pills-sm nav-light">
                 <li class="nav-item">
                     <a class="nav-link btn btn-active-light-primary fw-bolder px-4 me-2 active" data-bs-toggle="tab" href="#kt_tab_skripsi">
-                        <i class="fas fa-book-reader me-1 text-primary"></i> Mahasiswa Skripsi ({{ count($mahasiswa_bimbingan) }})
+                        Mahasiswa Skripsi ({{ count($mahasiswa_bimbingan) }})
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link btn btn-active-light-primary fw-bolder px-4" data-bs-toggle="tab" href="#kt_tab_perwalian">
-                        <i class="fas fa-user-friends me-1 text-primary"></i> Perwalian / DPA ({{ count($mahasiswa_perwalian) }})
+                        Perwalian / DPA ({{ count($mahasiswa_perwalian) }})
                     </a>
                 </li>
             </ul>
@@ -237,11 +212,11 @@
                                     <td class="text-end pe-4">
                                         @if (! empty($mhs['dokumen_id']))
                                             <a href="{{ route('dosen.bimbingan.skripsi.show', $mhs['dokumen_id']) }}" class="btn btn-sm btn-light-primary fw-bolder fs-8 py-2 px-3">
-                                                <i class="fas fa-comments me-1"></i> Review &amp; Diskusi
+                                                Review &amp; Diskusi
                                             </a>
                                         @else
                                             <a href="{{ route('dosen.bimbingan.mahasiswa') }}" class="btn btn-sm btn-light-primary fw-bolder fs-8 py-2 px-3">
-                                                <i class="fas fa-external-link-alt me-1"></i> Review
+                                                Review
                                             </a>
                                         @endif
                                     </td>
@@ -303,7 +278,7 @@
                                     </td>
                                     <td class="text-end pe-4">
                                         <button type="button" class="btn btn-sm btn-light-primary fw-bolder fs-8 py-2 px-3" onclick="Swal.fire({icon: 'primary', title: 'Data Akademik Mahasiswa', text: 'KHS dan KRS mahasiswa perwalian {{ $perwalian['nama'] }} akan terintegrasi pada modul berikutnya.', confirmButtonText: 'Tutup', customClass: {confirmButton: 'btn btn-primary'}})">
-                                            <i class="fas fa-eye me-1"></i> Detail
+                                            Detail
                                         </button>
                                     </td>
                                 </tr>
@@ -328,7 +303,7 @@
             <div class="card-header border-0 pt-6">
                 <h3 class="card-title align-items-start flex-column">
                     <span class="fw-bolder text-dark fs-5">
-                        <i class="fas fa-calendar-alt text-primary me-2"></i> Jadwal Bimbingan Terdekat
+                        Jadwal Bimbingan Terdekat
                     </span>
                     <span class="text-muted fs-8 mt-1">Daftar sesi konsultasi mahasiswa yang telah disetujui</span>
                 </h3>
@@ -347,10 +322,10 @@
                             <div class="text-muted fs-7 mb-3">{{ $jadwal['topik'] }}</div>
                             <div class="d-flex flex-wrap align-items-center justify-content-between border-top border-gray-200 pt-2 text-gray-700 fs-8 fw-semibold">
                                 <div>
-                                    <i class="far fa-clock text-primary me-1"></i> {{ $jadwal['tanggal'] }} &bull; {{ $jadwal['waktu'] }}
+                                    {{ $jadwal['tanggal'] }} &bull; {{ $jadwal['waktu'] }}
                                 </div>
                                 <div>
-                                    <i class="fas fa-map-marker-alt text-warning me-1"></i> {{ $jadwal['tempat'] }}
+                                    {{ $jadwal['tempat'] }}
                                 </div>
                             </div>
                         </div>
@@ -366,7 +341,7 @@
             <div class="card-header border-0 pt-6">
                 <h3 class="card-title align-items-start flex-column">
                     <span class="fw-bolder text-dark fs-5">
-                        <i class="fas fa-history text-primary me-2"></i> Aktivitas & Log Bimbingan
+                        Aktivitas & Log Bimbingan
                     </span>
                     <span class="text-muted fs-8 mt-1">Pemberitahuan unggahan draf, revisi, dan pengajuan terbaru</span>
                 </h3>
@@ -375,11 +350,6 @@
                 <div class="timeline-label">
                     @foreach ($aktivitas_terbaru as $aktivitas)
                         <div class="d-flex align-items-start py-3 border-bottom border-gray-100">
-                            <div class="symbol symbol-35px me-3">
-                                <span class="symbol-label bg-light-{{ $aktivitas['badge'] }}">
-                                    <i class="{{ $aktivitas['icon'] }} text-{{ $aktivitas['badge'] }} fs-5"></i>
-                                </span>
-                            </div>
                             <div class="d-flex flex-column flex-grow-1">
                                 <div class="d-flex align-items-center justify-content-between mb-1">
                                     <span class="fw-bolder text-dark fs-7">{{ $aktivitas['judul'] }}</span>

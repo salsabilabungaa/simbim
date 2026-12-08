@@ -39,7 +39,7 @@ class LoginController extends Controller
         $remember = $request->boolean('remember');
 
         // Mendukung login fleksibel dengan:
-        // 1. Email lengkap (admin@simbim.ac.id, dll.)
+        // 1. Email lengkap (admin@gmail.com, dll.)
         // 2. NIM / NIP / Nomor Induk
         // 3. Username tanpa domain (admin, dewan, gkm, dll.)
         // 4. Role alias ("dewan skripsi", "dewan_skripsi", "admin", "gkm")
@@ -47,7 +47,7 @@ class LoginController extends Controller
 
         $user = User::where('email', $loginInput)
             ->orWhere('nomor_induk', $loginInput)
-            ->orWhere('email', $loginInput.'@simbim.ac.id')
+            ->orWhere('email', $loginInput.'@gmail.com')
             ->when(in_array($normalizedLower, ['admin', 'amin', 'administrator', 'gkm', 'dewan', 'dewan skripsi', 'dewan_skripsi', 'dskripsi', 'dewanskripsi', 'dosen', 'mahasiswa'], true), function ($query) use ($normalizedLower) {
                 $role = match ($normalizedLower) {
                     'admin', 'amin', 'administrator' => 'admin',

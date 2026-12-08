@@ -4,14 +4,14 @@
 
 @section('content')
 <!-- Header Card -->
-<div class="card card-flush pb-0 bgi-position-y-center bgi-no-repeat mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #1e1e2d 0%, #151521 55%, #1c2438 100%);">
+<div class="card card-flush pb-0 bgi-position-y-center bgi-no-repeat mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body pt-8 pb-8">
         <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-5">
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge badge-light-info fw-bolder px-3 py-1 fs-8">GUGUS KENDALI MUTU (GKM)</span>
+                    <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">GUGUS KENDALI MUTU (GKM)</span>
                     <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">
-                        <i class="fas fa-university me-1 text-primary"></i> {{ $gkm['program_studi'] }} &mdash; {{ $gkm['universitas'] }}
+                        {{ $gkm['program_studi'] }} &mdash; {{ $gkm['universitas'] }}
                     </span>
                 </div>
                 <h1 class="text-white fw-bolder fs-2x mb-2">Dasbor Rekap Perwalian Akademik (KRS/IRS)</h1>
@@ -26,27 +26,27 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="btn-group" role="group">
                     <a href="{{ route('gkm.ekspor.pdf', array_filter(['tahun_akademik' => $selectedTahunAkademik])) }}"
-                       class="btn btn-sm btn-danger fw-bolder px-4 py-3"
+                       class="btn btn-sm btn-primary fw-bolder px-4 py-3"
                        title="Unduh Laporan Akreditasi Prodi PSTI UPI (PDF)">
-                        <i class="fas fa-file-pdf me-1"></i> Ekspor PDF Akreditasi
+                        Ekspor PDF Akreditasi
                     </a>
                     <a href="{{ route('gkm.ekspor.excel', array_filter(['tahun_akademik' => $selectedTahunAkademik])) }}"
-                       class="btn btn-sm btn-success fw-bolder px-4 py-3"
+                       class="btn btn-sm btn-light-primary fw-bolder px-4 py-3"
                        title="Unduh Laporan Akreditasi Prodi PSTI UPI (Excel .xlsx)">
-                        <i class="fas fa-file-excel me-1"></i> Ekspor Excel
+                        Ekspor Excel
                     </a>
                     <button type="button"
-                            class="btn btn-sm btn-info fw-bolder px-3 py-3"
+                            class="btn btn-sm btn-light fw-bolder px-3 py-3"
                             data-bs-toggle="modal"
                             data-bs-target="#modal_ekspor_akreditasi"
                             title="Pilih filter angkatan & periode ekspor">
-                        <i class="fas fa-sliders-h"></i>
+                        Filter Ekspor
                     </button>
                 </div>
 
                 @if (auth()->check() && auth()->user()->isAdmin())
                     <a href="{{ route('admin.monitoring.gkm') }}" class="btn btn-sm btn-primary fw-bolder px-4 py-3">
-                        <i class="fas fa-arrow-left me-1"></i> Panel Monitoring Admin
+                        Panel Monitoring Admin
                     </a>
                 @endif
             </div>
@@ -57,52 +57,48 @@
 <!-- 4 KPI Cards -->
 <div class="row g-5 g-xl-8 mb-7">
     <div class="col-xl-3 col-md-6">
-        <div class="card card-flush shadow-sm bg-body h-100 border-start border-4 border-primary">
+        <div class="card card-flush shadow-sm bg-body h-100" style="border-left: 4px solid #0E2046;">
             <div class="card-body py-5">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <span class="text-gray-500 fw-bold fs-7 text-uppercase">Total Mahasiswa PSTI</span>
-                    <span class="badge badge-light-primary p-2"><i class="fas fa-users text-primary fs-4"></i></span>
                 </div>
-                <div class="text-dark fw-bolder fs-2qx mb-1">{{ $summary['total_mahasiswa'] }}</div>
+                <div class="fw-bolder fs-2qx mb-1" style="color: #0E2046;">{{ $summary['total_mahasiswa'] }}</div>
                 <span class="text-muted fs-8">{{ count($summary['rekap_per_angkatan']) }} Angkatan &bull; {{ $selectedTahunAkademik ?? 'Semua Periode' }}</span>
             </div>
         </div>
     </div>
 
     <div class="col-xl-3 col-md-6">
-        <div class="card card-flush shadow-sm bg-body h-100 border-start border-4 border-success">
+        <div class="card card-flush shadow-sm bg-body h-100" style="border-left: 4px solid #0284C7;">
             <div class="card-body py-5">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <span class="text-gray-500 fw-bold fs-7 text-uppercase">Sudah Selesai KRS/IRS</span>
-                    <span class="badge badge-light-success p-2"><i class="fas fa-check-circle text-success fs-4"></i></span>
                 </div>
-                <div class="text-success fw-bolder fs-2qx mb-1">{{ $summary['sudah_selesai'] }} <span class="fs-6 text-gray-600">Mhs</span></div>
-                <span class="badge badge-light-success fw-bolder fs-8">Kepatuhan {{ $summary['kepatuhan_persen'] }}%</span>
+                <div class="fw-bolder fs-2qx mb-1" style="color: #0284C7;">{{ $summary['sudah_selesai'] }} <span class="fs-6 text-gray-600">Mhs</span></div>
+                <span class="badge badge-light-primary fw-bolder fs-8">Kepatuhan {{ $summary['kepatuhan_persen'] }}%</span>
             </div>
         </div>
     </div>
 
     <div class="col-xl-3 col-md-6">
-        <div class="card card-flush shadow-sm bg-body h-100 border-start border-4 border-warning">
+        <div class="card card-flush shadow-sm bg-body h-100" style="border-left: 4px solid #00A3E0;">
             <div class="card-body py-5">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <span class="text-gray-500 fw-bold fs-7 text-uppercase">Belum / Proses KRS/IRS</span>
-                    <span class="badge badge-light-warning p-2"><i class="fas fa-hourglass-half text-warning fs-4"></i></span>
                 </div>
-                <div class="text-warning fw-bolder fs-2qx mb-1">{{ $summary['belum_atau_proses'] }} <span class="fs-6 text-gray-600">Mhs</span></div>
+                <div class="text-primary fw-bolder fs-2qx mb-1">{{ $summary['belum_atau_proses'] }} <span class="fs-6 text-gray-600">Mhs</span></div>
                 <span class="text-muted fs-8">{{ $summary['dalam_proses'] }} Menunggu ACC, {{ $summary['belum_selesai'] }} Belum Mulai</span>
             </div>
         </div>
     </div>
 
     <div class="col-xl-3 col-md-6">
-        <div class="card card-flush shadow-sm bg-body h-100 border-start border-4 border-info">
+        <div class="card card-flush shadow-sm bg-body h-100" style="border-left: 4px solid #7DD3FC;">
             <div class="card-body py-5">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <span class="text-gray-500 fw-bold fs-7 text-uppercase">Arsip Log Konsultasi</span>
-                    <span class="badge badge-light-info p-2"><i class="fas fa-lock text-info fs-4"></i></span>
                 </div>
-                <div class="text-info fw-bolder fs-2qx mb-1">{{ $summary['total_konsultasi'] }} <span class="fs-6 text-gray-600">Sesi</span></div>
+                <div class="fw-bolder fs-2qx mb-1" style="color: #0369A1;">{{ $summary['total_konsultasi'] }} <span class="fs-6 text-gray-600">Sesi</span></div>
                 <span class="text-muted fs-8">Tercatat View-Only untuk Akreditasi</span>
             </div>
         </div>
@@ -139,7 +135,7 @@
                                     <span class="text-muted fs-9">{{ $angkatanStat['selesai'] }}/{{ $angkatanStat['total'] }} Selesai</span>
                                 </div>
                                 <div class="progress h-5px bg-gray-300 rounded">
-                                    <div class="progress-bar bg-success rounded" style="width: {{ $angkatanStat['kepatuhan_persen'] }}%"></div>
+                                    <div class="progress-bar bg-primary rounded" style="width: {{ $angkatanStat['kepatuhan_persen'] }}%"></div>
                                 </div>
                             </div>
                         </div>
@@ -163,16 +159,16 @@
 
                 <div class="d-flex flex-column gap-2 pt-3 border-top border-gray-200">
                     <div class="d-flex justify-content-between align-items-center fs-7">
-                        <span class="text-gray-700 fw-bold"><span class="badge badge-dot bg-success me-2"></span>Sudah Selesai (ACC KRS/IRS)</span>
-                        <span class="fw-bolder text-success">{{ $summary['sudah_selesai'] }} Mhs</span>
+                        <span class="text-gray-700 fw-bold"><span class="badge badge-dot me-2" style="background-color: #0E2046;"></span>Sudah Selesai (ACC KRS/IRS)</span>
+                        <span class="fw-bolder" style="color: #0E2046;">{{ $summary['sudah_selesai'] }} Mhs</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center fs-7">
-                        <span class="text-gray-700 fw-bold"><span class="badge badge-dot bg-warning me-2"></span>Dalam Proses / Revisi KRS</span>
-                        <span class="fw-bolder text-warning">{{ $summary['dalam_proses'] }} Mhs</span>
+                        <span class="text-gray-700 fw-bold"><span class="badge badge-dot me-2" style="background-color: #00A3E0;"></span>Dalam Proses / Revisi KRS</span>
+                        <span class="fw-bolder text-primary">{{ $summary['dalam_proses'] }} Mhs</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center fs-7">
-                        <span class="text-gray-700 fw-bold"><span class="badge badge-dot bg-danger me-2"></span>Belum Bimbingan Akademik</span>
-                        <span class="fw-bolder text-danger">{{ $summary['belum_selesai'] }} Mhs</span>
+                        <span class="text-gray-700 fw-bold"><span class="badge badge-dot me-2" style="background-color: #7DD3FC;"></span>Belum Bimbingan Akademik</span>
+                        <span class="fw-bolder" style="color: #0284C7;">{{ $summary['belum_selesai'] }} Mhs</span>
                     </div>
                 </div>
             </div>
@@ -188,11 +184,11 @@
             <span class="text-muted fs-7">Menampilkan mahasiswa yang sudah maupun belum menyelesaikan bimbingan perwalian bersama dosen wali</span>
         </div>
         <div class="card-toolbar">
-            <a href="{{ route('gkm.ekspor.excel', array_filter(['angkatan' => $selectedAngkatan, 'tahun_akademik' => $selectedTahunAkademik])) }}" class="btn btn-sm btn-light-success fw-bolder me-2">
-                <i class="fas fa-file-excel me-1"></i> Unduh Excel Sesuai Filter
+            <a href="{{ route('gkm.ekspor.excel', array_filter(['angkatan' => $selectedAngkatan, 'tahun_akademik' => $selectedTahunAkademik])) }}" class="btn btn-sm btn-light-primary fw-bolder me-2">
+                Unduh Excel Sesuai Filter
             </a>
-            <a href="{{ route('gkm.ekspor.pdf', array_filter(['angkatan' => $selectedAngkatan, 'tahun_akademik' => $selectedTahunAkademik])) }}" class="btn btn-sm btn-light-danger fw-bolder">
-                <i class="fas fa-file-pdf me-1"></i> Unduh PDF Sesuai Filter
+            <a href="{{ route('gkm.ekspor.pdf', array_filter(['angkatan' => $selectedAngkatan, 'tahun_akademik' => $selectedTahunAkademik])) }}" class="btn btn-sm btn-primary fw-bolder">
+                Unduh PDF Sesuai Filter
             </a>
         </div>
     </div>
@@ -209,29 +205,26 @@
                     ], fn ($val) => $val !== null);
                 @endphp
                 <a href="{{ route('gkm.beranda', $basePillParams) }}"
-                   class="btn btn-sm {{ empty($selectedStatus) ? 'btn-dark' : 'btn-light' }} fw-bolder">
+                   class="btn btn-sm {{ empty($selectedStatus) ? 'btn-primary' : 'btn-light' }} fw-bolder">
                     Semua ({{ $summary['total_mahasiswa'] }})
                 </a>
                 <a href="{{ route('gkm.beranda', array_merge($basePillParams, ['status_perwalian' => 'selesai'])) }}"
-                   class="btn btn-sm {{ $selectedStatus === 'selesai' ? 'btn-success' : 'btn-light-success' }} fw-bolder">
+                   class="btn btn-sm {{ $selectedStatus === 'selesai' ? 'btn-primary' : 'btn-light-primary' }} fw-bolder">
                     Sudah Selesai KRS/IRS ({{ $summary['sudah_selesai'] }})
                 </a>
                 <a href="{{ route('gkm.beranda', array_merge($basePillParams, ['status_perwalian' => 'proses'])) }}"
-                   class="btn btn-sm {{ $selectedStatus === 'proses' ? 'btn-warning' : 'btn-light-warning' }} fw-bolder">
+                   class="btn btn-sm {{ $selectedStatus === 'proses' ? 'btn-primary' : 'btn-light-primary' }} fw-bolder">
                     Proses / Menunggu ACC ({{ $summary['dalam_proses'] }})
                 </a>
                 <a href="{{ route('gkm.beranda', array_merge($basePillParams, ['status_perwalian' => 'belum'])) }}"
-                   class="btn btn-sm {{ $selectedStatus === 'belum' ? 'btn-danger' : 'btn-light-danger' }} fw-bolder">
+                   class="btn btn-sm {{ $selectedStatus === 'belum' ? 'btn-primary' : 'btn-light-primary' }} fw-bolder">
                     Belum Selesai ({{ $summary['belum_selesai'] }})
                 </a>
             </div>
 
             <div class="row g-3 align-items-center bg-light p-4 rounded border border-gray-200">
                 <div class="col-md-3">
-                    <div class="input-group input-group-solid bg-white border border-gray-300 rounded">
-                        <span class="input-group-text bg-transparent border-0"><i class="fas fa-search text-gray-500"></i></span>
-                        <input type="text" name="search" value="{{ $search }}" class="form-control bg-transparent border-0 fs-7" placeholder="Cari nama, NIM, dosen..." />
-                    </div>
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-solid bg-white border border-gray-300 fs-7" placeholder="Cari nama, NIM, dosen..." />
                 </div>
 
                 <div class="col-md-2">
@@ -269,7 +262,7 @@
                     <button type="submit" class="btn btn-sm btn-primary fw-bolder flex-grow-1">Terapkan</button>
                     @if ($selectedAngkatan || $selectedStatus || $search || $selectedTahunAkademik)
                         <a href="{{ route('gkm.beranda') }}" class="btn btn-sm btn-light border" title="Reset Filter">
-                            <i class="fas fa-undo"></i>
+                            Reset
                         </a>
                     @endif
                 </div>
@@ -338,14 +331,13 @@
                             <td class="text-end pe-4">
                                 <a href="{{ route('gkm.riwayat-konsultasi', ['search' => $item->mahasiswa?->nomor_induk, 'tahun_akademik' => $item->tahun_akademik]) }}"
                                    class="btn btn-sm btn-light-primary fw-bolder fs-8">
-                                    <i class="fas fa-eye me-1"></i> Log Konsultasi
+                                    Log Konsultasi
                                 </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="7" class="text-center py-10 text-muted">
-                                <i class="fas fa-folder-open fs-2x mb-3 text-gray-400 d-block"></i>
                                 Tidak ada data perwalian mahasiswa yang sesuai dengan filter yang dipilih.
                             </td>
                         </tr>
@@ -404,7 +396,7 @@
                         borderRadius: 5
                     }
                 },
-                colors: ['#50CD89', '#FFC700', '#F1416C'],
+                colors: ['#0E2046', '#00A3E0', '#7DD3FC'],
                 dataLabels: { enabled: true },
                 xaxis: {
                     categories: chartData.categories,
@@ -435,7 +427,7 @@
                     height: 235,
                     fontFamily: 'inherit'
                 },
-                colors: ['#50CD89', '#FFC700', '#F1416C'],
+                colors: ['#0E2046', '#00A3E0', '#7DD3FC'],
                 legend: { show: false },
                 dataLabels: { enabled: true },
                 plotOptions: {

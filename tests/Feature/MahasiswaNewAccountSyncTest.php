@@ -22,14 +22,14 @@ class MahasiswaNewAccountSyncTest extends TestCase
         // Admin membuat akun mahasiswa baru melalui form manajemen akun manual
         $resCreate = $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Najwa Rizki',
-            'email' => 'kiki_baru@simbim.ac.id',
+            'email' => 'kiki_baru@gmail.com',
             'nomor_induk' => '2408107099881',
             'role' => 'mahasiswa',
             'password' => 'password123',
         ]);
         $resCreate->assertRedirect(route('admin.users.index'));
 
-        $newStudent = User::where('email', 'kiki_baru@simbim.ac.id')->firstOrFail();
+        $newStudent = User::where('email', 'kiki_baru@gmail.com')->firstOrFail();
 
         // 1. Dashboard Mahasiswa menampilkan identitas akun baru & status kosong yang sinkron
         $resBeranda = $this->actingAs($newStudent)->get(route('mahasiswa.beranda'));
@@ -105,7 +105,7 @@ class MahasiswaNewAccountSyncTest extends TestCase
 
         $mahasiswa = User::factory()->mahasiswa()->create([
             'name' => 'Kiki Mahasiswa Baru',
-            'email' => 'kiki_sync_baru@simbim.ac.id',
+            'email' => 'kiki_sync_baru@gmail.com',
             'nomor_induk' => '2408107099882',
         ]);
 
@@ -240,19 +240,19 @@ class MahasiswaNewAccountSyncTest extends TestCase
         $dosenWaliA = User::factory()->dosen()->create([
             'name' => 'Dr. Wali Penetapan Admin PSTI',
             'nomor_induk' => '198801012015041001',
-            'email' => 'wali_admin_a@upi.edu',
+            'email' => 'wali_admin_a@gmail.com',
         ]);
         $dosenWaliB = User::factory()->dosen()->create([
             'name' => 'Dr. Wali Pengganti PSTI',
             'nomor_induk' => '198902022016042002',
-            'email' => 'wali_admin_b@upi.edu',
+            'email' => 'wali_admin_b@gmail.com',
         ]);
         $nonDosen = User::factory()->mahasiswa()->create();
 
         // Validasi menolak jika dosen_wali_id bukan akun dosen
         $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Gagal Wali',
-            'email' => 'gagal_wali@simbim.ac.id',
+            'email' => 'gagal_wali@gmail.com',
             'role' => 'mahasiswa',
             'dosen_wali_id' => $nonDosen->id,
             'password' => 'password123',
@@ -261,14 +261,14 @@ class MahasiswaNewAccountSyncTest extends TestCase
         // 1. Admin membuat akun mahasiswa sambil langsung menetapkan Dosen Pembimbing Akademik
         $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Salsa Mahasiswa Baru',
-            'email' => 'salsa_dpa@simbim.ac.id',
+            'email' => 'salsa_dpa@gmail.com',
             'nomor_induk' => '2508107000123',
             'role' => 'mahasiswa',
             'dosen_wali_id' => $dosenWaliA->id,
             'password' => 'password123',
         ])->assertRedirect(route('admin.users.index'));
 
-        $student = User::where('email', 'salsa_dpa@simbim.ac.id')->firstOrFail();
+        $student = User::where('email', 'salsa_dpa@gmail.com')->firstOrFail();
         $this->assertSame($dosenWaliA->id, $student->dosen_wali_id);
         $this->assertDatabaseHas('perwalian_mahasiswas', [
             'mahasiswa_id' => $student->id,
@@ -322,7 +322,7 @@ class MahasiswaNewAccountSyncTest extends TestCase
 
         $this->actingAs($admin)->put(route('admin.users.update', $student), [
             'name' => 'Salsa Mahasiswa Baru',
-            'email' => 'salsa_dpa@simbim.ac.id',
+            'email' => 'salsa_dpa@gmail.com',
             'nomor_induk' => '2508107000123',
             'role' => 'mahasiswa',
             'dosen_wali_id' => $dosenWaliB->id,

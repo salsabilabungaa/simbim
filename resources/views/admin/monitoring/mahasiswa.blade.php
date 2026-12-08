@@ -111,9 +111,9 @@
     <div class="card-header pt-6">
         <h3 class="card-title fw-bolder" style="color: #1B2A4A;">
             @if($kategori === 'skripsi')
-                <i class="fas fa-book-reader me-2" style="color: #00A3FF;"></i> Daftar Mahasiswa Bimbingan Skripsi
+                Daftar Mahasiswa Bimbingan Skripsi
             @else
-                <i class="fas fa-user-graduate me-2" style="color: #00A3FF;"></i> Daftar Mahasiswa Bimbingan Akademik
+                Daftar Mahasiswa Bimbingan Akademik
             @endif
         </h3>
     </div>
@@ -155,7 +155,7 @@
                                 <td>
                                     @if($isEligible)
                                         <span class="fw-bold fs-7" style="color: #1B2A4A;">
-                                            <i class="fas fa-chalkboard-teacher me-1.5" style="color: #00A3FF;"></i> {{ $mhs['pembimbing'] }}
+                                            {{ $mhs['pembimbing'] }}
                                         </span>
                                     @else
                                         <span class="text-muted fs-8 fst-italic">Belum Memenuhi Syarat</span>
@@ -164,7 +164,7 @@
                                 <td>
                                     <div class="d-flex flex-column w-100 me-2">
                                         <span class="fw-bold fs-7 mb-1" style="color: #1B2A4A;">
-                                            <i class="fas fa-bookmark me-1" style="color: #00A3FF;"></i> {{ $mhs['progres_skripsi'] ?? ($mhs['bab_aktif'] ?? 'Bab I — Pendahuluan') }}
+                                            {{ $mhs['progres_skripsi'] ?? ($mhs['bab_aktif'] ?? 'Bab I — Pendahuluan') }}
                                         </span>
                                         @if($isEligible)
                                             <div class="d-flex align-items-center">
@@ -180,21 +180,21 @@
                                 </td>
                                 <td>
                                     <span class="badge fw-bolder fs-8 px-3 py-2" style="background-color: #f1f8ff; color: #0284c7; border: 1px solid rgba(2, 132, 199, 0.2);">
-                                        <i class="fas fa-file-alt me-1" style="color: #0284c7;"></i> {{ $mhs['sesi_skripsi'] }} Sesi Bimbingan
+                                        {{ $mhs['sesi_skripsi'] }} Sesi Bimbingan
                                     </span>
                                 </td>
                                 <td class="text-end pe-3">
                                     @if($isLayak)
                                         <span class="badge fw-bolder fs-8 px-3 py-2 text-white" style="background-color: #1B2A4A; border: 1px solid #00A3FF;">
-                                            <i class="fas fa-check-circle me-1" style="color: #00A3FF;"></i> {{ $mhs['status_kelayakan_sidang'] }}
+                                            {{ $mhs['status_kelayakan_sidang'] }}
                                         </span>
                                     @elseif(! $isEligible)
                                         <span class="badge fw-bolder fs-8 px-3 py-2 text-muted" style="background-color: #f3f6f9; border: 1px solid #e4e6ef;">
-                                            <i class="fas fa-ban me-1 text-muted"></i> {{ $mhs['status_kelayakan_sidang'] }}
+                                            {{ $mhs['status_kelayakan_sidang'] }}
                                         </span>
                                     @else
                                         <span class="badge fw-bolder fs-8 px-3 py-2" style="background-color: #e1f0ff; color: #1B2A4A; border: 1px solid rgba(0, 163, 255, 0.3);">
-                                            <i class="fas fa-clock me-1" style="color: #00A3FF;"></i> {{ $mhs['status_kelayakan_sidang'] }}
+                                            {{ $mhs['status_kelayakan_sidang'] }}
                                         </span>
                                     @endif
                                 </td>
@@ -202,7 +202,6 @@
                         @empty
                             <tr>
                                 <td colspan="7" class="text-center py-8 text-muted fw-bold">
-                                    <i class="fas fa-folder-open fs-2x mb-3 d-block text-muted"></i>
                                     Belum ada data mahasiswa yang mengajukan skripsi.
                                 </td>
                             </tr>
@@ -240,17 +239,17 @@
                                 </td>
                                 <td>
                                     <span class="fw-bold fs-7" style="color: #1B2A4A;">
-                                        <i class="fas fa-user-tie me-1.5" style="color: #00A3FF;"></i> {{ $mhs['dosen_wali'] }}
+                                        {{ $mhs['dosen_wali'] }}
                                     </span>
                                 </td>
                                 <td>
                                     <span class="badge fw-bolder fs-8 px-3 py-2" style="background-color: #e1f0ff; color: #00A3FF; border: 1px solid rgba(0, 163, 255, 0.25);">
-                                        <i class="fas fa-clipboard-check me-1" style="color: #00A3FF;"></i> {{ $mhs['status_akademik'] }}
+                                        {{ $mhs['status_akademik'] }}
                                     </span>
                                 </td>
                                 <td>
                                     <span class="badge fw-bolder fs-8 px-3 py-2" style="background-color: #f1f8ff; color: #0284c7; border: 1px solid rgba(2, 132, 199, 0.2);">
-                                        <i class="fas fa-comments me-1" style="color: #0284c7;"></i> {{ $mhs['sesi_akademik'] }} Sesi Bimbingan
+                                        {{ $mhs['sesi_akademik'] }} Sesi Bimbingan
                                     </span>
                                 </td>
                                 <td class="text-end pe-3">
@@ -262,7 +261,6 @@
                         @empty
                             <tr>
                                 <td colspan="7" class="text-center py-8 text-muted fw-bold">
-                                    <i class="fas fa-user-graduate fs-2x mb-3 d-block text-muted"></i>
                                     Belum ada data mahasiswa bimbingan akademik yang terdaftar.
                                 </td>
                             </tr>

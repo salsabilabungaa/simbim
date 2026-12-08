@@ -6,12 +6,12 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-6">
     <div>
         <a href="{{ route('gkm.riwayat-konsultasi') }}" class="text-muted text-hover-primary fs-7 mb-1 d-inline-block">
-            <i class="fas fa-arrow-left me-1"></i> Kembali ke Riwayat &amp; Log Konsultasi
+            Kembali ke Riwayat &amp; Log Konsultasi
         </a>
         <h2 class="text-dark fw-bolder mb-0">Arsip Detail Sesi Konsultasi Perwalian</h2>
     </div>
     <span class="badge badge-light-warning fw-bolder fs-7 px-4 py-2 border border-warning border-dashed">
-        <i class="fas fa-lock me-2 text-warning"></i> MODE VIEW ONLY — TIDAK DAPAT DIUBAH
+        MODE VIEW ONLY — TIDAK DAPAT DIUBAH
     </span>
 </div>
 
@@ -53,22 +53,22 @@
                     <div class="fw-bolder text-dark fs-5 mb-1">{{ $konsultasi->dosenWali?->name ?? '-' }}</div>
                     <div class="text-gray-700 fs-7">NIP: <span class="font-monospace fw-bold">{{ $konsultasi->dosenWali?->nomor_induk ?? '-' }}</span></div>
                     <div class="mt-3 pt-3 border-top border-gray-300 fs-7 text-gray-800">
-                        <div><i class="far fa-calendar-alt text-primary me-2"></i>{{ $konsultasi->tanggal_konsultasi?->format('d F Y') ?? '-' }} ({{ $konsultasi->waktu_konsultasi ?? '-' }})</div>
-                        <div class="mt-1"><i class="fas fa-video text-info me-2"></i>{{ $konsultasi->metode }} &bull; {{ $konsultasi->tahun_akademik }}</div>
+                        <div>{{ $konsultasi->tanggal_konsultasi?->format('d F Y') ?? '-' }} ({{ $konsultasi->waktu_konsultasi ?? '-' }})</div>
+                        <div class="mt-1">{{ $konsultasi->metode }} &bull; {{ $konsultasi->tahun_akademik }}</div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="mb-6">
-            <h5 class="fw-bolder text-dark fs-6 mb-2"><i class="fas fa-comment-dots text-primary me-2"></i>Catatan / Pengajuan Komunikasi Mahasiswa</h5>
+            <h5 class="fw-bolder text-dark fs-6 mb-2">Catatan / Pengajuan Komunikasi Mahasiswa</h5>
             <div class="p-5 rounded bg-light-primary border border-primary border-dashed text-gray-800 fs-6">
                 {{ $konsultasi->catatan_mahasiswa ?? 'Mahasiswa tidak menuliskan catatan pengajuan tambahan.' }}
             </div>
         </div>
 
         <div class="mb-6">
-            <h5 class="fw-bolder text-dark fs-6 mb-2"><i class="fas fa-chalkboard-teacher text-success me-2"></i>Arahan &amp; Catatan Evaluasi Dosen Wali</h5>
+            <h5 class="fw-bolder text-dark fs-6 mb-2">Arahan &amp; Catatan Evaluasi Dosen Wali</h5>
             <div class="p-5 rounded bg-light-success border border-success border-dashed text-gray-800 fs-6">
                 {{ $konsultasi->catatan_dosen_wali }}
             </div>
@@ -76,7 +76,6 @@
 
         <div class="d-flex flex-wrap align-items-center justify-content-between p-4 rounded bg-light border border-gray-200">
             <div class="fs-7 text-gray-700">
-                <i class="fas fa-paperclip text-danger me-2"></i>
                 <strong>Lampiran Dokumen KRS/IRS:</strong> {{ $konsultasi->lampiran_krs ?? 'Tidak ada lampiran berkas.' }}
             </div>
             <div class="text-muted fs-8">

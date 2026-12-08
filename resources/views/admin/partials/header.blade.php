@@ -13,7 +13,7 @@
 
         <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
             <a href="{{ route('admin.beranda') }}" class="d-lg-none">
-                <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}" class="h-30px" />
+                <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="h-30px" />
             </a>
         </div>
 
@@ -21,10 +21,10 @@
             <div class="d-flex align-items-center" id="kt_header_nav">
                 <div class="d-flex align-items-center flex-wrap gap-2">
                     <span class="badge badge-light-primary fs-8 fw-bolder px-3 py-2">
-                        <i class="fas fa-user-shield me-1 text-primary"></i> ADMIN UTAMA
+                        ADMIN UTAMA
                     </span>
                     <span class="d-none d-md-inline-block text-gray-700 fw-bold fs-7">
-                        BIMASTI &mdash; {{ config('simbim.universitas') }}
+                        BIMASTI &mdash; {{ config('simbim.prodi') }}
                     </span>
                 </div>
             </div>
@@ -48,7 +48,7 @@
                                     {{ auth()->user()->name ?? 'Administrator' }}
                                 </div>
                                 <div class="text-muted fs-7 mb-1">
-                                    {{ auth()->user()->nomor_induk ?: (auth()->user()->email ?? 'admin@upi.edu') }}
+                                    {{ auth()->user()->nomor_induk ?: (auth()->user()->email ?? 'admin@gmail.com') }}
                                 </div>
                                 <div class="text-muted fs-7" style="line-height: 1.3;">
                                     {{ auth()->user()?->program_studi ?: config('simbim.prodi') }}
@@ -62,7 +62,6 @@
                         <!-- 3. Edit Profil -->
                         <div class="menu-item px-5">
                             <a href="{{ route('profile.edit') }}" class="menu-link px-3 py-2 d-flex align-items-center">
-                                <i class="bi bi-person-fill fs-3 me-3" style="color: #009688;"></i>
                                 <span class="text-gray-700 fs-6 fw-semibold">Edit Profil</span>
                             </a>
                         </div>
@@ -72,7 +71,6 @@
                             <form method="POST" action="{{ route('logout') }}" id="admin_logout_form" class="m-0 p-0">
                                 @csrf
                                 <button type="submit" class="menu-link px-3 py-2 d-flex align-items-center border-0 bg-transparent w-100 text-start cursor-pointer">
-                                    <i class="bi bi-power fs-3 me-3" style="color: #009688;"></i>
                                     <span class="text-gray-700 fs-6 fw-semibold">Sign Out</span>
                                 </button>
                             </form>

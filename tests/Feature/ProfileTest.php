@@ -16,7 +16,7 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'Budi Santoso',
-            'email' => 'budi_profile_test@simbim.ac.id',
+            'email' => 'budi_profile_test@gmail.com',
             'nim' => '2108107010099',
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
         ]);
@@ -31,10 +31,10 @@ class ProfileTest extends TestCase
 
     public function test_profile_edit_page_can_be_rendered_for_dewan_skripsi(): void
     {
-        $dewan = User::where('email', 'dewanskripsi@simbim.ac.id')->first()
+        $dewan = User::where('email', 'dewanskripsi@gmail.com')->first()
             ?? User::factory()->dewanSkripsi()->create([
                 'name' => 'Dewan Skripsi',
-                'email' => 'dewanskripsi@simbim.ac.id',
+                'email' => 'dewanskripsi@gmail.com',
             ]);
 
         $response = $this->actingAs($dewan)->get('/profile/edit');
@@ -88,14 +88,14 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'Budi Lama',
-            'email' => 'budi.lama.test@simbim.ac.id',
+            'email' => 'budi.lama.test@gmail.com',
             'nim' => '2108107099001',
             'program_studi' => 'PSTI',
         ]);
 
         $response = $this->actingAs($user)->put('/profile/update', [
             'name' => 'Budi Baru',
-            'email' => 'budi.baru.test@simbim.ac.id',
+            'email' => 'budi.baru.test@gmail.com',
             'nim' => '2108107099002',
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi',
         ]);
@@ -105,7 +105,7 @@ class ProfileTest extends TestCase
 
         $user->refresh();
         $this->assertSame('Budi Baru', $user->name);
-        $this->assertSame('budi.baru.test@simbim.ac.id', $user->email);
+        $this->assertSame('budi.baru.test@gmail.com', $user->email);
         $this->assertSame('2108107099002', $user->nomor_induk);
         $this->assertSame('Pendidikan Sistem dan Teknologi Informasi', $user->program_studi);
     }
@@ -114,14 +114,14 @@ class ProfileTest extends TestCase
     {
         $dewan = User::factory()->dewanSkripsi()->create([
             'name' => 'Dewan Lama',
-            'email' => 'dewan.lama.test@simbim.ac.id',
+            'email' => 'dewan.lama.test@gmail.com',
             'nomor_induk' => '198001012005011999',
             'program_studi' => 'PSTI',
         ]);
 
         $response = $this->actingAs($dewan)->put('/profile/update', [
             'name' => 'Dewan Baru Terupdate',
-            'email' => 'dewan.baru.test@simbim.ac.id',
+            'email' => 'dewan.baru.test@gmail.com',
             'nip' => '198001012005011999',
             'program_studi' => 'PSTI UPI',
         ]);
@@ -131,7 +131,7 @@ class ProfileTest extends TestCase
 
         $dewan->refresh();
         $this->assertSame('Dewan Baru Terupdate', $dewan->name);
-        $this->assertSame('dewan.baru.test@simbim.ac.id', $dewan->email);
+        $this->assertSame('dewan.baru.test@gmail.com', $dewan->email);
     }
 
     public function test_profile_photo_can_be_uploaded_and_stored(): void

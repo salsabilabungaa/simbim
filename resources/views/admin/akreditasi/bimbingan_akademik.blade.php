@@ -21,10 +21,10 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 <a href="{{ route('gkm.ekspor.pdf') }}" class="btn btn-sm btn-light-primary fw-bolder shadow-sm">
-                    <i class="fas fa-file-pdf me-1"></i> Ekspor PDF
+                    Ekspor PDF
                 </a>
-                <a href="{{ route('gkm.ekspor.excel') }}" class="btn btn-sm fw-bolder text-white shadow-sm" style="background-color: #1B2A4A;">
-                    <i class="fas fa-file-excel me-1 text-white"></i> Ekspor Excel
+                <a href="{{ route('gkm.ekspor.excel') }}" class="btn btn-sm btn-primary fw-bolder shadow-sm">
+                    Ekspor Excel
                 </a>
             </div>
         </div>
@@ -79,24 +79,20 @@
             <div class="d-flex align-items-center gap-2">
                 <span class="text-gray-600 fw-bolder fs-7 me-1">Kategori Periode:</span>
                 <a href="{{ route('admin.akreditasi.akademik', ['periode' => 'semua', 'search' => $search]) }}"
-                   class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'semua' ? 'text-white' : 'btn-light' }}"
-                   style="{{ $periode === 'semua' ? 'background-color: #1B2A4A;' : '' }}">
+                   class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'semua' ? 'btn-primary' : 'btn-light' }}">
                     Semua ({{ $totalSelesai }})
                 </a>
                 <a href="{{ route('admin.akreditasi.akademik', ['periode' => 'mingguan', 'search' => $search]) }}"
-                   class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'mingguan' ? 'text-white' : 'btn-light' }}"
-                   style="{{ $periode === 'mingguan' ? 'background-color: #00A3FF;' : '' }}">
-                    <i class="fas fa-calendar-week me-1 {{ $periode === 'mingguan' ? 'text-white' : 'text-primary' }}"></i> Mingguan ({{ $mingguIniCount }})
+                   class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'mingguan' ? 'btn-primary' : 'btn-light' }}">
+                    Mingguan ({{ $mingguIniCount }})
                 </a>
                 <a href="{{ route('admin.akreditasi.akademik', ['periode' => 'bulanan', 'search' => $search]) }}"
-                   class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'bulanan' ? 'text-white' : 'btn-light' }}"
-                   style="{{ $periode === 'bulanan' ? 'background-color: #0284c7;' : '' }}">
-                    <i class="fas fa-calendar-alt me-1 {{ $periode === 'bulanan' ? 'text-white' : 'text-info' }}"></i> Bulanan ({{ $bulanIniCount }})
+                   class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'bulanan' ? 'btn-primary' : 'btn-light' }}">
+                    Bulanan ({{ $bulanIniCount }})
                 </a>
                 <a href="{{ route('admin.akreditasi.akademik', ['periode' => 'tahunan', 'search' => $search]) }}"
-                   class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'tahunan' ? 'text-white' : 'btn-light' }}"
-                   style="{{ $periode === 'tahunan' ? 'background-color: #1B2A4A;' : '' }}">
-                    <i class="fas fa-calendar me-1 {{ $periode === 'tahunan' ? 'text-white' : 'text-dark' }}"></i> Tahunan ({{ $tahunIniCount }})
+                   class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'tahunan' ? 'btn-primary' : 'btn-light' }}">
+                    Tahunan ({{ $tahunIniCount }})
                 </a>
             </div>
 
@@ -104,8 +100,7 @@
             <form action="{{ route('admin.akreditasi.akademik') }}" method="GET" class="d-flex align-items-center gap-2">
                 <input type="hidden" name="periode" value="{{ $periode }}" />
                 <div class="position-relative">
-                    <i class="fas fa-search position-absolute top-50 translate-middle-y ms-3 text-gray-400"></i>
-                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid ps-9 w-220px" placeholder="Cari mahasiswa / dosen..." />
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-220px" placeholder="Cari mahasiswa / dosen..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if($search !== '')
@@ -120,7 +115,7 @@
 <div class="card card-flush shadow-sm">
     <div class="card-header pt-6">
         <h3 class="card-title fw-bolder" style="color: #1B2A4A;">
-            <i class="fas fa-clipboard-check me-2" style="color: #00A3FF;"></i> Daftar Riwayat Bimbingan Akademik yang Selesai
+            Daftar Riwayat Bimbingan Akademik yang Selesai
         </h3>
     </div>
     <div class="card-body pt-0">
@@ -143,7 +138,7 @@
                         <tr>
                             <td class="ps-3">
                                 <span class="fw-bold fs-7" style="color: #1B2A4A;">
-                                    <i class="fas fa-calendar-check me-1" style="color: #00A3FF;"></i> {{ $item['tanggal_label'] }}
+                                    {{ $item['tanggal_label'] }}
                                 </span>
                             </td>
                             <td>
@@ -159,7 +154,7 @@
                             </td>
                             <td>
                                 <span class="fw-bold fs-7" style="color: #1B2A4A;">
-                                    <i class="fas fa-user-tie me-1" style="color: #00A3FF;"></i> {{ $item['dosen_wali'] }}
+                                    {{ $item['dosen_wali'] }}
                                 </span>
                             </td>
                             <td>
@@ -170,14 +165,13 @@
                             </td>
                             <td class="text-end pe-3">
                                 <span class="badge fw-bolder fs-8 px-3 py-2 text-white" style="background-color: #1B2A4A; border: 1px solid #00A3FF;">
-                                    <i class="fas fa-check-circle me-1" style="color: #00A3FF;"></i> {{ $item['status'] }}
+                                    {{ $item['status'] }}
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="8" class="text-center py-8 text-muted fw-bold">
-                                <i class="fas fa-folder-open fs-2x mb-3 d-block text-muted"></i>
                                 Tidak ditemukan riwayat bimbingan akademik selesai pada kategori periode ini.
                             </td>
                         </tr>

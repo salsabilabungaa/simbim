@@ -10,7 +10,7 @@ return [
     'prodi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
     'prodi_singkat' => 'PSTI',
     'fakultas_unit' => 'Program Studi PSTI — Universitas Pendidikan Indonesia',
-    'email_domain' => 'upi.edu',
+    'email_domain' => 'gmail.com',
     'lokasi' => 'Kampus Universitas Pendidikan Indonesia (UPI)',
     'ruang_prodi' => 'Gedung Prodi PSTI UPI Lt. 2',
     'api' => [

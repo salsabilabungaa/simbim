@@ -19,7 +19,7 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('gkm.riwayat-konsultasi') }}" target="_blank" class="btn btn-light-primary fw-bolder">
-                    <i class="fas fa-clipboard-list me-1"></i> Log Konsultasi (View Only)
+                    Log Konsultasi (View Only)
                 </a>
             </div>
         </div>

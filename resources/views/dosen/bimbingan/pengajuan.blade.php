@@ -5,13 +5,13 @@
 
 @section('content')
 <!-- Header Banner & Action Bar -->
-<div class="card mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #1e1e2d 0%, #151521 50%, #222736 100%);">
+<div class="card mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body p-6 p-lg-8">
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge badge-light-warning fw-bolder px-3 py-2 fs-8">
-                        <i class="fas fa-calendar-check me-1 text-warning"></i> Permohonan Jadwal
+                        Permohonan Jadwal
                     </span>
                     <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
                         Respon Cepat Dosen
@@ -24,7 +24,7 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <button type="button" class="btn btn-sm btn-primary fw-bolder px-4 py-3 shadow-sm" onclick="#">
-                    <i class="fas fa-calendar-plus me-1"></i> Atur Kuota & Jadwal Luang
+                    Atur Kuota & Jadwal Luang
                 </button>
             </div>
         </div>
@@ -39,11 +39,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">TOTAL PENGAJUAN</span>
-                        <div class="symbol symbol-45px bg-light-primary">
-                            <span class="symbol-label">
-                                <i class="fas fa-inbox text-primary fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['total_pengajuan'] }}</span>
@@ -51,7 +46,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-primary fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-history me-1 text-primary"></i> Semua Riwayat Masuk
+                    Semua Riwayat Masuk
                 </span>
             </div>
         </div>
@@ -63,11 +58,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">MENUNGGU RESPON</span>
-                        <div class="symbol symbol-45px bg-light-warning">
-                            <span class="symbol-label">
-                                <i class="fas fa-hourglass-half text-warning fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-warning me-2">{{ $statistik['menunggu_konfirmasi'] }}</span>
@@ -75,7 +65,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-warning fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-exclamation-circle me-1 text-warning"></i> Segera Ditindaklanjuti
+                    Segera Ditindaklanjuti
                 </span>
             </div>
         </div>
@@ -87,11 +77,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">JADWAL TERKONFIRMASI</span>
-                        <div class="symbol symbol-45px bg-light-success">
-                            <span class="symbol-label">
-                                <i class="fas fa-calendar-check text-success fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-success me-2">{{ $statistik['terkonfirmasi'] }}</span>
@@ -99,7 +84,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-success fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-check-circle me-1 text-success"></i> Disetujui Dosen
+                    Disetujui Dosen
                 </span>
             </div>
         </div>
@@ -111,11 +96,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">RESCHEDULE / SELESAI</span>
-                        <div class="symbol symbol-45px bg-light-danger">
-                            <span class="symbol-label">
-                                <i class="fas fa-calendar-times text-danger fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-danger me-2">{{ $statistik['selesai_ditolak'] }}</span>
@@ -123,7 +103,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-danger fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-sync me-1 text-danger"></i> Perlu Penyesuaian
+                    Perlu Penyesuaian
                 </span>
             </div>
         </div>
@@ -135,10 +115,7 @@
     <div class="card-header border-0 pt-6">
         <div class="card-title">
             <div class="d-flex align-items-center position-relative my-1">
-                <span class="svg-icon svg-icon-1 position-absolute ms-4">
-                    <i class="fas fa-search text-gray-500"></i>
-                </span>
-                <input type="text" id="search_pengajuan" class="form-control form-control-solid w-250px w-md-350px ps-12" placeholder="Cari nama, NIM, topik usulan..." />
+                <input type="text" id="search_pengajuan" class="form-control form-control-solid w-250px w-md-350px" placeholder="Cari nama, NIM, topik usulan..." />
             </div>
         </div>
         <div class="card-toolbar">
@@ -200,7 +177,7 @@
                                 </div>
                                 @if ($item['file_lampiran'])
                                     <button type="button" class="btn btn-sm btn-light-primary py-1 px-3 fs-8 fw-bold" onclick="Swal.fire({icon: 'info', title: 'Unduh Berkas', text: 'Mengunduh {{ $item['file_lampiran'] }}...', timer: 1500, showConfirmButton: false})">
-                                        <i class="fas fa-paperclip me-1 text-primary"></i> {{ $item['file_lampiran'] }}
+                                        {{ $item['file_lampiran'] }}
                                     </button>
                                 @else
                                     <span class="text-muted fs-8 italic">Tanpa lampiran berkas</span>
@@ -210,13 +187,13 @@
                             <!-- Usulan Jadwal & Ruang
                             <td>
                                 <div class="fw-bolder text-gray-900 fs-7 mb-1">
-                                    <i class="far fa-calendar-alt text-primary me-1"></i> {{ $item['jadwal_usulan'] }}
+                                    {{ $item['jadwal_usulan'] }}
                                 </div>
                                 <div class="text-primary fw-bold fs-8 mb-1">
-                                    <i class="far fa-clock me-1"></i> {{ $item['jam_usulan'] }}
+                                    {{ $item['jam_usulan'] }}
                                 </div>
                                 <div class="text-muted fs-8">
-                                    <i class="fas fa-map-marker-alt me-1 text-danger"></i> {{ $item['tempat'] }}
+                                    {{ $item['tempat'] }}
                                 </div>
                             </td> -->
 
@@ -242,7 +219,7 @@
                                         </button>
                                     @else
                                         <button type="button" class="btn btn-sm btn-light-primary fw-bolder py-1 px-3" onclick="showDetailPengajuan({{ json_encode($item) }})">
-                                            <i class="fas fa-eye me-1"></i> Detail
+                                            Detail
                                         </button>
                                     @endif
                                 </div>
@@ -251,7 +228,6 @@
                     @empty
                         <tr>
                             <td colspan="5" class="text-center py-10 text-muted">
-                                <i class="fas fa-inbox fs-2x mb-3 text-gray-400 d-block"></i>
                                 Tidak ada pengajuan bimbingan yang sesuai.
                             </td>
                         </tr>
@@ -285,7 +261,6 @@
             </div>
             <div class="modal-body px-8 py-6">
                 <div class="alert alert-light-warning d-flex align-items-center p-4 mb-5 rounded">
-                    <i class="fas fa-calendar-alt fs-2 text-warning me-3"></i>
                     <div>
                         <div class="fw-bolder text-gray-800" id="reschedule_mhs_nama">-</div>
                         <div class="text-muted fs-8" id="reschedule_mhs_topik">-</div>
@@ -322,7 +297,7 @@
                     <div class="d-flex justify-content-end gap-3 pt-3 border-top">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-primary fw-bolder">
-                            <i class="fas fa-check me-1"></i> Konfirmasi Perubahan Jadwal
+                            Konfirmasi Perubahan Jadwal
                         </button>
                     </div>
                 </form>

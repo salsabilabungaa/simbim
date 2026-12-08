@@ -11,7 +11,6 @@
 
 @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show d-flex align-items-center p-4 mb-5 shadow-sm" role="alert">
-        <i class="fas fa-check-circle fs-3 text-success me-3"></i>
         <div class="fw-bold fs-7">{{ session('success') }}</div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
@@ -19,19 +18,18 @@
 
 @if ($errors->any())
     <div class="alert alert-danger d-flex align-items-center p-4 mb-5 shadow-sm">
-        <i class="fas fa-exclamation-triangle fs-3 text-danger me-3"></i>
         <div class="fs-7 fw-bold">{{ $errors->first() }}</div>
     </div>
 @endif
 
 <!-- Header Sesi Mahasiswa -->
-<div class="card mb-6 shadow-sm border-0" style="background: linear-gradient(135deg, #1e1e2d 0%, #151521 55%, #1c2438 100%);">
+<div class="card mb-6 shadow-sm border-0" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body p-6 p-lg-7">
         <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-4">
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">
-                        <i class="fas fa-book-open me-1"></i> Sesi Diskusi Revisi & Komentar Dokumen
+                        Sesi Diskusi Revisi & Komentar Dokumen
                     </span>
                     <span class="badge badge-light-{{ $dok['badge_status'] }} fw-bolder px-3 py-1 fs-8" id="top_status_draf_badge">
                         {{ $dok['status_draf'] }}
@@ -51,7 +49,7 @@
 
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <a href="{{ route('dosen.bimbingan.mahasiswa') }}" class="btn btn-sm btn-light fw-bolder px-4 py-3">
-                    <i class="fas fa-arrow-left me-1"></i> Kembali ke Daftar Mahasiswa
+                    Kembali ke Daftar Mahasiswa
                 </a>
             </div>
         </div>
@@ -83,7 +81,7 @@
                 </div>
                 <div class="col-md-2 d-grid">
                     <button type="submit" class="btn btn-sm btn-primary fw-bolder py-2" id="btn_save_status_draf">
-                        <i class="fas fa-save me-1"></i> Simpan Status
+                        Simpan Status
                     </button>
                 </div>
             </div>

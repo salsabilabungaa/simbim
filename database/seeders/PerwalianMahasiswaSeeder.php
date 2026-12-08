@@ -34,7 +34,7 @@ class PerwalianMahasiswaSeeder extends Seeder
         // Daftar Dosen Wali Prodi PSTI — Universitas Pendidikan Indonesia (UPI)
         $dosenWaliMap = [
             'siti' => User::updateOrCreate(
-                ['email' => 'dosen@simbim.ac.id'],
+                ['email' => 'dosen@gmail.com'],
                 [
                     'name' => 'Dr. Siti Rahmawati, M.Kom.',
                     'role' => 'dosen',
@@ -44,7 +44,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ]
             ),
             'rizal' => User::updateOrCreate(
-                ['email' => 'ahmad.rizal@upi.edu'],
+                ['email' => 'ahmad.rizal@gmail.com'],
                 [
                     'name' => 'Prof. Dr. Ir. Ahmad Rizal, M.T.',
                     'role' => 'dosen',
@@ -54,7 +54,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ]
             ),
             'teuku' => User::updateOrCreate(
-                ['email' => 'teuku.muhammad@upi.edu'],
+                ['email' => 'teuku.muhammad@gmail.com'],
                 [
                     'name' => 'Dr. Ir. Teuku Muhammad, M.T.',
                     'role' => 'dosen',
@@ -64,7 +64,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ]
             ),
             'hendra' => User::updateOrCreate(
-                ['email' => 'hendra.putra@upi.edu'],
+                ['email' => 'hendra.putra@gmail.com'],
                 [
                     'name' => 'Dr. Ir. Hendra Putra, M.Eng.',
                     'role' => 'dosen',
@@ -78,7 +78,7 @@ class PerwalianMahasiswaSeeder extends Seeder
         $datasetMahasiswa = [
             // Angkatan 2021 (Semester 7)
             [
-                'email' => 'mahasiswa@simbim.ac.id',
+                'email' => 'mahasiswa@gmail.com',
                 'name' => 'Andi Pratama',
                 'nim' => '2108107010001',
                 'dosen_key' => 'rizal',
@@ -114,7 +114,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'aisyah.psti@upi.edu',
+                'email' => 'aisyah.psti@gmail.com',
                 'name' => 'Siti Aisyah Putri',
                 'nim' => '2108108010088',
                 'dosen_key' => 'siti',
@@ -140,7 +140,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'dimas.bagus@upi.edu',
+                'email' => 'dimas.bagus@gmail.com',
                 'name' => 'Dimas Bagus Wicaksono',
                 'nim' => '2108109010055',
                 'dosen_key' => 'teuku',
@@ -166,7 +166,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'rahmat.hidayat@upi.edu',
+                'email' => 'rahmat.hidayat@gmail.com',
                 'name' => 'Rahmat Hidayat',
                 'nim' => '2108106010045',
                 'dosen_key' => 'hendra',
@@ -194,7 +194,7 @@ class PerwalianMahasiswaSeeder extends Seeder
 
             // Angkatan 2022 (Semester 5)
             [
-                'email' => 'nadia.zahra@upi.edu',
+                'email' => 'nadia.zahra@gmail.com',
                 'name' => 'Cut Nadia Zahra',
                 'nim' => '2208107010034',
                 'dosen_key' => 'siti',
@@ -220,7 +220,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'dinda.maulida@upi.edu',
+                'email' => 'dinda.maulida@gmail.com',
                 'name' => 'Dinda Maulida',
                 'nim' => '2208108010065',
                 'dosen_key' => 'siti',
@@ -246,7 +246,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'farah.annisa@upi.edu',
+                'email' => 'farah.annisa@gmail.com',
                 'name' => 'Farah Annisa',
                 'nim' => '2208109010072',
                 'dosen_key' => 'teuku',
@@ -272,7 +272,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'tiara.salma@upi.edu',
+                'email' => 'tiara.salma@gmail.com',
                 'name' => 'Tiara Salma',
                 'nim' => '2208106010028',
                 'dosen_key' => 'hendra',
@@ -300,7 +300,7 @@ class PerwalianMahasiswaSeeder extends Seeder
 
             // Angkatan 2023 (Semester 3)
             [
-                'email' => 'fikri.psti@upi.edu',
+                'email' => 'fikri.psti@gmail.com',
                 'name' => 'Muhammad Fikri',
                 'nim' => '2308107010012',
                 'dosen_key' => 'siti',
@@ -326,7 +326,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'rizky.kurniawan@upi.edu',
+                'email' => 'rizky.kurniawan@gmail.com',
                 'name' => 'Rizky Kurniawan',
                 'nim' => '2308107010023',
                 'dosen_key' => 'siti',
@@ -352,7 +352,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'farhan.akbar@upi.edu',
+                'email' => 'farhan.akbar@gmail.com',
                 'name' => 'Farhan Akbar Nasution',
                 'nim' => '2308108010041',
                 'dosen_key' => 'rizal',
@@ -378,7 +378,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'yoga.pratama@upi.edu',
+                'email' => 'yoga.pratama@gmail.com',
                 'name' => 'Yoga Pratama Wijaya',
                 'nim' => '2308109010030',
                 'dosen_key' => 'teuku',
@@ -393,7 +393,7 @@ class PerwalianMahasiswaSeeder extends Seeder
                 'konsultasi' => [],
             ],
             [
-                'email' => 'ilham.saputra@upi.edu',
+                'email' => 'ilham.saputra@gmail.com',
                 'name' => 'Ilham Saputra',
                 'nim' => '2308106010017',
                 'dosen_key' => 'hendra',
@@ -410,7 +410,7 @@ class PerwalianMahasiswaSeeder extends Seeder
 
             // Angkatan 2024 (Semester 1)
             [
-                'email' => 'naufal.hadi@upi.edu',
+                'email' => 'naufal.hadi@gmail.com',
                 'name' => 'Naufal Hadiansyah',
                 'nim' => '2408108010019',
                 'dosen_key' => 'rizal',

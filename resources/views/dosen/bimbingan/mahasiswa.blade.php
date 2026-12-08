@@ -5,13 +5,13 @@
 
 @section('content')
 <!-- Header Banner & Action Bar -->
-<div class="card mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #1e1e2d 0%, #151521 50%, #222736 100%);">
+<div class="card mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body p-6 p-lg-8">
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        <i class="fas fa-users me-1 text-primary"></i> Data Mahasiswa
+                        Data Mahasiswa
                     </span>
                     <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
                         Semester Genap 2026/2027
@@ -24,7 +24,7 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <button type="button" class="btn btn-sm btn-light-primary fw-bolder px-4 py-3" onclick="exportDataMahasiswa()">
-                    <i class="fas fa-file-export me-1"></i> Export Rekap Data
+                    Export Rekap Data
                 </button>
             </div>
         </div>
@@ -39,11 +39,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">TOTAL MAHASISWA</span>
-                        <div class="symbol symbol-45px bg-light-primary">
-                            <span class="symbol-label">
-                                <i class="fas fa-user-graduate text-primary fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['total_mahasiswa'] }}</span>
@@ -51,7 +46,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-primary fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-check-double me-1 text-primary"></i> Semua Kategori Bimbingan
+                    Semua Kategori Bimbingan
                 </span>
             </div>
         </div>
@@ -63,11 +58,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">BIMBINGAN SKRIPSI</span>
-                        <div class="symbol symbol-45px bg-light-warning">
-                            <span class="symbol-label">
-                                <i class="fas fa-book-reader text-warning fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['bimbingan_skripsi'] }}</span>
@@ -75,7 +65,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-warning fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-edit me-1 text-warning"></i> Sedang Menyusun Draf
+                    Sedang Menyusun Draf
                 </span>
             </div>
         </div>
@@ -87,11 +77,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">PERWALIAN AKADEMIK</span>
-                        <div class="symbol symbol-45px bg-light-info">
-                            <span class="symbol-label">
-                                <i class="fas fa-user-friends text-info fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['perwalian_akademik'] }}</span>
@@ -99,7 +84,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-info fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-clipboard-check me-1 text-info"></i> Konsultasi DPA & KRS
+                    Konsultasi DPA & KRS
                 </span>
             </div>
         </div>
@@ -111,11 +96,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">SIAP SIDANG SKRIPSI</span>
-                        <div class="symbol symbol-45px bg-light-success">
-                            <span class="symbol-label">
-                                <i class="fas fa-award text-success fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['siap_sidang'] }}</span>
@@ -123,7 +103,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-success fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-check-circle me-1 text-success"></i> Menunggu Jadwal Sidang
+                    Menunggu Jadwal Sidang
                 </span>
             </div>
         </div>
@@ -135,10 +115,7 @@
     <div class="card-header border-0 pt-6">
         <div class="card-title">
             <div class="d-flex align-items-center position-relative my-1">
-                <span class="svg-icon svg-icon-1 position-absolute ms-4">
-                    <i class="fas fa-search text-gray-500"></i>
-                </span>
-                <input type="text" id="search_mahasiswa" class="form-control form-control-solid w-250px w-md-350px ps-12" placeholder="Cari nama, NIM, atau topik..." />
+                <input type="text" id="search_mahasiswa" class="form-control form-control-solid w-250px w-md-350px" placeholder="Cari nama, NIM, atau topik..." />
             </div>
         </div>
         <div class="card-toolbar">
@@ -204,7 +181,7 @@
                                     {{ $mhs['judul'] }}
                                 </div>
                                 <div class="text-muted fs-8">
-                                    <i class="far fa-clock me-1"></i> Update terakhir: {{ $mhs['tanggal_update'] }} &bull; Sesi: <span class="fw-bold text-gray-800">{{ $mhs['jumlah_sesi'] }}x</span>
+                                    Update terakhir: {{ $mhs['tanggal_update'] }} &bull; Sesi: <span class="fw-bold text-gray-800">{{ $mhs['jumlah_sesi'] }}x</span>
                                 </div>
                             </td>
 
@@ -236,7 +213,7 @@
                                     </button>
                                     @if (! empty($mhs['dokumen_id']))
                                         <a href="{{ route('dosen.bimbingan.skripsi.show', $mhs['dokumen_id']) }}" class="btn btn-sm btn-light-success fw-bolder px-3 py-1 fs-8" title="Buka Dokumen & Sesi Diskusi Revisi">
-                                            <i class="fas fa-comment-dots me-1 fs-7"></i> Diskusi &amp; Komen
+                                            Diskusi &amp; Komen
                                         </a>
                                     @else
                                         <button type="button" class="btn btn-icon btn-light-success btn-sm" title="Review Draf / Beri Catatan" onclick="reviewDrafMahasiswa({{ json_encode($mhs) }})">
@@ -249,7 +226,6 @@
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-10 text-muted">
-                                <i class="fas fa-folder-open fs-2x mb-3 text-gray-400 d-block"></i>
                                 Belum ada data mahasiswa bimbingan yang terdaftar.
                             </td>
                         </tr>
@@ -316,21 +292,20 @@
 
                 <div class="d-flex align-items-center justify-content-between p-4 rounded bg-light-primary mb-6">
                     <div class="d-flex align-items-center">
-                        <i class="fas fa-file-pdf fs-2 text-danger me-3"></i>
                         <div>
                             <div class="fw-bolder text-gray-900 fs-7" id="detail_file">Berkas_Draf_Terbaru.pdf</div>
                             <span class="text-muted fs-8">Dokumen terunggah dari mahasiswa</span>
                         </div>
                     </div>
                     <button type="button" class="btn btn-sm btn-primary fw-bolder" onclick="if (currentMahasiswaSelected?.dokumen_id) { window.location.href = '{{ url('/dosen/bimbingan/skripsi') }}/' + currentMahasiswaSelected.dokumen_id + '/download'; } else { Swal.fire({icon: 'success', title: 'Unduh Berkas', text: 'Mengunduh draf naskah mahasiswa...', timer: 1500, showConfirmButton: false}); }">
-                        <i class="fas fa-download me-1"></i> Unduh
+                        Unduh
                     </button>
                 </div>
 
                 <div class="d-flex justify-content-end gap-3">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
                     <button type="button" class="btn btn-primary fw-bolder" onclick="pindahKeReview()">
-                        <i class="fas fa-pen-alt me-1"></i> Berikan Catatan Review
+                        Berikan Catatan Review
                     </button>
                 </div>
             </div>
@@ -350,7 +325,6 @@
             </div>
             <div class="modal-body px-8 py-6">
                 <div class="alert alert-light-primary d-flex align-items-center p-4 mb-5 rounded">
-                    <i class="fas fa-info-circle fs-2 text-primary me-3"></i>
                     <div>
                         <div class="fw-bolder text-gray-800" id="review_mhs_nama">-</div>
                         <div class="text-muted fs-8" id="review_mhs_sub">-</div>
@@ -382,7 +356,7 @@
                     <div class="d-flex justify-content-end gap-3 pt-3 border-top">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-primary fw-bolder">
-                            <i class="fas fa-paper-plane me-1"></i> Simpan & Kirim Masukan
+                            Simpan & Kirim Masukan
                         </button>
                     </div>
                 </form>

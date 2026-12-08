@@ -5,11 +5,11 @@
 
 @section('content')
 <div class="card card-flush shadow-sm mb-6">
-    <div class="card-body py-6 px-8 bg-light-success rounded border border-success border-dashed">
+    <div class="card-body py-6 px-8 bg-light-primary rounded border border-primary border-dashed">
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
             <div>
-                <h3 class="text-success fw-bolder mb-1">
-                    <i class="fas fa-file-signature text-success me-2"></i> Ruang Verifikasi Berkas Pasca-Sidang & Pengeluaran Kelulusan
+                <h3 class="text-primary fw-bolder mb-1">
+                    Ruang Verifikasi Berkas Pasca-Sidang & Pengeluaran Kelulusan
                 </h3>
                 <p class="text-gray-800 fs-7 mb-0">
                     Mengelola berkas revisi final mahasiswa setelah pelaksanaan sidang, menginput rekapitulasi nilai sidang dari dosen penguji & pembimbing, dan mengeluarkan status resmi <strong>"Lulus/Selesai"</strong> beserta Surat Keterangan Lulus (SKL) sebelum mahasiswa mendaftar yudisium.
@@ -20,11 +20,11 @@
                     $revisiCount = \App\Models\Skripsi::where('tahap', 'Revisi Final')->where('status_kelulusan', '!=', 'Lulus/Selesai')->count();
                     $lulusCount = \App\Models\Skripsi::where('status_kelulusan', 'Lulus/Selesai')->count();
                 @endphp
-                <span class="badge badge-warning fs-7 py-2 px-3 fw-bold text-dark">
-                    <i class="fas fa-pencil-alt me-1"></i> {{ $revisiCount }} Perlu Verifikasi Revisi
+                <span class="badge badge-light-primary fs-7 py-2 px-3 fw-bold">
+                    {{ $revisiCount }} Perlu Verifikasi Revisi
                 </span>
-                <span class="badge badge-success fs-7 py-2 px-3 fw-bold">
-                    <i class="fas fa-graduation-cap me-1"></i> {{ $lulusCount }} Telah Lulus
+                <span class="badge badge-primary fs-7 py-2 px-3 fw-bold">
+                    {{ $lulusCount }} Telah Lulus
                 </span>
             </div>
         </div>
@@ -35,7 +35,7 @@
     <div class="card-header align-items-center py-5 gap-2 gap-md-5">
         <div class="card-title">
             <h4 class="fw-bolder fs-5 text-gray-900 mb-0">
-                <i class="fas fa-tasks text-success me-2"></i> Daftar Mahasiswa Pasca-Sidang Tugas Akhir
+                Daftar Mahasiswa Pasca-Sidang Tugas Akhir
             </h4>
         </div>
 
@@ -44,10 +44,10 @@
                 <a href="{{ route('dewan-skripsi.verifikasi-pasca-sidang', ['status_kelulusan' => 'semua', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'semua' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Semua
                 </a>
-                <a href="{{ route('dewan-skripsi.verifikasi-pasca-sidang', ['status_kelulusan' => 'belum_lulus', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'belum_lulus' ? 'btn-warning' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.verifikasi-pasca-sidang', ['status_kelulusan' => 'belum_lulus', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'belum_lulus' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Menunggu Verifikasi
                 </a>
-                <a href="{{ route('dewan-skripsi.verifikasi-pasca-sidang', ['status_kelulusan' => 'lulus', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'lulus' ? 'btn-success' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.verifikasi-pasca-sidang', ['status_kelulusan' => 'lulus', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'lulus' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Lulus / Yudisium
                 </a>
             </div>
@@ -62,10 +62,7 @@
                     </select>
                 </div>
                 <div class="position-relative">
-                    <span class="position-absolute top-50 translate-middle-y ms-3 text-gray-500">
-                        <i class="fas fa-search text-gray-500"></i>
-                    </span>
-                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-200px w-lg-250px ps-10" placeholder="Cari nama / NIM..." />
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-200px w-lg-250px" placeholder="Cari nama / NIM..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if($search || $filterStatus !== 'semua')
@@ -112,14 +109,13 @@
                                     {{ $item->judul }}
                                 </div>
                                 <div class="text-muted fs-8">
-                                    <i class="far fa-calendar-check text-primary me-1"></i> Sidang: {{ $item->jadwal_sidang?->format('d/m/Y') ?? 'Belum ada jadwal' }}
+                                    Sidang: {{ $item->jadwal_sidang?->format('d/m/Y') ?? 'Belum ada jadwal' }}
                                 </div>
                             </td>
                             <td>
                                 @if($item->file_revisi_final || $item->catatan_revisi_final)
                                     <div class="d-flex flex-column fs-8">
-                                        <div class="d-flex align-items-center text-success fw-bold mb-1">
-                                            <i class="fas fa-file-pdf text-danger me-1.5 fs-6"></i>
+                                        <div class="d-flex align-items-center text-primary fw-bold mb-1">
                                             <span>{{ $item->file_revisi_final ? basename($item->file_revisi_final) : 'Naskah_Revisi_Final.pdf' }}</span>
                                         </div>
                                         @if($item->catatan_revisi_final)
@@ -134,8 +130,8 @@
                                         @endif
                                     </div>
                                 @else
-                                    <span class="badge badge-light-warning text-warning fs-8">
-                                        <i class="fas fa-hourglass-start me-1"></i> Menunggu Unggahan Revisi
+                                    <span class="badge badge-light-primary fs-8">
+                                        Menunggu Unggahan Revisi
                                     </span>
                                 @endif
                             </td>
@@ -144,14 +140,14 @@
                                     <div class="d-flex flex-column align-items-center">
                                         <div class="d-flex align-items-center gap-1 mb-1">
                                             <span class="fs-5 fw-bolder text-dark">{{ $item->nilai_akhir }}</span>
-                                            <span class="badge badge-success fs-7 fw-bolder px-2 py-0.5">{{ $item->nilai_huruf }}</span>
+                                            <span class="badge badge-primary fs-7 fw-bolder px-2 py-0.5">{{ $item->nilai_huruf }}</span>
                                         </div>
                                         <span class="text-muted fs-9">
                                             P1: {{ $item->nilai_pembimbing_1 }} | U1: {{ $item->nilai_penguji_1 }}
                                         </span>
                                     </div>
                                 @else
-                                    <span class="badge badge-light-secondary text-gray-700 fs-8">
+                                    <span class="badge badge-light text-gray-700 fs-8">
                                         Belum Diinput
                                     </span>
                                 @endif
@@ -159,8 +155,8 @@
                             <td class="text-center">
                                 @if($item->status_kelulusan === 'Lulus/Selesai')
                                     <div class="d-flex flex-column align-items-center">
-                                        <span class="badge badge-success fw-bolder fs-8 px-3 py-1.5 mb-1">
-                                            <i class="fas fa-check-double me-1"></i> Lulus/Selesai
+                                        <span class="badge badge-primary fw-bolder fs-8 px-3 py-1.5 mb-1">
+                                            Lulus/Selesai
                                         </span>
                                         <span class="badge badge-light-primary fs-9 font-monospace">
                                             {{ $item->no_surat_keterangan }}
@@ -168,7 +164,7 @@
                                         <span class="text-muted fs-9 mt-0.5">Siap Daftar Yudisium</span>
                                     </div>
                                 @else
-                                    <span class="badge badge-warning fw-bold fs-8 text-dark px-3 py-1.5">
+                                    <span class="badge badge-light-primary fw-bold fs-8 px-3 py-1.5">
                                         {{ $item->status_kelulusan }}
                                     </span>
                                 @endif
@@ -176,19 +172,19 @@
                             <td class="text-end">
                                 <div class="d-flex justify-content-end gap-1 flex-wrap">
                                     <!-- Tombol Input / Edit Nilai Sidang -->
-                                    <button type="button" class="btn btn-sm btn-light-info fw-bold" data-bs-toggle="modal" data-bs-target="#modal_nilai_{{ $item->id }}" title="Input / Edit Nilai Sidang">
-                                        <i class="fas fa-calculator me-1"></i> Nilai
+                                    <button type="button" class="btn btn-sm btn-light-primary fw-bold" data-bs-toggle="modal" data-bs-target="#modal_nilai_{{ $item->id }}" title="Input / Edit Nilai Sidang">
+                                        Nilai
                                     </button>
 
                                     <!-- Tombol Keluarkan Kelulusan -->
                                     @if($item->status_kelulusan !== 'Lulus/Selesai')
-                                        <button type="button" class="btn btn-sm btn-success fw-bolder" data-bs-toggle="modal" data-bs-target="#modal_lulus_{{ $item->id }}" title="Keluarkan Status Lulus/Selesai">
-                                            <i class="fas fa-graduation-cap me-1"></i> Luluskan
+                                        <button type="button" class="btn btn-sm btn-primary fw-bolder" data-bs-toggle="modal" data-bs-target="#modal_lulus_{{ $item->id }}" title="Keluarkan Status Lulus/Selesai">
+                                            Luluskan
                                         </button>
                                     @else
                                         <!-- Tombol Cetak SKL -->
-                                        <a href="{{ route('dewan-skripsi.cetak-surat', $item->id) }}" target="_blank" class="btn btn-sm btn-light-success fw-bold" title="Cetak Surat Keterangan Lulus (SKL)">
-                                            <i class="fas fa-print me-1"></i> SKL
+                                        <a href="{{ route('dewan-skripsi.cetak-surat', $item->id) }}" target="_blank" class="btn btn-sm btn-light-primary fw-bold" title="Cetak Surat Keterangan Lulus (SKL)">
+                                            SKL
                                         </a>
                                     @endif
                                 </div>
@@ -201,9 +197,9 @@
                                 <div class="modal-content rounded-4 border-0 shadow-lg">
                                     <form action="{{ route('dewan-skripsi.verifikasi-pasca-sidang.nilai', $item->id) }}" method="POST">
                                         @csrf
-                                        <div class="modal-header bg-info text-white py-4 px-6 rounded-top-4">
+                                        <div class="modal-header bg-primary text-white py-4 px-6 rounded-top-4">
                                             <h5 class="modal-title text-white fw-bolder">
-                                                <i class="fas fa-calculator me-2"></i> Input Rekap Nilai Sidang Skripsi
+                                                Input Rekap Nilai Sidang Skripsi
                                             </h5>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
@@ -245,14 +241,13 @@
                                             </div>
 
                                             <div class="p-3 bg-light rounded text-muted fs-8 mt-3">
-                                                <i class="fas fa-info-circle text-info me-1"></i>
                                                 Sistem akan secara otomatis menghitung nilai rata-rata akhir dan mengonversikan nilai huruf mutu (A, AB, B, BC, C, D).
                                             </div>
                                         </div>
                                         <div class="modal-footer bg-light py-3 px-6 rounded-bottom-4 d-flex justify-content-between">
                                             <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-info fw-bolder px-5">
-                                                <i class="fas fa-save me-1.5"></i> Simpan Rekap Nilai
+                                            <button type="submit" class="btn btn-primary fw-bolder px-5">
+                                                Simpan Rekap Nilai
                                             </button>
                                         </div>
                                     </form>
@@ -266,9 +261,9 @@
                                 <div class="modal-content rounded-4 border-0 shadow-lg">
                                     <form action="{{ route('dewan-skripsi.verifikasi-pasca-sidang.lulus', $item->id) }}" method="POST">
                                         @csrf
-                                        <div class="modal-header bg-success text-white py-4 px-6 rounded-top-4">
+                                        <div class="modal-header bg-primary text-white py-4 px-6 rounded-top-4">
                                             <h5 class="modal-title text-white fw-bolder">
-                                                <i class="fas fa-award me-2"></i> Pengeluaran Status Resmi "Lulus/Selesai"
+                                                Pengeluaran Status Resmi "Lulus/Selesai"
                                             </h5>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
@@ -278,10 +273,10 @@
                                             </p>
 
                                             <!-- Nilai info -->
-                                            <div class="p-3 bg-light-success rounded border border-success border-dashed mb-3">
+                                            <div class="p-3 bg-light-primary rounded border border-primary border-dashed mb-3">
                                                 <div class="d-flex justify-content-between align-items-center">
                                                     <span class="fs-7 fw-bold text-dark">Nilai Akhir Sidang:</span>
-                                                    <span class="badge badge-success fs-7 fw-bolder">
+                                                    <span class="badge badge-primary fs-7 fw-bolder">
                                                         {{ $item->nilai_akhir ?? '87.50' }} ({{ $item->nilai_huruf ?? 'A' }})
                                                     </span>
                                                 </div>
@@ -299,8 +294,8 @@
                                         </div>
                                         <div class="modal-footer bg-light py-3 px-6 rounded-bottom-4 d-flex justify-content-between">
                                             <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-success fw-bolder px-5">
-                                                <i class="fas fa-check-circle me-1.5"></i> Terbitkan Status Lulus/Selesai
+                                            <button type="submit" class="btn btn-primary fw-bolder px-5">
+                                                Terbitkan Status Lulus/Selesai
                                             </button>
                                         </div>
                                     </form>

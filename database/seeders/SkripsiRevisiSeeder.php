@@ -18,7 +18,7 @@ class SkripsiRevisiSeeder extends Seeder
         $prodiPsti = config('simbim.prodi', 'Pendidikan Sistem dan Teknologi Informasi (PSTI)');
 
         $dosenUtama = User::firstOrCreate(
-            ['email' => 'dosen@simbim.ac.id'],
+            ['email' => 'dosen@gmail.com'],
             [
                 'name' => 'Dr. Siti Rahmawati, M.Kom.',
                 'role' => 'dosen',
@@ -30,7 +30,7 @@ class SkripsiRevisiSeeder extends Seeder
 
         $dokumenSeeds = [
             [
-                'email' => 'mahasiswa@simbim.ac.id',
+                'email' => 'mahasiswa@gmail.com',
                 'name' => 'Andi Pratama',
                 'nim' => '2108107010001',
                 'judul_skripsi' => 'Rancang Bangun Sistem Informasi Bimbingan Tugas Akhir Berbasis Web Menggunakan Arsitektur Microservices',
@@ -80,7 +80,7 @@ class SkripsiRevisiSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'nadia.zahra@upi.edu',
+                'email' => 'nadia.zahra@gmail.com',
                 'name' => 'Cut Nadia Zahra',
                 'nim' => '2208107010034',
                 'judul_skripsi' => 'Penerapan Algoritma Random Forest pada Klasifikasi Kepuasan Mahasiswa Prodi PSTI UPI',
@@ -119,7 +119,7 @@ class SkripsiRevisiSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'rahmat.hidayat@upi.edu',
+                'email' => 'rahmat.hidayat@gmail.com',
                 'name' => 'Rahmat Hidayat',
                 'nim' => '2108106010045',
                 'judul_skripsi' => 'Analisis Sentimen Opini Publik Layanan Akademik PSTI UPI Menggunakan Deep Learning Transformer',
@@ -147,7 +147,7 @@ class SkripsiRevisiSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'aisyah.psti@upi.edu',
+                'email' => 'aisyah.psti@gmail.com',
                 'name' => 'Siti Aisyah Putri',
                 'nim' => '2108108010088',
                 'judul_skripsi' => 'Implementasi Arsitektur Microservices pada Aplikasi E-Commerce UMKM Binaan Mahasiswa PSTI',
@@ -175,7 +175,7 @@ class SkripsiRevisiSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'dimas.bagus@upi.edu',
+                'email' => 'dimas.bagus@gmail.com',
                 'name' => 'Dimas Bagus Wicaksono',
                 'nim' => '2108109010055',
                 'judul_skripsi' => 'Sistem Rekomendasi Pemilihan Topik Tugas Akhir Berbasis Content-Based Filtering',
@@ -203,7 +203,7 @@ class SkripsiRevisiSeeder extends Seeder
                 ],
             ],
             [
-                'email' => 'farah.annisa@upi.edu',
+                'email' => 'farah.annisa@gmail.com',
                 'name' => 'Farah Annisa',
                 'nim' => '2208109010072',
                 'judul_skripsi' => 'Analisis Keamanan Jaringan IoT Laboratorium PSTI Menggunakan Intrusion Detection System',

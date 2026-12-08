@@ -20,10 +20,7 @@
         <div class="fv-row mb-6">
             <label class="form-label fs-7 fw-bolder text-dark mb-1 required">Email</label>
             <div class="position-relative">
-                <span class="position-absolute top-50 translate-middle-y ms-4 text-gray-500">
-                    <i class="fas fa-id-badge fs-5"></i>
-                </span>
-                <input class="form-control form-control-solid ps-12 py-3 @error('login') is-invalid @enderror"
+                <input class="form-control form-control-solid py-3 @error('login') is-invalid @enderror"
                     type="text"
                     name="login"
                     id="login_input"
@@ -49,10 +46,7 @@
                 </a>
             </div>
             <div class="position-relative">
-                <span class="position-absolute top-50 translate-middle-y ms-4 text-gray-500">
-                    <i class="fas fa-lock fs-5"></i>
-                </span>
-                <input class="form-control form-control-solid ps-12 pe-12 py-3 @error('password') is-invalid @enderror"
+                <input class="form-control form-control-solid pe-12 py-3 @error('password') is-invalid @enderror"
                     type="password"
                     name="password"
                     id="password_input"
@@ -85,7 +79,7 @@
         <div class="text-center">
             <button type="submit" id="kt_sign_in_submit" class="btn btn-primary w-100 py-3 fw-bolder fs-6 shadow-sm">
                 <span class="indicator-label">
-                    Masuk ke BIMASTI <i class="fas fa-arrow-right ms-2 fs-6"></i>
+                    Masuk ke BIMASTI
                 </span>
                 <span class="indicator-progress d-none">
                     Memverifikasi kredensial...

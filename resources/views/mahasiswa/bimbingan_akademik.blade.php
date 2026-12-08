@@ -6,7 +6,6 @@
 @section('content')
 @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show d-flex align-items-center p-4 mb-5 shadow-sm" role="alert">
-        <i class="fas fa-check-circle fs-3 text-success me-3"></i>
         <div class="fw-bold fs-7">{{ session('success') }}</div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
@@ -14,7 +13,6 @@
 
 @if ($errors->any())
     <div class="alert alert-danger d-flex align-items-center p-4 mb-5 shadow-sm">
-        <i class="fas fa-exclamation-triangle fs-3 text-danger me-3"></i>
         <div class="fs-7 fw-bold">{{ $errors->first() }}</div>
     </div>
 @endif
@@ -22,7 +20,7 @@
 <!-- Tombol Akses Ajukan Bimbingan Akademik (Pojok Kanan Atas Konten) -->
 <div class="d-flex justify-content-end mb-6">
     <button type="button" class="btn btn-primary fw-bolder px-5 py-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modal_ajukan_akademik">
-        <i class="fas fa-calendar-plus fs-4 me-2"></i> Ajukan Bimbingan Akademik
+        Ajukan Bimbingan Akademik
     </button>
 </div>
 
@@ -34,11 +32,6 @@
             <div class="card-body p-6">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">TOTAL SESI AKADEMIK</span>
-                    <div class="symbol symbol-45px bg-light-primary">
-                        <span class="symbol-label">
-                            <i class="fas fa-user-clock text-primary fs-2"></i>
-                        </span>
-                    </div>
                 </div>
                 <div class="d-flex align-items-baseline mb-2">
                     <span class="fs-2x fw-bolder text-dark me-2">{{ $ringkasan['total_sesi'] }}</span>
@@ -57,18 +50,13 @@
             <div class="card-body p-6">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">IPK KUMULATIF</span>
-                    <div class="symbol symbol-45px bg-light-warning">
-                        <span class="symbol-label">
-                            <i class="fas fa-award text-warning fs-2"></i>
-                        </span>
-                    </div>
                 </div>
                 <div class="d-flex align-items-baseline mb-2">
                     <span class="fs-2x fw-bolder text-dark me-2">{{ $ringkasan['ipk_kumulatif'] }}</span>
                     <span class="fs-7 text-muted fw-bold">/ 4.00</span>
                 </div>
                 <span class="badge badge-light-warning fw-bolder fs-8 px-2 py-1">
-                    <i class="fas fa-book me-1"></i> {{ $ringkasan['sks_lulus'] }} SKS Lulus
+                    {{ $ringkasan['sks_lulus'] }} SKS Lulus
                 </span>
             </div>
         </div>
@@ -80,11 +68,6 @@
             <div class="card-body p-6">
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">{{ $ringkasan['status_krs_header'] ?? 'STATUS KRS / IRS' }}</span>
-                    <div class="symbol symbol-45px bg-light-{{ $ringkasan['status_krs_badge'] ?? 'success' }}">
-                        <span class="symbol-label">
-                            <i class="fas fa-file-signature text-{{ $ringkasan['status_krs_badge'] ?? 'success' }} fs-2"></i>
-                        </span>
-                    </div>
                 </div>
                 <div class="fw-bolder text-dark fs-6 mb-1 text-truncate">{{ $ringkasan['status_krs'] }}</div>
                 <div class="text-muted fs-8 mb-2">{{ $ringkasan['status_krs_sub'] ?? '-' }}</div>
@@ -106,16 +89,16 @@
                     </div>
                     <div class="fw-bolder text-dark fs-6 mb-1">{{ $jadwal_terdekat['tanggal'] }}</div>
                     <div class="text-primary fw-bold fs-7 mb-2">
-                        <i class="far fa-clock me-1"></i> {{ $jadwal_terdekat['waktu'] }}
+                        {{ $jadwal_terdekat['waktu'] }}
                     </div>
                 </div>
                 <div class="pt-2 border-top border-gray-200 d-flex align-items-center justify-content-between">
                     <span class="badge badge-light-warning fw-bolder fs-9">
-                        <i class="fas fa-map-marker-alt me-1 text-warning"></i> {{ $jadwal_terdekat['tempat'] }}
+                        {{ $jadwal_terdekat['tempat'] }}
                     </span>
                     @if (!empty($jadwal_terdekat['is_h1']))
-                        <button type="button" class="btn btn-warning btn-sm fw-bolder px-2.5 py-1 fs-9" onclick="remindDosenWali(this)">
-                            <i class="fas fa-bell me-1"></i> REMIND DOSEN
+                        <button type="button" class="btn btn-primary btn-sm fw-bolder px-2.5 py-1 fs-9" onclick="remindDosenWali(this)">
+                            REMIND DOSEN
                         </button>
                     @endif
                 </div>
@@ -153,31 +136,31 @@
                         <td class="ps-4">
                             @if ($item['status'] === 'Proses' || empty($item['tanggal']))
                                 <span class="badge badge-light-secondary text-muted fw-bold fs-8">
-                                    <i class="fas fa-clock me-1 text-muted"></i> Menunggu Dosen
+                                    Menunggu Dosen
                                 </span>
                             @else
                                 <div class="d-flex flex-column">
                                     <span class="text-dark fw-bolder fs-7">{{ $item['tanggal'] }}</span>
-                                    <span class="text-muted fs-8"><i class="far fa-clock me-1 text-primary"></i>{{ $item['waktu'] }}</span>
+                                    <span class="text-muted fs-8">{{ $item['waktu'] }}</span>
                                 </div>
                             @endif
                         </td>
                         <td>
                             <div class="fw-bolder text-dark fs-7 mb-0.5">{{ $item['topik'] }}</div>
-                            <div class="text-muted fs-8"><i class="fas fa-user-shield me-1 text-success"></i>Dosen Wali: {{ $dosen_wali['nama'] }}</div>
+                            <div class="text-muted fs-8">Dosen Wali: {{ $dosen_wali['nama'] }}</div>
                         </td>
                         <td class="text-center">
                             @if ($item['status'] === 'Proses')
                                 <span class="badge badge-light-warning fw-bolder px-3 py-1.5 fs-8">
-                                    <i class="fas fa-spinner fa-spin me-1 text-warning"></i> Proses
+                                    Proses
                                 </span>
                             @elseif ($item['status'] === 'ACC')
                                 <span class="badge badge-light-primary fw-bolder px-3 py-1.5 fs-8">
-                                    <i class="fas fa-check-double me-1 text-primary"></i> ACC
+                                    ACC
                                 </span>
                             @else
                                 <span class="badge badge-light-success fw-bolder px-3 py-1.5 fs-8">
-                                    <i class="fas fa-check-circle me-1 text-success"></i> Selesai
+                                    Selesai
                                 </span>
                             @endif
                         </td>
@@ -197,15 +180,15 @@
                             <div id="doc_action_container_{{ $item['id'] }}">
                                 @if ($item['status'] === 'Proses' || $item['status'] === 'ACC')
                                     <button type="button" class="btn btn-sm btn-light fw-bold px-3 py-1.5 text-muted cursor-not-allowed" disabled title="Dokumentasi hanya dapat diunggah jika status bimbingan Selesai">
-                                        <i class="fas fa-camera me-1 opacity-50"></i> Ambil Foto
+                                        Ambil Foto
                                     </button>
                                 @elseif (!empty($item['foto']))
                                     <button type="button" class="btn btn-sm btn-light-success fw-bolder px-3 py-1.5 fs-8" onclick="viewDokumentasi('{{ asset($item['foto']) }}', '{{ addslashes($item['topik']) }}')">
-                                        <i class="fas fa-check-circle me-1"></i> Dokumentasi Terkirim
+                                        Dokumentasi Terkirim
                                     </button>
                                 @else
                                     <button type="button" class="btn btn-sm btn-light-primary fw-bolder px-3 py-1.5 fs-8" onclick="openWebcamModal({{ $item['id'] }}, '{{ addslashes($item['topik']) }}')">
-                                        <i class="fas fa-camera me-1"></i> Ambil Foto
+                                        Ambil Foto
                                     </button>
                                 @endif
                             </div>
@@ -243,11 +226,6 @@
                     <div class="p-5 rounded-3 bg-light border border-gray-200">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <div class="d-flex align-items-center">
-                                <div class="symbol symbol-35px symbol-circle me-3 bg-light-success">
-                                    <span class="symbol-label">
-                                        <i class="fas fa-user-shield text-success fs-5"></i>
-                                    </span>
-                                </div>
                                 <div class="d-flex flex-column">
                                     <span class="text-dark fw-bolder fs-6">{{ $dosen_wali['nama'] }}</span>
                                     <span class="text-muted fs-8">{{ $c['topik'] }} • {{ $c['tanggal'] }}</span>
@@ -293,15 +271,15 @@
 
                 <div class="d-flex flex-column gap-3">
                     <div class="d-flex justify-content-between align-items-center fs-7 text-gray-700 p-2.5 rounded bg-light">
-                        <span><i class="fas fa-check-circle text-success me-2"></i> Wajib Program Studi</span>
+                        <span>Wajib Program Studi</span>
                         <strong class="text-dark">{{ $evaluasi_sks['wajib_prodi'] ?? 0 }} SKS</strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center fs-7 text-gray-700 p-2.5 rounded bg-light">
-                        <span><i class="fas fa-check-circle text-success me-2"></i> Pilihan & MBKM</span>
+                        <span>Pilihan & MBKM</span>
                         <strong class="text-dark">{{ $evaluasi_sks['pilihan_mbkm'] ?? 0 }} SKS</strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center fs-7 text-gray-700 p-2.5 rounded bg-light">
-                        <span><i class="fas fa-clock text-warning me-2"></i> Skripsi (Dalam Proses)</span>
+                        <span>Skripsi (Dalam Proses)</span>
                         <strong class="text-dark">{{ $evaluasi_sks['skripsi_sks'] ?? 0 }} SKS</strong>
                     </div>
                 </div>
@@ -322,7 +300,6 @@
             </div>
             <div class="modal-body scroll-y px-10 py-7">
                 <div class="alert alert-light-info d-flex align-items-center p-4 mb-5 border-dashed border-info rounded-3">
-                    <i class="fas fa-info-circle text-info fs-3 me-3"></i>
                     <div class="fs-7 text-gray-700 fw-semibold">
                         <strong>Informasi:</strong> Waktu, tanggal, dan lokasi/metode bimbingan akan ditentukan dan dikonfirmasi langsung oleh Dosen Wali setelah pengajuan Anda dikirim.
                     </div>
@@ -367,7 +344,7 @@
                     <div class="text-end pt-5">
                         <button type="button" class="btn btn-light me-3" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-primary fw-bolder">
-                            <i class="fas fa-paper-plane me-1"></i> Kirim Pengajuan Bimbingan
+                            Kirim Pengajuan Bimbingan
                         </button>
                     </div>
                 </form>
@@ -382,7 +359,7 @@
         <div class="modal-content rounded-4">
             <div class="modal-header border-0 pb-0">
                 <h3 class="modal-title fw-bolder fs-3 text-dark">
-                    <i class="fas fa-camera text-primary me-2"></i> Ambil Dokumentasi Bimbingan (Webcam)
+                    Ambil Dokumentasi Bimbingan (Webcam)
                 </h3>
                 <div class="btn btn-icon btn-sm btn-active-light-primary ms-2" onclick="closeWebcamModal()" aria-label="Close">
                     <i class="fas fa-times fs-4"></i>
@@ -401,13 +378,12 @@
 
                     <!-- Live Indicator Badge -->
                     <div id="live_camera_badge" class="position-absolute top-0 start-0 m-4 badge badge-danger fw-bolder px-3 py-2 fs-8">
-                        <i class="fas fa-circle text-white fs-9 me-1 animation-blink"></i> LIVE WEBCAM
+                        LIVE WEBCAM
                     </div>
                 </div>
 
                 <!-- Alert Information -->
                 <div class="alert alert-light-warning d-flex align-items-center p-3 mb-4 rounded-3 border border-warning border-dashed">
-                    <i class="fas fa-camera-retro text-warning fs-4 me-3"></i>
                     <div class="fs-8 text-gray-700 fw-semibold">
                         Pastikan wajah Anda dan Dosen/Suasana Bimbingan terlihat jelas di area kamera sebelum menekan tombol ambil foto.
                     </div>
@@ -418,13 +394,13 @@
                     <button type="button" class="btn btn-light fw-bold" onclick="closeWebcamModal()">Batal</button>
                     <div>
                         <button type="button" id="btn_retake_photo" class="btn btn-light-warning fw-bolder me-2" style="display: none;" onclick="retakePhoto()">
-                            <i class="fas fa-redo me-1"></i> Foto Ulang
+                            Foto Ulang
                         </button>
                         <button type="button" id="btn_capture_photo" class="btn btn-primary fw-bolder px-6" onclick="captureSnapshot()">
-                            <i class="fas fa-camera me-2"></i> Ambil Foto Snapshot
+                            Ambil Foto Snapshot
                         </button>
                         <button type="button" id="btn_save_photo" class="btn btn-success fw-bolder px-6" style="display: none;" onclick="saveDokumentasiPhoto()">
-                            <i class="fas fa-check me-2"></i> Simpan Dokumentasi
+                            Simpan Dokumentasi
                         </button>
                     </div>
                 </div>
@@ -446,7 +422,7 @@
             <div class="modal-body text-center p-6">
                 <img id="view_foto_img" src="" class="img-fluid rounded-3 border border-gray-300 mb-3 shadow-sm" alt="Foto Dokumentasi Full" />
                 <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
-                    <i class="fas fa-check-circle me-1 text-success"></i> Tervalidasi Sistem SIMBIM
+                    Tervalidasi Sistem SIMBIM
                 </span>
             </div>
         </div>
@@ -464,7 +440,7 @@
         if (!btn) return;
         btn.disabled = true;
         btn.className = "btn btn-success btn-sm fw-bolder px-2.5 py-1 fs-9";
-        btn.innerHTML = '<i class="fas fa-check me-1"></i> TERKIRIM';
+        btn.innerHTML = 'TERKIRIM';
         alert("Notifikasi pengingat bimbingan akademik H-1 telah dikirimkan kepada {{ addslashes($dosen_wali['nama']) }}!");
     }
 
@@ -587,7 +563,7 @@
         if (actionContainer) {
             actionContainer.innerHTML = `
                 <button type="button" class="btn btn-sm btn-light-success fw-bolder px-3 py-1.5" onclick="viewDokumentasi('${capturedDataUrl}', 'Foto Dokumentasi Terbaru')">
-                    <i class="fas fa-check-circle me-1"></i> Dokumentasi Terkirim
+                    Dokumentasi Terkirim
                 </button>
             `;
         }

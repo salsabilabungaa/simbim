@@ -21,10 +21,10 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 <a href="{{ route('gkm.ekspor.pdf') }}" class="btn btn-sm btn-light-primary fw-bolder shadow-sm">
-                    <i class="fas fa-file-pdf me-1"></i> Ekspor PDF
+                    Ekspor PDF
                 </a>
-                <a href="{{ route('gkm.ekspor.excel') }}" class="btn btn-sm fw-bolder text-white shadow-sm" style="background-color: #1B2A4A;">
-                    <i class="fas fa-file-excel me-1 text-white"></i> Ekspor Excel
+                <a href="{{ route('gkm.ekspor.excel') }}" class="btn btn-sm btn-primary fw-bolder shadow-sm">
+                    Ekspor Excel
                 </a>
             </div>
         </div>
@@ -80,7 +80,7 @@
             <div class="d-flex align-items-center gap-3">
                 <div class="d-flex align-items-center gap-2">
                     <label class="fw-bolder fs-7 text-gray-700 text-nowrap">
-                        <i class="fas fa-filter text-primary me-1"></i> Pilih Tahun:
+                        Pilih Tahun:
                     </label>
                     <select name="tahun" class="form-select form-select-sm form-select-solid w-180px fw-bold" onchange="this.form.submit()">
                         <option value="semua" {{ $tahunDipilih === 'semua' ? 'selected' : '' }}>Semua Tahun (2018 - {{ now()->year }})</option>
@@ -101,8 +101,7 @@
 
             <div class="d-flex align-items-center gap-2">
                 <div class="position-relative">
-                    <i class="fas fa-search position-absolute top-50 translate-middle-y ms-3 text-gray-400"></i>
-                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid ps-9 w-220px" placeholder="Cari judul / mahasiswa..." />
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-220px" placeholder="Cari judul / mahasiswa..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if($search !== '' || $tahunDipilih !== 'semua')
@@ -117,7 +116,7 @@
 <div class="card card-flush shadow-sm">
     <div class="card-header pt-6">
         <h3 class="card-title fw-bolder" style="color: #1B2A4A;">
-            <i class="fas fa-graduation-cap me-2" style="color: #00A3FF;"></i> Daftar Riwayat Bimbingan Skripsi yang Selesai
+            Daftar Riwayat Bimbingan Skripsi yang Selesai
             @if($tahunDipilih !== 'semua')
                 <span class="fs-7 text-muted ms-2">(Tahun {{ $tahunDipilih }})</span>
             @endif
@@ -143,7 +142,7 @@
                         <tr>
                             <td class="ps-3">
                                 <span class="fw-bold fs-7" style="color: #1B2A4A;">
-                                    <i class="fas fa-calendar-check me-1" style="color: #00A3FF;"></i> {{ $item['tanggal_selesai'] }}
+                                    {{ $item['tanggal_selesai'] }}
                                 </span>
                             </td>
                             <td>
@@ -159,7 +158,7 @@
                             </td>
                             <td>
                                 <span class="fw-bold fs-7" style="color: #1B2A4A;">
-                                    <i class="fas fa-chalkboard-teacher me-1" style="color: #00A3FF;"></i> {{ $item['pembimbing'] }}
+                                    {{ $item['pembimbing'] }}
                                 </span>
                             </td>
                             <td>
@@ -167,19 +166,18 @@
                             </td>
                             <td>
                                 <span class="badge fw-bolder fs-8 px-3 py-2" style="background-color: #f1f8ff; color: #0284c7; border: 1px solid rgba(2, 132, 199, 0.2);">
-                                    <i class="fas fa-file-alt me-1" style="color: #0284c7;"></i> {{ $item['jumlah_sesi'] }} Sesi
+                                    {{ $item['jumlah_sesi'] }} Sesi
                                 </span>
                             </td>
                             <td class="text-end pe-3">
                                 <span class="badge fw-bolder fs-8 px-3 py-2 text-white" style="background-color: #1B2A4A; border: 1px solid #00A3FF;">
-                                    <i class="fas fa-check-circle me-1" style="color: #00A3FF;"></i> {{ $item['status_kelayakan'] }}
+                                    {{ $item['status_kelayakan'] }}
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="8" class="text-center py-8 text-muted fw-bold">
-                                <i class="fas fa-folder-open fs-2x mb-3 d-block text-muted"></i>
                                 Tidak ditemukan data riwayat bimbingan skripsi selesai pada tahun {{ $tahunDipilih }}.
                             </td>
                         </tr>

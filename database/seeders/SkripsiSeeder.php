@@ -18,7 +18,7 @@ class SkripsiSeeder extends Seeder
 
         // 1. Akun Dewan Skripsi
         $dewan = User::updateOrCreate(
-            ['email' => 'dewanskripsi@simbim.ac.id'],
+            ['email' => 'dewanskripsi@gmail.com'],
             [
                 'name' => 'Dewan Skripsi',
                 'role' => 'dewan_skripsi',
@@ -30,7 +30,7 @@ class SkripsiSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'dskripsi@simbim.ac.id'],
+            ['email' => 'dskripsi@gmail.com'],
             [
                 'name' => 'Dewan Skripsi',
                 'role' => 'dewan_skripsi',
@@ -43,7 +43,7 @@ class SkripsiSeeder extends Seeder
 
         // Akun dewan alternatif / existing
         User::updateOrCreate(
-            ['email' => 'dewan@simbim.ac.id'],
+            ['email' => 'dewan@gmail.com'],
             [
                 'name' => 'Prof. Dr. Ir. Dewan Skripsi, M.Sc.',
                 'role' => 'dewan_skripsi',
@@ -56,7 +56,7 @@ class SkripsiSeeder extends Seeder
 
         // 2. Akun Dosen
         $dosen1 = User::updateOrCreate(
-            ['email' => 'dosen@simbim.ac.id'],
+            ['email' => 'dosen@gmail.com'],
             [
                 'name' => 'Dr. Siti Rahmawati, M.Kom.',
                 'role' => 'dosen',
@@ -68,7 +68,7 @@ class SkripsiSeeder extends Seeder
         );
 
         $dosen2 = User::updateOrCreate(
-            ['email' => 'teuku.muhammad@simbim.ac.id'],
+            ['email' => 'teuku.muhammad@gmail.com'],
             [
                 'name' => 'Dr. Ir. Teuku Muhammad, M.T.',
                 'role' => 'dosen',
@@ -80,7 +80,7 @@ class SkripsiSeeder extends Seeder
         );
 
         $dosen3 = User::updateOrCreate(
-            ['email' => 'ahmad.rizal@simbim.ac.id'],
+            ['email' => 'ahmad.rizal@gmail.com'],
             [
                 'name' => 'Prof. Dr. Ir. Ahmad Rizal, M.T.',
                 'role' => 'dosen',
@@ -92,7 +92,7 @@ class SkripsiSeeder extends Seeder
         );
 
         $dosen4 = User::updateOrCreate(
-            ['email' => 'hendra@simbim.ac.id'],
+            ['email' => 'hendra@gmail.com'],
             [
                 'name' => 'Dr. Ir. Hendra, M.T.',
                 'role' => 'dosen',
@@ -107,7 +107,7 @@ class SkripsiSeeder extends Seeder
 
         // Mhs 1: Andi Pratama - Proses Bimbingan Aktif
         $mhs1 = User::updateOrCreate(
-            ['email' => 'mahasiswa@simbim.ac.id'],
+            ['email' => 'mahasiswa@gmail.com'],
             [
                 'name' => 'Andi Pratama',
                 'role' => 'mahasiswa',
@@ -142,7 +142,7 @@ class SkripsiSeeder extends Seeder
 
         // Mhs 2: Siti Sarah - Siap Sidang (Menunggu Approval Pendaftaran Sidang Dewan)
         $mhs2 = User::updateOrCreate(
-            ['email' => 'siti.sarah@simbim.ac.id'],
+            ['email' => 'siti.sarah@gmail.com'],
             [
                 'name' => 'Siti Sarah',
                 'role' => 'mahasiswa',
@@ -179,7 +179,7 @@ class SkripsiSeeder extends Seeder
 
         // Mhs 3: Budi Santoso - Penyusunan Proposal (Plotting Belum Lengkap)
         $mhs3 = User::updateOrCreate(
-            ['email' => 'budi.santoso@simbim.ac.id'],
+            ['email' => 'budi.santoso@gmail.com'],
             [
                 'name' => 'Budi Santoso',
                 'role' => 'mahasiswa',
@@ -214,7 +214,7 @@ class SkripsiSeeder extends Seeder
 
         // Mhs 4: Cut Meutia - Revisi Final (Pasca-Sidang, Verifikasi & Rekap Nilai)
         $mhs4 = User::updateOrCreate(
-            ['email' => 'cut.meutia@simbim.ac.id'],
+            ['email' => 'cut.meutia@gmail.com'],
             [
                 'name' => 'Cut Meutia',
                 'role' => 'mahasiswa',
@@ -254,7 +254,7 @@ class SkripsiSeeder extends Seeder
 
         // Mhs 5: Fajar Ramadhan - Lulus / Selesai (SKL Dikeluarkan, Siap Yudisium)
         $mhs5 = User::updateOrCreate(
-            ['email' => 'fajar.ramadhan@simbim.ac.id'],
+            ['email' => 'fajar.ramadhan@gmail.com'],
             [
                 'name' => 'Fajar Ramadhan',
                 'role' => 'mahasiswa',
@@ -303,7 +303,7 @@ class SkripsiSeeder extends Seeder
 
         // Mhs 6: Rizky Maulana - Siap Sidang (Jadwal Sidang Ditetapkan)
         $mhs6 = User::updateOrCreate(
-            ['email' => 'rizky.maulana@simbim.ac.id'],
+            ['email' => 'rizky.maulana@gmail.com'],
             [
                 'name' => 'Rizky Maulana',
                 'role' => 'mahasiswa',

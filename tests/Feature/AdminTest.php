@@ -12,7 +12,7 @@ class AdminTest extends TestCase
         $user = new User;
         $user->id = 999;
         $user->name = 'Test '.ucfirst($role);
-        $user->email = "test_{$role}@simbim.ac.id";
+        $user->email = "test_{$role}@gmail.com";
         $user->role = $role;
         $user->nomor_induk = 'ID_'.strtoupper($role);
         $user->program_studi = config('simbim.prodi', 'Pendidikan Sistem dan Teknologi Informasi (PSTI)');
@@ -193,7 +193,7 @@ class AdminTest extends TestCase
     {
         // 1. Login dengan email lengkap
         $resEmail = $this->post('/login', [
-            'login' => 'admin@simbim.ac.id',
+            'login' => 'admin@gmail.com',
             'password' => 'password',
         ]);
         $resEmail->assertRedirect(route('admin.beranda'));
@@ -220,7 +220,7 @@ class AdminTest extends TestCase
     {
         // 1. Login dengan email lengkap
         $resEmail = $this->post('/login', [
-            'login' => 'dewan@simbim.ac.id',
+            'login' => 'dewan@gmail.com',
             'password' => 'password',
         ]);
         $resEmail->assertRedirect(route('dewan-skripsi.beranda'));
@@ -247,7 +247,7 @@ class AdminTest extends TestCase
     {
         // 1. Login dengan email lengkap
         $resEmail = $this->post('/login', [
-            'login' => 'gkm@simbim.ac.id',
+            'login' => 'gkm@gmail.com',
             'password' => 'password',
         ]);
         $resEmail->assertRedirect(route('gkm.beranda'));

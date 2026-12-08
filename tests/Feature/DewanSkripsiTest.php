@@ -18,11 +18,11 @@ class DewanSkripsiTest extends TestCase
     {
         parent::setUp();
 
-        $this->dewanUser = User::where('email', 'dskripsi@simbim.ac.id')->first()
+        $this->dewanUser = User::where('email', 'dskripsi@gmail.com')->first()
             ?? User::where('role', 'dewan_skripsi')->first()
             ?? User::factory()->create([
                 'name' => 'Dewan Skripsi',
-                'email' => 'dskripsi@simbim.ac.id',
+                'email' => 'dskripsi@gmail.com',
                 'role' => 'dewan_skripsi',
                 'nomor_induk' => '197908202005011003',
                 'password' => 'password',
@@ -33,14 +33,14 @@ class DewanSkripsiTest extends TestCase
 
     /**
      * Test Akun & Role: Dewan Skripsi dapat login dengan kredensial yang ditentukan:
-     * Nama: Dewan Skripsi, Email: dskripsi@simbim.ac.id, Kata sandi: password.
+     * Nama: Dewan Skripsi, Email: dskripsi@gmail.com, Kata sandi: password.
      */
     public function test_dewan_skripsi_can_login_with_designated_credentials(): void
     {
         auth()->logout();
 
         $response = $this->post('/login', [
-            'login' => 'dskripsi@simbim.ac.id',
+            'login' => 'dskripsi@gmail.com',
             'password' => 'password',
         ]);
 
@@ -55,7 +55,7 @@ class DewanSkripsiTest extends TestCase
         auth()->logout();
 
         $response = $this->post('/login', [
-            'login' => 'dewanskripsi@simbim.ac.id',
+            'login' => 'dewanskripsi@gmail.com',
             'password' => 'password',
         ]);
 
@@ -150,7 +150,7 @@ class DewanSkripsiTest extends TestCase
         $dosen = User::firstOrCreate(
             ['name' => 'Dr. Teuku Muhammad'],
             [
-                'email' => 'teuku_test_plotting@simbim.ac.id',
+                'email' => 'teuku_test_plotting@gmail.com',
                 'role' => 'dosen',
                 'nomor_induk' => '198005122008011999',
                 'password' => 'password',

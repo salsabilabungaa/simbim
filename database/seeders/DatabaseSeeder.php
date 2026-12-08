@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         $prodiPsti = config('simbim.prodi', 'Pendidikan Sistem dan Teknologi Informasi (PSTI)');
 
         User::updateOrCreate(
-            ['email' => 'admin@simbim.ac.id'],
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'Administrator SIMBIM PSTI UPI',
                 'role' => 'admin',
@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'mahasiswa@simbim.ac.id'],
+            ['email' => 'mahasiswa@gmail.com'],
             [
                 'name' => 'Andi Pratama',
                 'role' => 'mahasiswa',
@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'dosen@simbim.ac.id'],
+            ['email' => 'dosen@gmail.com'],
             [
                 'name' => 'Dr. Siti Rahmawati, M.Kom.',
                 'role' => 'dosen',
@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'dewanskripsi@simbim.ac.id'],
+            ['email' => 'dewanskripsi@gmail.com'],
             [
                 'name' => 'Dewan Skripsi',
                 'role' => 'dewan_skripsi',
@@ -62,7 +62,7 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'dskripsi@simbim.ac.id'],
+            ['email' => 'dskripsi@gmail.com'],
             [
                 'name' => 'Dewan Skripsi',
                 'role' => 'dewan_skripsi',
@@ -73,7 +73,7 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'dewan@simbim.ac.id'],
+            ['email' => 'dewan@gmail.com'],
             [
                 'name' => 'Prof. Dr. Ir. Dewan Skripsi, M.Sc.',
                 'role' => 'dewan_skripsi',
@@ -84,7 +84,7 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'gkm@simbim.ac.id'],
+            ['email' => 'gkm@gmail.com'],
             [
                 'name' => 'Dr. Ratna Wijaya, S.T., M.T.',
                 'role' => 'gkm',

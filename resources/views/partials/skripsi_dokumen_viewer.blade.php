@@ -120,7 +120,6 @@
     <div class="col-xl-7">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 p-4 rounded-3 bg-light-primary border border-primary border-dashed">
             <div class="d-flex align-items-center">
-                <i class="fas fa-file-alt text-primary fs-2x me-3"></i>
                 <div>
                     <div class="fw-bolder text-dark fs-6" id="doc_header_filename">{{ $dokumen['nama_file'] ?? 'Draft_Skripsi.pdf' }}</div>
                     <div class="text-muted fs-8">
@@ -139,16 +138,16 @@
                 @if ($hasPdfPreview)
                     <div class="btn-group btn-group-sm" role="group">
                         <button type="button" class="btn btn-primary fw-bold active" id="btn_mode_naskah" onclick="switchDocViewerMode('naskah')">
-                            <i class="fas fa-highlighter me-1"></i> Naskah Komentar
+                            Naskah Komentar
                         </button>
                         <button type="button" class="btn btn-light-primary fw-bold" id="btn_mode_pdf" onclick="switchDocViewerMode('pdf')">
-                            <i class="fas fa-file-pdf me-1"></i> File PDF
+                            File PDF
                         </button>
                     </div>
                 @endif
                 @if (! empty($downloadUrl))
                     <a href="{{ $downloadUrl }}" class="btn btn-sm btn-primary fw-bolder">
-                        <i class="fas fa-download me-1"></i> Unduh Draf
+                        Unduh Draf
                     </a>
                 @endif
             </div>
@@ -157,10 +156,9 @@
         @if ($canInlineSelectComment)
             <div class="alert alert-light-warning d-flex align-items-center justify-content-between p-3 mb-4 rounded-3 border border-warning border-dashed">
                 <div class="d-flex align-items-center fs-8 text-gray-800 fw-semibold">
-                    <i class="fas fa-highlighter text-warning fs-4 me-3"></i>
                     <span>
                         @if ($isDosenMode)
-                            <strong>Mode Komentar Langsung:</strong> Blok teks pada dokumen di bawah untuk memberi komentar seperti Google Docs, atau klik ikon komentar <i class="fas fa-comment-medical text-primary"></i> di samping paragraf.
+                            <strong>Mode Komentar Langsung:</strong> Blok teks pada dokumen di bawah untuk memberi komentar seperti Google Docs, atau klik ikon komentar di samping paragraf.
                         @else
                             <strong>Sorotan Review Pembimbing:</strong> Klik sorotan kuning pada naskah untuk melihat komentar dosen pembimbing, atau balas komentar pada panel sebelah kanan.
                         @endif
@@ -196,13 +194,12 @@
                     </div>
                 @empty
                     <div class="text-center text-muted py-8 font-sans-serif">
-                        <i class="fas fa-file-alt fs-2x mb-2 text-gray-400 d-block"></i>
                         @if ($hasPdfPreview)
                             <div class="fw-bold text-gray-800 mb-2">
                                 Naskah teks tidak dapat diekstrak otomatis dari berkas <strong>{{ $dokumen['nama_file'] }}</strong> (kemungkinan PDF hasil pindaian/gambar).
                             </div>
                             <button type="button" class="btn btn-sm btn-primary fw-bolder mt-2" onclick="switchDocViewerMode('pdf')">
-                                <i class="fas fa-file-pdf me-1"></i> Buka File PDF Asli
+                                Buka File PDF Asli
                             </button>
                         @else
                             Konten naskah dokumen belum tersedia untuk pratinjau teks interaktif.
@@ -271,14 +268,13 @@
         <div class="card card-custom bg-body border border-gray-200 shadow-sm mb-5">
             <div class="card-header border-0 pt-5 pb-3">
                 <h4 class="card-title fw-bolder text-dark fs-5 mb-0">
-                    <i class="fas fa-comment-dots text-warning me-2"></i>
                     Komentar Langsung Dokumen
                     <span class="badge badge-light-primary fw-bolder ms-2" id="doc_komentar_count">{{ count($komentars) }}</span>
                 </h4>
                 @if ($canInlineSelectComment)
                     <div class="card-toolbar">
                         <button type="button" class="btn btn-xs btn-light-primary fw-bolder px-3 py-2" data-bs-toggle="collapse" data-bs-target="#collapse_manual_comment_form">
-                            <i class="fas fa-plus me-1"></i> Tambah Komentar
+                            Tambah Komentar
                         </button>
                     </div>
                 @endif
@@ -358,7 +354,7 @@
                                     "{{ $kutipan }}"
                                     @if (isset($rev['quote_in_doc']) && ! $rev['quote_in_doc'])
                                         <span class="d-block not-italic text-muted fs-9 mt-1">
-                                            <i class="fas fa-info-circle me-1"></i> Berasal dari draf versi sebelumnya (teks telah diperbarui mahasiswa)
+                                            Berasal dari draf versi sebelumnya (teks telah diperbarui mahasiswa)
                                         </span>
                                     @endif
                                 </div>
@@ -388,12 +384,12 @@
                                 <div class="d-flex gap-2">
                                     @if (! empty($kutipan) && $cId && ($rev['quote_in_doc'] ?? true))
                                         <button type="button" class="btn btn-xs btn-light-warning fw-bold fs-9 py-1 px-2" onclick="focusHighlightInDoc('{{ $cId }}')">
-                                            <i class="fas fa-highlighter me-1"></i> Lihat di Naskah
+                                            Lihat di Naskah
                                         </button>
                                     @endif
                                     @if ($canInlineSelectComment && $cId)
                                         <button type="button" class="btn btn-xs btn-light-primary fw-bold fs-9 py-1 px-2" onclick="toggleReplyForm('{{ $cId }}')">
-                                            <i class="fas fa-reply me-1"></i> Balas
+                                            Balas
                                         </button>
                                     @endif
                                 </div>
@@ -403,7 +399,6 @@
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="btn btn-xs {{ $isResolved ? 'btn-light' : 'btn-light-success' }} fw-bolder fs-9 py-1 px-2 btn-resolve-toggle">
-                                            <i class="fas {{ $isResolved ? 'fa-undo' : 'fa-check-double' }} me-1"></i>
                                             {{ $isResolved ? 'Buka Lagi' : 'Tandai Selesai' }}
                                         </button>
                                     </form>
@@ -638,7 +633,7 @@
                     <input type="hidden" name="_token" value="${escapeDocHtml(window.__skripsiState.csrfToken)}" />
                     <input type="hidden" name="_method" value="PATCH" />
                     <button type="submit" class="btn btn-xs ${c.is_resolved ? 'btn-light' : 'btn-light-success'} fw-bolder fs-9 py-1 px-2 btn-resolve-toggle">
-                        <i class="fas ${c.is_resolved ? 'fa-undo' : 'fa-check-double'} me-1"></i>
+                        
                         ${c.is_resolved ? 'Buka Lagi' : 'Tandai Selesai'}
                     </button>
                </form>`
@@ -668,8 +663,8 @@
                 <div class="ps-3 border-start border-2 border-primary d-flex flex-column gap-2 mb-2 comment-replies-list"></div>
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top border-gray-200">
                     <div class="d-flex gap-2">
-                        ${c.kutipan_teks ? `<button type="button" class="btn btn-xs btn-light-warning fw-bold fs-9 py-1 px-2" onclick="focusHighlightInDoc('${Number(c.id)}')"><i class="fas fa-highlighter me-1"></i> Lihat di Naskah</button>` : ''}
-                        <button type="button" class="btn btn-xs btn-light-primary fw-bold fs-9 py-1 px-2" onclick="toggleReplyForm('${Number(c.id)}')"><i class="fas fa-reply me-1"></i> Balas</button>
+                        ${c.kutipan_teks ? `<button type="button" class="btn btn-xs btn-light-warning fw-bold fs-9 py-1 px-2" onclick="focusHighlightInDoc('${Number(c.id)}')">Lihat di Naskah</button>` : ''}
+                        <button type="button" class="btn btn-xs btn-light-primary fw-bold fs-9 py-1 px-2" onclick="toggleReplyForm('${Number(c.id)}')">Balas</button>
                     </div>
                     ${resolveBtnHtml}
                 </div>
@@ -830,7 +825,7 @@
                 const btn = card.querySelector('.btn-resolve-toggle');
                 if (btn) {
                     btn.className = 'btn btn-xs ' + (updated.is_resolved ? 'btn-light' : 'btn-light-success') + ' fw-bolder fs-9 py-1 px-2 btn-resolve-toggle';
-                    btn.innerHTML = `<i class="fas ${updated.is_resolved ? 'fa-undo' : 'fa-check-double'} me-1"></i> ${updated.is_resolved ? 'Buka Lagi' : 'Tandai Selesai'}`;
+                    btn.innerHTML = `${updated.is_resolved ? 'Buka Lagi' : 'Tandai Selesai'}`;
                 }
             }
         } catch (err) {
