@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ApiToken;
+use App\Services\DewanSkripsiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -11,6 +12,10 @@ use Illuminate\View\View;
 
 class ApiTokenController extends Controller
 {
+    public function __construct(
+        protected DewanSkripsiService $dewanService
+    ) {}
+
     public function index(): View
     {
         $tokens = ApiToken::query()
@@ -90,5 +95,26 @@ class ApiTokenController extends Controller
         return redirect()
             ->route('admin.api-keys.index')
             ->with('success', "API Key \"{$name}\" berhasil dihapus.");
+    }
+
+    /**
+     * Trigger sinkronisasi data riwayat bimbingan & dokumen skripsi menuju sistem akreditasi eksternal.
+     */
+    public function syncAkreditasi(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'periode' => ['nullable', 'in:semua,mingguan,bulanan,tahunan'],
+        ]);
+
+        $periode = (string) ($validated['periode'] ?? 'semua');
+        $summary = $this->dewanService->buildAccreditationApiSyncSummary($periode);
+
+        return redirect()
+            ->route('admin.api-keys.index')
+            ->with('api_sync_summary', $summary)
+            ->with(
+                'success',
+                "Sinkronisasi API Akreditasi (periode: {$periode}) berhasil disiapkan: {$summary['total_riwayat_bimbingan']} log bimbingan & {$summary['total_dokumen_tersedia']} berkas terverifikasi."
+            );
     }
 }

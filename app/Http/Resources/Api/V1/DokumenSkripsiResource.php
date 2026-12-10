@@ -55,6 +55,17 @@ class DokumenSkripsiResource extends JsonResource
                 'nip' => $this->dosenPembimbing->nip,
                 'email' => $this->dosenPembimbing->email,
             ] : null),
+            'pengesahan' => $this->when(
+                $this->relationLoaded('mahasiswa') && $this->mahasiswa?->relationLoaded('skripsi'),
+                fn (): ?array => $this->mahasiswa?->skripsi ? [
+                    'nomor_sk_pembimbing' => $this->mahasiswa->skripsi->nomor_sk_pembimbing,
+                    'tanggal_sk_pembimbing' => $this->mahasiswa->skripsi->tanggal_sk_pembimbing?->toDateString(),
+                    'no_surat_keterangan_lulus' => $this->mahasiswa->skripsi->no_surat_keterangan,
+                    'tanggal_lulus' => $this->mahasiswa->skripsi->tanggal_lulus?->toDateString(),
+                    'memenuhi_12_bimbingan' => $this->mahasiswa->skripsi->isMemenuhiBimbinganMinimum(),
+                    'signature_hash' => substr(sha1((string) ($this->mahasiswa->skripsi->nomor_sk_pembimbing ?: $this->id).'|'.$this->mahasiswa_id), 0, 16),
+                ] : null,
+            ),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

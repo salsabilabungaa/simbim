@@ -659,7 +659,7 @@ class BimbinganSkripsiController extends BaseMahasiswaController
     {
         abort_if(! $user, 403);
 
-        if ($user->isAdmin()) {
+        if ($user->hasGlobalMonitoringAccess()) {
             return;
         }
 

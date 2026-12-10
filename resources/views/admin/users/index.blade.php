@@ -90,8 +90,12 @@
                     GKM ({{ $counts['gkm'] }})
                 </a>
                 <a href="{{ route('admin.users.index', array_filter(['role' => 'admin', 'search' => request('search')])) }}" 
-                   class="btn btn-sm {{ request('role') === 'admin' ? 'btn-danger' : 'btn-light-danger' }} fw-bolder">
+                   class="btn btn-sm {{ request('role') === 'admin' ? 'btn-primary' : 'btn-light-primary' }} fw-bolder">
                     Admin ({{ $counts['admin'] }})
+                </a>
+                <a href="{{ route('admin.users.index', array_filter(['role' => 'super_admin', 'search' => request('search')])) }}" 
+                   class="btn btn-sm {{ request('role') === 'super_admin' ? 'btn-primary' : 'btn-light-primary' }} fw-bolder">
+                    Super Admin ({{ $counts['super_admin'] ?? 0 }})
                 </a>
             </div>
 
@@ -105,6 +109,7 @@
                         <option value="dewan_skripsi" {{ request('role') === 'dewan_skripsi' ? 'selected' : '' }}>Dewan Skripsi ({{ $counts['dewan_skripsi'] }})</option>
                         <option value="gkm" {{ request('role') === 'gkm' ? 'selected' : '' }}>GKM ({{ $counts['gkm'] }})</option>
                         <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin ({{ $counts['admin'] }})</option>
+                        <option value="super_admin" {{ request('role') === 'super_admin' ? 'selected' : '' }}>Super Admin ({{ $counts['super_admin'] ?? 0 }})</option>
                     </select>
                 </div>
                 <div class="position-relative">

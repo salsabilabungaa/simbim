@@ -15,6 +15,17 @@
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <div class="d-flex flex-column flex-root">
+        @if (auth()->check() && auth()->user()->isSuperAdmin())
+            <div class="bg-dark text-white px-6 py-2 d-flex flex-wrap align-items-center justify-content-between shadow-sm" style="z-index: 1000;">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-primary fw-bolder fs-9 px-2 py-1">MODE PEMANTAU KEPALA PRODI (SUPER ADMIN)</span>
+                    <span class="fs-8">Anda sedang meninjau <strong>Panel Administrator</strong> sebagai pemantau.</span>
+                </div>
+                <a href="{{ route('super-admin.beranda') }}" class="btn btn-xs btn-primary py-1 px-3 fs-8 fw-bold">
+                    Kembali ke Dasbor Kaprodi
+                </a>
+            </div>
+        @endif
         <div class="page d-flex flex-row flex-column-fluid">
             @include('admin.partials.aside')
 

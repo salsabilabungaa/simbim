@@ -48,8 +48,9 @@ class LoginController extends Controller
         $user = User::where('email', $loginInput)
             ->orWhere('nomor_induk', $loginInput)
             ->orWhere('email', $loginInput.'@gmail.com')
-            ->when(in_array($normalizedLower, ['admin', 'amin', 'administrator', 'gkm', 'dewan', 'dewan skripsi', 'dewan_skripsi', 'dskripsi', 'dewanskripsi', 'dosen', 'mahasiswa'], true), function ($query) use ($normalizedLower) {
+            ->when(in_array($normalizedLower, ['super_admin', 'superadmin', 'super admin', 'kaprodi', 'kepala prodi', 'kepalaprodi', 'admin', 'amin', 'administrator', 'gkm', 'dewan', 'dewan skripsi', 'dewan_skripsi', 'dskripsi', 'dewanskripsi', 'dosen', 'mahasiswa'], true), function ($query) use ($normalizedLower) {
                 $role = match ($normalizedLower) {
+                    'super_admin', 'superadmin', 'super admin', 'kaprodi', 'kepala prodi', 'kepalaprodi' => 'super_admin',
                     'admin', 'amin', 'administrator' => 'admin',
                     'gkm' => 'gkm',
                     'dewan', 'dewan skripsi', 'dewan_skripsi', 'dskripsi', 'dewanskripsi' => 'dewan_skripsi',
@@ -74,6 +75,20 @@ class LoginController extends Controller
 
         // Ambil dan bersihkan session intended URL jika ada
         $intendedUrl = $request->session()->pull('url.intended');
+
+        if ($user && $user->role === 'super_admin') {
+            if ($intendedUrl && str_contains($intendedUrl, '/super-admin')) {
+                return redirect()->to($intendedUrl)->with(
+                    'success',
+                    'Selamat datang kembali, '.$user->name.'!'
+                );
+            }
+
+            return redirect()->route('super-admin.beranda')->with(
+                'success',
+                'Selamat datang di Portal Kepala Prodi (Super Admin), '.$user->name.'!'
+            );
+        }
 
         if ($user && $user->role === 'admin') {
             if ($intendedUrl && str_contains($intendedUrl, '/admin')) {

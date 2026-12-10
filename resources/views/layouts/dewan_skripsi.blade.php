@@ -16,7 +16,17 @@
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <div class="d-flex flex-column flex-root">
         <!-- Global Admin Access Banner -->
-        @if (auth()->check() && auth()->user()->isAdmin())
+        @if (auth()->check() && auth()->user()->isSuperAdmin())
+            <div class="bg-dark text-white px-6 py-2 d-flex flex-wrap align-items-center justify-content-between shadow-sm">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-primary fw-bolder fs-9 px-2 py-1">MODE PEMANTAU KEPALA PRODI (SUPER ADMIN)</span>
+                    <span class="fs-8">Anda sedang meninjau <strong>Portal Dewan Skripsi</strong> sebagai pemantau.</span>
+                </div>
+                <a href="{{ route('super-admin.beranda') }}" class="btn btn-xs btn-primary py-1 px-3 fs-8 fw-bold">
+                    Kembali ke Dasbor Kaprodi
+                </a>
+            </div>
+        @elseif (auth()->check() && auth()->user()->isAdmin())
             <div class="bg-dark text-white px-6 py-2 d-flex flex-wrap align-items-center justify-content-between shadow-sm">
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge badge-danger fw-bolder fs-9 px-2 py-1">HAK AKSES GLOBAL ADMIN</span>
@@ -51,47 +61,78 @@
                         <div class="menu menu-column menu-title-gray-800 menu-state-title-primary menu-state-icon-primary menu-state-bullet-primary menu-arrow-gray-500" id="kt_aside_menu" data-kt-menu="true">
                             <div class="menu-item">
                                 <div class="menu-content pt-4 pb-2">
-                                    <span class="menu-section text-muted text-uppercase fs-8 ls-1">Menu Utama Dewan Skripsi</span>
+                                    <span class="menu-section text-muted text-uppercase fs-8 ls-1">Dewan Skripsi &amp; Akademik</span>
                                 </div>
                             </div>
 
-                            <!-- 1. Dasbor Progres Skripsi -->
+                            <!-- 1. Dashboard -->
                             <div class="menu-item">
                                 <a class="menu-link {{ request()->routeIs('dewan-skripsi.beranda*') || request()->routeIs('dewan-skripsi.dashboard*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.beranda') }}">
-                                    <span class="menu-title">Dasbor Progres Skripsi</span>
+                                    <span class="menu-title">Dashboard</span>
                                 </a>
                             </div>
 
-                            <!-- 2. Plotting Dosen & Jadwal -->
+                            <!-- 2. Uji Kualifikasi -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.plotting*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.plotting') }}">
-                                    <span class="menu-title">Plotting Dosen & Jadwal</span>
-                                </a>
-                            </div>
-
-                            <!-- 3. Validasi Pendaftaran Sidang (Approval) -->
-                            <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.validasi-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.validasi-sidang') }}">
-                                    <span class="menu-title">Validasi Sidang (Approval)</span>
-                                    @php
-                                        $pendingApprovalCount = \App\Models\Skripsi::where('status_pendaftaran_sidang', 'Menunggu Persetujuan')->count();
-                                    @endphp
-                                    @if($pendingApprovalCount > 0)
-                                        <span class="badge badge-primary badge-circle fw-bolder fs-8 ms-2">{{ $pendingApprovalCount }}</span>
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.kualifikasi*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.kualifikasi.index') }}">
+                                    <span class="menu-title">Uji Kualifikasi</span>
+                                    @php $pendingKual = \App\Models\Skripsi::where('status_kualifikasi', 'Menunggu Plotting')->count(); @endphp
+                                    @if ($pendingKual > 0)
+                                        <span class="badge badge-primary badge-circle fw-bolder fs-8 ms-2">{{ $pendingKual }}</span>
                                     @endif
                                 </a>
                             </div>
 
-                            <!-- 4. Verifikasi Berkas Pasca-Sidang -->
+                            <!-- 3. Penetapan Pembimbing & SK -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.verifikasi-pasca-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.verifikasi-pasca-sidang') }}">
-                                    <span class="menu-title">Verifikasi Pasca-Sidang</span>
-                                    @php
-                                        $pendingRevisiCount = \App\Models\Skripsi::where('tahap', 'Revisi Final')->where('status_kelulusan', '!=', 'Lulus/Selesai')->count();
-                                    @endphp
-                                    @if($pendingRevisiCount > 0)
-                                        <span class="badge badge-primary badge-circle fw-bolder fs-8 ms-2">{{ $pendingRevisiCount }}</span>
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.pembimbing*') || request()->routeIs('dewan-skripsi.plotting*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.pembimbing.index') }}">
+                                    <span class="menu-title">Penetapan Pembimbing &amp; SK</span>
+                                </a>
+                            </div>
+
+                            <!-- 4. Seminar Proposal (Sempro) -->
+                            <div class="menu-item">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.sempro*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.sempro.index') }}">
+                                    <span class="menu-title">Seminar Proposal (Sempro)</span>
+                                </a>
+                            </div>
+
+                            <!-- 5. Monitoring Bimbingan & Progres -->
+                            <div class="menu-item">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.monitoring-bimbingan*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.monitoring-bimbingan.index') }}">
+                                    <span class="menu-title">Monitoring Bimbingan &amp; Progres</span>
+                                </a>
+                            </div>
+
+                            <!-- 6. Kelayakan & Ujian Sidang -->
+                            <div class="menu-item">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.kelayakan-sidang*') || request()->routeIs('dewan-skripsi.validasi-sidang*') || request()->routeIs('dewan-skripsi.verifikasi-pasca-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.kelayakan-sidang.index') }}">
+                                    <span class="menu-title">Kelayakan &amp; Ujian Sidang</span>
+                                    @php $pendingSidang = \App\Models\Skripsi::where('status_pendaftaran_sidang', 'Menunggu Persetujuan')->count(); @endphp
+                                    @if ($pendingSidang > 0)
+                                        <span class="badge badge-primary badge-circle fw-bolder fs-8 ms-2">{{ $pendingSidang }}</span>
                                     @endif
+                                </a>
+                            </div>
+
+                            <!-- 7. Jadwal Ujian -->
+                            <div class="menu-item">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.jadwal-ujian*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.jadwal-ujian.index') }}">
+                                    <span class="menu-title">Jadwal Ujian</span>
+                                </a>
+                            </div>
+
+                            <!-- 8. Logbook Bimbingan -->
+                            <div class="menu-item">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.logbook*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.logbook.index') }}">
+                                    <span class="menu-title">Logbook Bimbingan</span>
+                                </a>
+                            </div>
+
+                            <!-- 9. Pusat Cetak & Arsip Evidence -->
+                            <div class="menu-item">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.pusat-cetak*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.pusat-cetak.index') }}">
+                                    <span class="menu-title">Pusat Cetak &amp; Arsip Evidence</span>
                                 </a>
                             </div>
                         </div>

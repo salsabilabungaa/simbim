@@ -142,6 +142,22 @@
                         <span class="menu-title">API Key</span>
                     </a>
                 </div>
+
+                <!-- 5. Pusat Bantuan & Aduan -->
+                <div class="menu-item">
+                    <div class="menu-content pt-6 pb-2">
+                        <span class="menu-section text-muted text-uppercase fs-8 ls-1">Pusat Bantuan &amp; Aduan</span>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('admin.laporan-bimbingan*') ? 'active' : '' }}" href="{{ route('admin.laporan-bimbingan.index') }}">
+                        <span class="menu-title">Laporan Kendala (Help)</span>
+                        @if (($openHelpReportCount ?? 0) > 0)
+                            <span class="badge badge-primary badge-circle fw-bolder fs-8 ms-2">{{ $openHelpReportCount }}</span>
+                        @endif
+                    </a>
+                </div>
             </div>
         </div>
     </div>

@@ -1,4 +1,6 @@
-@extends('layouts.admin')
+@extends(auth()->user()?->isSuperAdmin() ? 'layouts.super_admin' : 'layouts.admin')
+
+@php $akreditasiPrefix = auth()->user()?->isSuperAdmin() ? 'super-admin.akreditasi' : 'admin.akreditasi'; @endphp
 
 @section('title', 'Kebutuhan Akreditasi — Riwayat Bimbingan Akademik')
 
@@ -78,33 +80,33 @@
             <!-- Filter Kategori: Mingguan, Bulanan, Tahunan -->
             <div class="d-flex align-items-center gap-2">
                 <span class="text-gray-600 fw-bolder fs-7 me-1">Kategori Periode:</span>
-                <a href="{{ route('admin.akreditasi.akademik', ['periode' => 'semua', 'search' => $search]) }}"
+                <a href="{{ route($akreditasiPrefix.'.akademik', ['periode' => 'semua', 'search' => $search]) }}"
                    class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'semua' ? 'btn-primary' : 'btn-light' }}">
                     Semua ({{ $totalSelesai }})
                 </a>
-                <a href="{{ route('admin.akreditasi.akademik', ['periode' => 'mingguan', 'search' => $search]) }}"
+                <a href="{{ route($akreditasiPrefix.'.akademik', ['periode' => 'mingguan', 'search' => $search]) }}"
                    class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'mingguan' ? 'btn-primary' : 'btn-light' }}">
                     Mingguan ({{ $mingguIniCount }})
                 </a>
-                <a href="{{ route('admin.akreditasi.akademik', ['periode' => 'bulanan', 'search' => $search]) }}"
+                <a href="{{ route($akreditasiPrefix.'.akademik', ['periode' => 'bulanan', 'search' => $search]) }}"
                    class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'bulanan' ? 'btn-primary' : 'btn-light' }}">
                     Bulanan ({{ $bulanIniCount }})
                 </a>
-                <a href="{{ route('admin.akreditasi.akademik', ['periode' => 'tahunan', 'search' => $search]) }}"
+                <a href="{{ route($akreditasiPrefix.'.akademik', ['periode' => 'tahunan', 'search' => $search]) }}"
                    class="btn btn-sm fw-bolder px-4 py-2 {{ $periode === 'tahunan' ? 'btn-primary' : 'btn-light' }}">
                     Tahunan ({{ $tahunIniCount }})
                 </a>
             </div>
 
             <!-- Search Form -->
-            <form action="{{ route('admin.akreditasi.akademik') }}" method="GET" class="d-flex align-items-center gap-2">
+            <form action="{{ route($akreditasiPrefix.'.akademik') }}" method="GET" class="d-flex align-items-center gap-2">
                 <input type="hidden" name="periode" value="{{ $periode }}" />
                 <div class="position-relative">
                     <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-220px" placeholder="Cari mahasiswa / dosen..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if($search !== '')
-                    <a href="{{ route('admin.akreditasi.akademik', ['periode' => $periode]) }}" class="btn btn-sm btn-light-danger fw-bolder">Reset</a>
+                    <a href="{{ route($akreditasiPrefix.'.akademik', ['periode' => $periode]) }}" class="btn btn-sm btn-light-danger fw-bolder">Reset</a>
                 @endif
             </form>
         </div>

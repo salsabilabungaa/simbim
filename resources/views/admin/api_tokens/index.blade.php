@@ -24,6 +24,46 @@
     </div>
 </div>
 
+<!-- Sinkronisasi API Akreditasi Eksternal -->
+<div class="card card-flush mb-6 shadow-sm">
+    <div class="card-body py-5">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+            <div>
+                <h3 class="fw-bolder fs-5 mb-1" style="color: #0E2046;">Sinkronisasi API Akreditasi &amp; Bukti Bimbingan</h3>
+                <span class="text-muted fs-7">
+                    Tarik data riwayat bimbingan (per minggu, per bulan, per tahun) serta dokumen skripsi ber-SK dan pengesahan digital ke sistem akreditasi eksternal.
+                </span>
+            </div>
+            <form method="POST" action="{{ route('admin.api-keys.sync-akreditasi') }}" class="d-flex flex-wrap align-items-center gap-2">
+                @csrf
+                <select name="periode" class="form-select form-select-sm form-select-solid w-160px fw-bold">
+                    <option value="semua">Semua Periode</option>
+                    <option value="mingguan">Per Minggu</option>
+                    <option value="bulanan">Per Bulan</option>
+                    <option value="tahunan">Per Tahun</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary fw-bolder px-4">
+                    Trigger Sinkronisasi API
+                </button>
+            </form>
+        </div>
+        @if (session('api_sync_summary'))
+            @php $sync = session('api_sync_summary'); @endphp
+            <div class="alert alert-light-primary border border-primary border-dashed mt-4 mb-0 p-4 fs-7">
+                <strong>Hasil Sinkronisasi ({{ $sync['periode'] }}):</strong>
+                {{ $sync['total_riwayat_bimbingan'] }} log bimbingan &bull;
+                {{ $sync['total_dokumen_tersedia'] }} file skripsi &bull;
+                {{ $sync['total_sk_terbit'] }} SK terbit &bull;
+                {{ $sync['total_memenuhi_12_sesi'] }} mahasiswa memenuhi &ge;12 sesi.
+                <div class="text-muted fs-8 mt-1">
+                    Endpoint: <code>{{ $sync['endpoints']['riwayat_bimbingan_skripsi'] }}</code> &bull;
+                    <code>{{ $sync['endpoints']['dokumen_skripsi'] }}</code>
+                </div>
+            </div>
+        @endif
+    </div>
+</div>
+
 <!-- Daftar API Key -->
 <div class="card card-flush shadow-sm mb-6">
     <div class="card-header border-0 pt-6">

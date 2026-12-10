@@ -38,6 +38,13 @@ class BimbinganSkripsiController extends Controller
             $query->whereYear('updated_at', $tahun);
         }
 
+        match (trim((string) $request->query('periode', ''))) {
+            'mingguan' => $query->where('updated_at', '>=', now()->subWeek()),
+            'bulanan' => $query->where('updated_at', '>=', now()->subMonth()),
+            'tahunan' => $query->where('updated_at', '>=', now()->subYear()),
+            default => null,
+        };
+
         if ($nim = trim((string) $request->query('nim', ''))) {
             $query->whereHas('mahasiswa', function (Builder $sub) use ($nim): void {
                 $sub->where('nomor_induk', $nim);

@@ -20,16 +20,59 @@
                     Kelola alur penyelesaian tugas akhir secara end-to-end: penetapan dosen pembimbing & penguji, approval pendaftaran sidang, hingga verifikasi berkas pasca-sidang dan kelulusan yudisium.
                 </p>
             </div>
-            <div class="d-flex gap-2 align-items-center">
-                <a href="{{ route('dewan-skripsi.plotting') }}" class="btn btn-sm btn-primary fw-bolder">
-                    Plotting Dosen & Jadwal
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <a href="{{ route('dewan-skripsi.kualifikasi.index') }}" class="btn btn-sm btn-primary fw-bolder">
+                    Uji Kualifikasi
                 </a>
-                <a href="{{ route('dewan-skripsi.validasi-sidang') }}" class="btn btn-sm btn-primary fw-bolder">
-                    Validasi Sidang ({{ $stats['pending_approval'] }})
+                <a href="{{ route('dewan-skripsi.pembimbing.index') }}" class="btn btn-sm btn-light-primary fw-bolder">
+                    Penetapan Pembimbing &amp; SK
                 </a>
-                <a href="{{ route('dewan-skripsi.verifikasi-pasca-sidang') }}" class="btn btn-sm btn-primary fw-bolder">
-                    Pasca-Sidang ({{ $stats['pending_verifikasi'] }})
+                <a href="{{ route('dewan-skripsi.pusat-cetak.index') }}" class="btn btn-sm btn-light-primary fw-bolder">
+                    Pusat Cetak
                 </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Kartu Statistik Utama (KPI Data-Dense Monitoring) -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-flush shadow-sm bg-body h-100" style="border-left: 4px solid #0E2046;">
+            <div class="card-body py-5">
+                <span class="text-gray-500 fw-bold fs-8 text-uppercase d-block mb-2">Total Mahasiswa Skripsi Aktif</span>
+                <div class="fw-bolder fs-2qx mb-1" style="color: #0E2046;">{{ $stats['aktif'] }}</div>
+                <span class="text-muted fs-8">Dari {{ $stats['total'] }} mahasiswa terdaftar</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-flush shadow-sm bg-body h-100" style="border-left: 4px solid #0284C7;">
+            <div class="card-body py-5">
+                <span class="text-gray-500 fw-bold fs-8 text-uppercase d-block mb-2">Total Dosen Pembimbing</span>
+                <div class="fw-bolder fs-2qx mb-1" style="color: #0284C7;">{{ $stats['total_dosen_pembimbing'] }}</div>
+                <span class="text-muted fs-8">Dosen aktif ber-bidang kepakaran</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-flush shadow-sm bg-body h-100" style="border-left: 4px solid #00A3E0;">
+            <div class="card-body py-5">
+                <span class="text-gray-500 fw-bold fs-8 text-uppercase d-block mb-2">Kepatuhan Bimbingan (&ge;12 Sesi)</span>
+                <div class="text-primary fw-bolder fs-2qx mb-1">{{ $stats['kepatuhan_persen'] }}%</div>
+                <span class="text-muted fs-8">{{ $stats['memenuhi_12'] }}/{{ $stats['total'] }} memenuhi syarat minimum</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-flush shadow-sm bg-body h-100" style="border-left: 4px solid #7DD3FC;">
+            <div class="card-body py-5">
+                <span class="text-gray-500 fw-bold fs-8 text-uppercase d-block mb-2">Antrean Plotting / Penetapan</span>
+                <div class="fw-bolder fs-2qx mb-1" style="color: #0369A1;">{{ $stats['antrean_plotting'] }}</div>
+                <span class="text-muted fs-8">Kualifikasi, SK, Sempro, &amp; Sidang</span>
             </div>
         </div>
     </div>
@@ -149,9 +192,17 @@
                 </a>
             </div>
 
-            <!-- Search and Select2 Filter Form -->
+            <!-- Search and Tahun Akademik Filter Form -->
             <form action="{{ route('dewan-skripsi.dashboard') }}" method="GET" class="d-flex align-items-center gap-2 flex-wrap my-1">
-                <div class="w-200px">
+                <div class="w-150px">
+                    <select name="tahun_akademik" class="form-select form-select-sm form-select-solid" data-control="select2" data-placeholder="Tahun Akademik" onchange="this.form.submit()">
+                        <option value="">Semua Tahun Akd.</option>
+                        @foreach ($tahunAkademiks as $ta)
+                            <option value="{{ $ta }}" {{ $selectedTahunAkademik === $ta ? 'selected' : '' }}>{{ $ta }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="w-180px">
                     <select name="tahap" class="form-select form-select-sm form-select-solid" data-control="select2" data-placeholder="Semua Tahap Skripsi" onchange="this.form.submit()">
                         <option value="semua" {{ $selectedTahap === 'semua' ? 'selected' : '' }}>Semua Tahap ({{ $stats['total'] }})</option>
                         <option value="Penyusunan Proposal" {{ $selectedTahap === 'Penyusunan Proposal' ? 'selected' : '' }}>Proposal ({{ $stats['proposal'] }})</option>
@@ -162,13 +213,11 @@
                     </select>
                 </div>
                 <div class="position-relative">
-                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-200px w-lg-220px" placeholder="Cari Mahasiswa/NIM/Judul..." />
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-220px" placeholder="Nama Mhs / NIM / Dosen..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
-                @if($search || $selectedTahap !== 'semua')
-                    <a href="{{ route('dewan-skripsi.dashboard') }}" class="btn btn-sm btn-icon btn-light" title="Reset filter">
-                        <i class="fas fa-undo"></i>
-                    </a>
+                @if($search || $selectedTahap !== 'semua' || $selectedTahunAkademik !== '')
+                    <a href="{{ route('dewan-skripsi.dashboard') }}" class="btn btn-sm btn-light fw-bold" title="Reset filter">Reset</a>
                 @endif
             </form>
         </div>
@@ -257,6 +306,15 @@
                                 <span class="badge {{ $badgeTahap }} fw-bolder fs-8 py-2 px-3">
                                     {{ $item->tahap }}
                                 </span>
+                                <div class="d-flex align-items-center gap-2 mt-2 justify-content-center">
+                                    <div class="progress h-6px w-80px bg-gray-200 rounded">
+                                        <div class="progress-bar bg-primary rounded" style="width: {{ $item->progres_tahap_persen }}%"></div>
+                                    </div>
+                                    <span class="fs-9 fw-bolder text-primary">{{ $item->progres_tahap_persen }}%</span>
+                                </div>
+                                <div class="fs-9 text-muted mt-1">
+                                    {{ $item->effectiveTotalBimbingan() }}/12 Sesi &bull; {{ $item->memenuhi_label ?? ($item->isMemenuhiBimbinganMinimum() ? 'Memenuhi' : 'Belum') }}
+                                </div>
 
                                 @if($item->jadwal_sidang)
                                     <div class="mt-1 text-muted fs-9">

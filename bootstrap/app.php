@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $role = auth()->user()?->role;
 
                 return match ($role) {
+                    'super_admin' => '/super-admin/beranda',
                     'admin' => '/admin/beranda',
                     'dosen' => '/dosen/beranda',
                     'dewan_skripsi' => '/dewan-skripsi/beranda',

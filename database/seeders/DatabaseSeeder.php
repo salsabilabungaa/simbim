@@ -18,6 +18,17 @@ class DatabaseSeeder extends Seeder
         $prodiPsti = config('simbim.prodi', 'Pendidikan Sistem dan Teknologi Informasi (PSTI)');
 
         User::updateOrCreate(
+            ['email' => 'kaprodi@gmail.com'],
+            [
+                'name' => 'Dr. Ir. Kepala Prodi PSTI, M.T.',
+                'role' => 'super_admin',
+                'nomor_induk' => 'KAPRODI001',
+                'program_studi' => $prodiPsti,
+                'password' => 'password',
+            ]
+        );
+
+        User::updateOrCreate(
             ['email' => 'admin@gmail.com'],
             [
                 'name' => 'Administrator SIMBIM PSTI UPI',

@@ -29,6 +29,22 @@ class SimplePdfExporter
 
     protected string $printedAt = '';
 
+    protected string $headerTag = 'ARSIP AKREDITASI GKM (VIEW-ONLY)';
+
+    protected string $footerLabel = 'BIMASTI — Bukti Fisik Penilaian Akreditasi | Data Terkunci (View-Only)';
+
+    protected function configurePageSize(bool $portrait = false): void
+    {
+        if ($portrait) {
+            $this->pageWidth = 595.28;
+            $this->pageHeight = 841.89;
+        } else {
+            $this->pageWidth = 841.89;
+            $this->pageHeight = 595.28;
+        }
+        $this->contentBottomLimit = $this->pageHeight - 43.28;
+    }
+
     /**
      * Hasilkan dokumen PDF lengkap laporan akreditasi GKM (A4 Landscape).
      *
@@ -55,6 +71,9 @@ class SimplePdfExporter
     {
         $this->pages = [];
         $this->currentPage = -1;
+        $this->configurePageSize(false);
+        $this->headerTag = 'ARSIP AKREDITASI GKM (VIEW-ONLY)';
+        $this->footerLabel = 'SIMBIM — Bukti Fisik Penilaian Akreditasi | Data Konsultasi Terkunci (View-Only)';
         $this->reportTitle = $payload['title'];
         $this->reportSubtitle = $payload['subtitle'];
         $this->printedAt = $payload['printed_at'];
@@ -115,6 +134,289 @@ class SimplePdfExporter
         );
 
         return $this->compilePdf();
+    }
+
+    /**
+     * Hasilkan SK Penetapan Dosen Pembimbing Skripsi resmi Prodi PSTI UPI Kampus Purwakarta (A4 Portrait).
+     *
+     * @param  array{
+     *     nomor_sk: string,
+     *     tanggal_sk: string,
+     *     tahun_akademik: string,
+     *     mahasiswa_nama: string,
+     *     mahasiswa_nim: string,
+     *     prodi: string,
+     *     tema: string,
+     *     judul: string,
+     *     jalur: string,
+     *     pembimbing_1_nama: string,
+     *     pembimbing_1_nip: string,
+     *     pembimbing_1_kepakaran: string,
+     *     pembimbing_2_nama: string,
+     *     pembimbing_2_nip: string,
+     *     penanda_tangan: string,
+     *     penanda_tangan_nip: string,
+     *     qr_payload: string,
+     *     printed_at: string
+     * }  $data
+     */
+    public function generateSkPembimbingPdf(array $data): string
+    {
+        $this->pages = [];
+        $this->currentPage = -1;
+        $this->configurePageSize(true);
+        $this->headerTag = 'SK PENETAPAN PEMBIMBING';
+        $this->footerLabel = 'BIMASTI — Universitas Pendidikan Indonesia Kampus Purwakarta (PSTI)';
+        $this->reportTitle = 'UNIVERSITAS PENDIDIKAN INDONESIA KAMPUS PURWAKARTA';
+        $this->reportSubtitle = 'Program Studi '.$data['prodi'].' — Dewan Skripsi';
+        $this->printedAt = $data['printed_at'];
+
+        $this->startNewPage();
+
+        // Kop Surat Resmi
+        $centerX = $this->marginLeft + ($this->usableWidth() / 2);
+        $titleMain = 'SURAT KEPUTUSAN PENETAPAN DOSEN PEMBIMBING SKRIPSI';
+        $this->setFillRgb(14, 32, 70);
+        $this->drawText($centerX - ($this->estimateTextWidth($titleMain, 12.0, true) / 2), $this->cursorY + 14.0, $titleMain, 12.0, 'F2');
+        $noSk = 'Nomor: '.$data['nomor_sk'];
+        $this->setFillRgb(2, 132, 199);
+        $this->drawText($centerX - ($this->estimateTextWidth($noSk, 9.5, true) / 2), $this->cursorY + 29.0, $noSk, 9.5, 'F2');
+        $this->cursorY += 42.0;
+
+        $this->setStrokeRgb(14, 32, 70);
+        $this->drawLine($this->marginLeft, $this->cursorY, $this->marginLeft + $this->usableWidth(), $this->cursorY, 1.2);
+        $this->cursorY += 14.0;
+
+        $this->drawMetadataGrid([
+            ['label' => 'Tahun Akademik', 'value' => $data['tahun_akademik']],
+            ['label' => 'Tanggal Penetapan', 'value' => $data['tanggal_sk']],
+            ['label' => 'Jalur Penetapan', 'value' => $data['jalur']],
+        ]);
+
+        // Data Mahasiswa
+        $this->drawSectionTitle('I. Identitas Mahasiswa & Rencana Tugas Akhir', 'Penetapan pembimbingan skripsi mahasiswa Program Studi PSTI.');
+        $this->drawTable(
+            ['Komponen', 'Keterangan Resmi'],
+            [150.0, $this->usableWidth() - 150.0],
+            [
+                ['Nama Lengkap / NIM', $data['mahasiswa_nama'].' (NIM: '.$data['mahasiswa_nim'].')'],
+                ['Program Studi', $data['prodi']],
+                ['Tema / Bidang Minat', $data['tema']],
+                ['Judul Proposal / Skripsi', $data['judul']],
+            ],
+            ['left', 'left']
+        );
+
+        $this->cursorY += 10.0;
+        $this->drawSectionTitle('II. Susunan Dosen Pembimbing Yang Ditetapkan', 'Mengacu pada kepakaran keilmuan dan hasil validasi Dewan Skripsi.');
+        $this->drawTable(
+            ['Peran Pembimbing', 'Nama Dosen & Gelar', 'NIP / NIDN', 'Bidang Kepakaran'],
+            [115.0, 175.0, 115.0, $this->usableWidth() - 405.0],
+            [
+                ['Pembimbing Utama', $data['pembimbing_1_nama'], $data['pembimbing_1_nip'], $data['pembimbing_1_kepakaran']],
+                ['Pembimbing Pendamping', $data['pembimbing_2_nama'], $data['pembimbing_2_nip'], 'Pendamping Metodologi'],
+            ],
+            ['left', 'left', 'center', 'left']
+        );
+
+        $this->cursorY += 16.0;
+        $this->setFillRgb(51, 65, 85);
+        foreach ($this->wrapText('Demikian Surat Keputusan Penetapan Dosen Pembimbing Skripsi ini diterbitkan agar proses pembimbingan dapat dilaksanakan sesuai ketentuan minimal 12 kali bimbingan hingga sidang skripsi.', $this->usableWidth(), 8.8, false) as $line) {
+            $this->drawText($this->marginLeft, $this->cursorY + 10.0, $line, 8.8, 'F1');
+            $this->cursorY += 13.0;
+        }
+
+        // Pengesahan + QR
+        $this->ensureSpace(120.0);
+        $this->cursorY += 14.0;
+        $this->drawQrMatrix($this->marginLeft, $this->cursorY, 72.0, $data['qr_payload']);
+        $this->setFillRgb(100, 116, 139);
+        $this->drawText($this->marginLeft + 82.0, $this->cursorY + 18.0, 'VALIDASI DIGITAL DEWAN SKRIPSI', 7.4, 'F2');
+        $this->drawText($this->marginLeft + 82.0, $this->cursorY + 31.0, 'Hash: '.substr(sha1($data['qr_payload']), 0, 16), 7.4, 'F1');
+        $this->drawText($this->marginLeft + 82.0, $this->cursorY + 44.0, 'PSTI UPI Kampus Purwakarta', 7.4, 'F1');
+
+        $sigX = $this->marginLeft + $this->usableWidth() - 210.0;
+        $this->setFillRgb(51, 65, 85);
+        $this->drawText($sigX, $this->cursorY + 10.0, 'Purwakarta, '.$data['tanggal_sk'], 8.4, 'F1');
+        $this->drawText($sigX, $this->cursorY + 23.0, 'Ketua Dewan Skripsi / Kaprodi PSTI', 8.4, 'F2');
+        $this->setStrokeRgb(148, 163, 184);
+        $this->drawLine($sigX, $this->cursorY + 62.0, $sigX + 195.0, $this->cursorY + 62.0, 0.7);
+        $this->setFillRgb(14, 32, 70);
+        $this->drawText($sigX, $this->cursorY + 74.0, $data['penanda_tangan'], 8.8, 'F2');
+        $this->setFillRgb(71, 85, 105);
+        $this->drawText($sigX, $this->cursorY + 86.0, 'NIP: '.$data['penanda_tangan_nip'], 7.8, 'F1');
+
+        return $this->compilePdf();
+    }
+
+    /**
+     * Hasilkan PDF Logbook Bimbingan Skripsi (Satuan / Massal) atau Laporan Kepatuhan Dosen untuk Pusat Cetak.
+     *
+     * @param  array{
+     *     title: string,
+     *     subtitle: string,
+     *     printed_at: string,
+     *     report_type: string,
+     *     include_cover: bool,
+     *     include_qr: bool,
+     *     include_photos: bool,
+     *     metadata: array<int, array{label: string, value: string}>,
+     *     students?: array<int, array{
+     *         nama: string,
+     *         nim: string,
+     *         angkatan: string,
+     *         prodi: string,
+     *         judul: string,
+     *         pembimbing_1: string,
+     *         pembimbing_2: string,
+     *         total_bimbingan: int,
+     *         memenuhi_min_12: bool,
+     *         logs: array<int, array<int, string>>,
+     *         photos: array<int, string>,
+     *         qr_payload: string
+     *     }>,
+     *     dosen_rows?: array<int, array<int, string>>,
+     *     qr_payload?: string,
+     *     penanda_tangan: string,
+     *     penanda_tangan_nip: string
+     * }  $payload
+     */
+    public function generateDewanLogbookPdf(array $payload): string
+    {
+        $this->pages = [];
+        $this->currentPage = -1;
+        $this->configurePageSize(false);
+        $this->headerTag = 'PUSAT CETAK DEWAN SKRIPSI';
+        $this->footerLabel = 'BIMASTI — Kop UPI Kampus Purwakarta (PSTI) | Arsip Logbook Resmi';
+        $this->reportTitle = 'UNIVERSITAS PENDIDIKAN INDONESIA KAMPUS PURWAKARTA — '.$payload['title'];
+        $this->reportSubtitle = $payload['subtitle'];
+        $this->printedAt = $payload['printed_at'];
+
+        $this->startNewPage();
+        $this->drawMetadataGrid($payload['metadata']);
+
+        if (($payload['report_type'] ?? '') === 'kepatuhan_dosen') {
+            $this->drawSectionTitle(
+                'Rekapitulasi Kepatuhan Bimbingan Dosen Pembimbing PSTI UPI',
+                'Pemantauan beban bimbingan, total sesi terlaksana, serta pemenuhan batas minimum 12x bimbingan.'
+            );
+            $this->drawTable(
+                ['No', 'Nama Dosen & NIP', 'Bidang Kepakaran', 'Mhs Bimbingan', 'Total Sesi', 'Memenuhi >=12x', 'Status Kepatuhan'],
+                [28.0, 185.0, 145.0, 85.0, 80.0, 95.0, $this->usableWidth() - 618.0],
+                $payload['dosen_rows'] ?? [],
+                ['center', 'left', 'left', 'center', 'center', 'center', 'center']
+            );
+
+            $this->drawDewanApprovalBlock(
+                $payload['penanda_tangan'],
+                $payload['penanda_tangan_nip'],
+                $payload['printed_at'],
+                (bool) ($payload['include_qr'] ?? true),
+                $payload['qr_payload'] ?? 'BIMASTI-KAPRODI-KEPATUHAN'
+            );
+
+            return $this->compilePdf();
+        }
+
+        $students = $payload['students'] ?? [];
+        if (empty($students)) {
+            $this->drawSectionTitle('Tidak Ada Data Mahasiswa', 'Filter yang dipilih tidak menghasilkan data logbook bimbingan.');
+
+            return $this->compilePdf();
+        }
+
+        foreach (array_values($students) as $idx => $student) {
+            if ($idx > 0) {
+                $this->startNewPage();
+            }
+
+            if (! empty($payload['include_cover'])) {
+                $this->drawMetadataGrid([
+                    ['label' => 'Mahasiswa (NIM)', 'value' => $student['nama'].' ('.$student['nim'].')'],
+                    ['label' => 'Angkatan / Prodi', 'value' => 'Angk. '.$student['angkatan'].' / '.$student['prodi']],
+                    ['label' => 'Dosen Pembimbing', 'value' => $student['pembimbing_1']],
+                    ['label' => 'Kepatuhan (>=12 Sesi)', 'value' => $student['total_bimbingan'].'/12 Sesi ('.($student['memenuhi_min_12'] ? 'Memenuhi' : 'Belum').')'],
+                ]);
+            }
+
+            $this->drawSectionTitle(
+                ($idx + 1).'. Logbook Bimbingan: '.$student['nama'].' ('.$student['nim'].')',
+                'Judul: '.$student['judul']
+            );
+
+            $this->drawTable(
+                ['No', 'Tanggal', 'Topik / Bab Bimbingan', 'Catatan Arahan Dosen', 'Status ACC / Revisi'],
+                [30.0, 95.0, 175.0, $this->usableWidth() - 420.0, 120.0],
+                $student['logs'],
+                ['center', 'center', 'left', 'left', 'center']
+            );
+
+            if (! empty($payload['include_photos']) && ! empty($student['photos'])) {
+                $this->ensureSpace(55.0);
+                $this->cursorY += 6.0;
+                $this->drawSectionTitle(
+                    'Lampiran Bukti Dokumentasi Foto Sesi Bimbingan',
+                    implode(' | ', $student['photos'])
+                );
+            }
+
+            $this->drawDewanApprovalBlock(
+                $payload['penanda_tangan'],
+                $payload['penanda_tangan_nip'],
+                $payload['printed_at'],
+                (bool) ($payload['include_qr'] ?? true),
+                $student['qr_payload']
+            );
+        }
+
+        return $this->compilePdf();
+    }
+
+    protected function drawDewanApprovalBlock(string $nama, string $nip, string $tanggal, bool $includeQr, string $qrPayload): void
+    {
+        $this->ensureSpace(95.0);
+        $this->cursorY += 10.0;
+
+        if ($includeQr) {
+            $this->drawQrMatrix($this->marginLeft, $this->cursorY, 64.0, $qrPayload);
+            $this->setFillRgb(100, 116, 139);
+            $this->drawText($this->marginLeft + 74.0, $this->cursorY + 18.0, 'QR VALIDASI DIGITAL LEMBAR PENGESAHAN', 7.3, 'F2');
+            $this->drawText($this->marginLeft + 74.0, $this->cursorY + 30.0, 'Kode: '.substr(sha1($qrPayload), 0, 16), 7.2, 'F1');
+            $this->drawText($this->marginLeft + 74.0, $this->cursorY + 42.0, 'UPI Kampus Purwakarta — Prodi PSTI', 7.2, 'F1');
+        }
+
+        $sigX = $this->marginLeft + $this->usableWidth() - 230.0;
+        $this->setFillRgb(51, 65, 85);
+        $this->drawText($sigX, $this->cursorY + 10.0, 'Lembar Pengesahan Digital: '.$tanggal, 8.0, 'F1');
+        $this->drawText($sigX, $this->cursorY + 22.0, 'Ketua Dewan Skripsi — PSTI UPI Purwakarta', 8.0, 'F2');
+        $this->setStrokeRgb(148, 163, 184);
+        $this->drawLine($sigX, $this->cursorY + 56.0, $sigX + 215.0, $this->cursorY + 56.0, 0.7);
+        $this->setFillRgb(14, 32, 70);
+        $this->drawText($sigX, $this->cursorY + 68.0, $nama, 8.6, 'F2');
+        $this->setFillRgb(71, 85, 105);
+        $this->drawText($sigX, $this->cursorY + 79.0, 'NIP/ID: '.$nip, 7.6, 'F1');
+        $this->cursorY += 86.0;
+    }
+
+    protected function drawQrMatrix(float $x, float $topY, float $boxSize, string $payload): void
+    {
+        $generator = new SimpleQrCodeGenerator;
+        $matrix = $generator->matrix($payload);
+        $count = count($matrix);
+        $cell = $boxSize / $count;
+
+        $this->setFillRgb(255, 255, 255);
+        $this->setStrokeRgb(203, 213, 225);
+        $this->drawRect($x - 2.0, $topY - 2.0, $boxSize + 4.0, $boxSize + 4.0, true, true, 0.5);
+
+        $this->setFillRgb(14, 32, 70);
+        for ($r = 0; $r < $count; $r++) {
+            for ($c = 0; $c < $count; $c++) {
+                if ($matrix[$r][$c]) {
+                    $this->drawRect($x + ($c * $cell), $topY + ($r * $cell), $cell + 0.08, $cell + 0.08, true, false);
+                }
+            }
+        }
     }
 
     protected function usableWidth(): float
@@ -305,7 +607,7 @@ class SimplePdfExporter
         $this->setFillRgb(71, 85, 105);
         $this->drawText($this->marginLeft, 52.0, $this->reportSubtitle, 8.2, 'F1');
 
-        $tag = 'ARSIP AKREDITASI GKM (VIEW-ONLY)';
+        $tag = $this->headerTag;
         $tagW = $this->estimateTextWidth($tag, 7.5, true) + 12.0;
         $tagX = $this->marginLeft + $this->usableWidth() - $tagW;
         $this->setFillRgb(224, 242, 254);
@@ -576,14 +878,16 @@ class SimplePdfExporter
             $this->currentPage = $idx;
             $pageNum = $idx + 1;
 
+            $footerLineY = $this->pageHeight - 29.28;
+            $footerTextY = $this->pageHeight - 17.28;
             $this->setStrokeRgb(203, 213, 225);
-            $this->drawLine($this->marginLeft, 566.0, $this->marginLeft + $this->usableWidth(), 566.0, 0.6);
+            $this->drawLine($this->marginLeft, $footerLineY, $this->marginLeft + $this->usableWidth(), $footerLineY, 0.6);
 
             $this->setFillRgb(100, 116, 139);
             $this->drawText(
                 $this->marginLeft,
-                578.0,
-                'SIMBIM — Bukti Fisik Penilaian Akreditasi | Data Konsultasi Terkunci (View-Only) | Dicetak: '.$this->printedAt,
+                $footerTextY,
+                $this->footerLabel.' | Dicetak: '.$this->printedAt,
                 7.4,
                 'F1'
             );
@@ -592,7 +896,7 @@ class SimplePdfExporter
             $pw = $this->estimateTextWidth($pageLabel, 7.4, true);
             $this->drawText(
                 $this->marginLeft + $this->usableWidth() - $pw,
-                578.0,
+                $footerTextY,
                 $pageLabel,
                 7.4,
                 'F2'

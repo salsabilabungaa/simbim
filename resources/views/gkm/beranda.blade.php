@@ -44,9 +44,9 @@
                     </button>
                 </div>
 
-                @if (auth()->check() && auth()->user()->isAdmin())
-                    <a href="{{ route('admin.monitoring.gkm') }}" class="btn btn-sm btn-primary fw-bolder px-4 py-3">
-                        Panel Monitoring Admin
+                @if (auth()->check() && auth()->user()->hasGlobalMonitoringAccess())
+                    <a href="{{ route(auth()->user()->isSuperAdmin() ? 'super-admin.monitoring.gkm' : 'admin.monitoring.gkm') }}" class="btn btn-sm btn-primary fw-bolder px-4 py-3">
+                        {{ auth()->user()->isSuperAdmin() ? 'Panel Monitoring Kaprodi' : 'Panel Monitoring Admin' }}
                     </a>
                 @endif
             </div>

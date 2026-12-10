@@ -53,6 +53,7 @@ class UserController extends Controller
             'dewan_skripsi' => User::where('role', 'dewan_skripsi')->count(),
             'gkm' => User::where('role', 'gkm')->count(),
             'admin' => User::where('role', 'admin')->count(),
+            'super_admin' => User::where('role', 'super_admin')->count(),
         ];
 
         return view('admin.users.index', compact('users', 'counts'));
@@ -166,9 +167,11 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
-        $allowedRoles = $user->isAdmin()
-            ? ['admin']
-            : ['mahasiswa', 'dosen', 'dewan_skripsi', 'gkm'];
+        $allowedRoles = match (true) {
+            $user->isSuperAdmin() => ['super_admin'],
+            $user->isAdmin() => ['admin'],
+            default => ['mahasiswa', 'dosen', 'dewan_skripsi', 'gkm'],
+        };
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],

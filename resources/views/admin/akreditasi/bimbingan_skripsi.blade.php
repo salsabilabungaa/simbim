@@ -1,4 +1,6 @@
-@extends('layouts.admin')
+@extends(auth()->user()?->isSuperAdmin() ? 'layouts.super_admin' : 'layouts.admin')
+
+@php $akreditasiPrefix = auth()->user()?->isSuperAdmin() ? 'super-admin.akreditasi' : 'admin.akreditasi'; @endphp
 
 @section('title', 'Kebutuhan Akreditasi — Riwayat Bimbingan Skripsi')
 
@@ -76,7 +78,7 @@
 <!-- Filter Tahun (2018 - Sekarang) & Search Card -->
 <div class="card card-flush shadow-sm mb-6">
     <div class="card-body py-4">
-        <form action="{{ route('admin.akreditasi.skripsi') }}" method="GET" class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <form action="{{ route($akreditasiPrefix.'.skripsi') }}" method="GET" class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div class="d-flex align-items-center gap-3">
                 <div class="d-flex align-items-center gap-2">
                     <label class="fw-bolder fs-7 text-gray-700 text-nowrap">
@@ -105,7 +107,7 @@
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if($search !== '' || $tahunDipilih !== 'semua')
-                    <a href="{{ route('admin.akreditasi.skripsi') }}" class="btn btn-sm btn-light-danger fw-bolder">Reset</a>
+                    <a href="{{ route($akreditasiPrefix.'.skripsi') }}" class="btn btn-sm btn-light-danger fw-bolder">Reset</a>
                 @endif
             </div>
         </form>

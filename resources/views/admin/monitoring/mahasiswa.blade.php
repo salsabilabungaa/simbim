@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(auth()->user()?->isSuperAdmin() ? 'layouts.super_admin' : 'layouts.admin')
 
 @section('title', $kategori === 'skripsi' ? 'Pemantauan Data Mahasiswa Bimbingan Skripsi' : 'Pemantauan Data Mahasiswa Bimbingan Akademik')
 
@@ -9,7 +9,7 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge fw-bolder fs-8 px-2 py-1 text-white" style="background-color: #1B2A4A;">HAK AKSES GLOBAL ADMIN</span>
+                    <span class="badge fw-bolder fs-8 px-2 py-1 text-white" style="background-color: #1B2A4A;">{{ auth()->user()?->isSuperAdmin() ? 'PEMANTAUAN KEPALA PRODI' : 'HAK AKSES GLOBAL ADMIN' }}</span>
                     <span class="text-muted fs-8">&bull; Pemantauan Mahasiswa &bull; {{ $kategori === 'skripsi' ? 'Bimbingan Skripsi' : 'Bimbingan Akademik' }}</span>
                 </div>
                 <h2 class="fw-bolder mb-1" style="color: #1B2A4A;">

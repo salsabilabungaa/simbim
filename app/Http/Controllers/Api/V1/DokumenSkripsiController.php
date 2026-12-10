@@ -21,7 +21,7 @@ class DokumenSkripsiController extends Controller
         $perPage = min(max($request->integer('per_page', 15), 1), 100);
 
         $query = SkripsiDokumen::query()
-            ->with(['mahasiswa', 'dosenPembimbing']);
+            ->with(['mahasiswa.skripsi', 'dosenPembimbing']);
 
         if ($prodi = trim((string) $request->query('program_studi', ''))) {
             $query->where('program_studi', $prodi);
@@ -38,6 +38,13 @@ class DokumenSkripsiController extends Controller
         if ($tahun = $request->integer('tahun')) {
             $query->whereYear('updated_at', $tahun);
         }
+
+        match (trim((string) $request->query('periode', ''))) {
+            'mingguan' => $query->where('updated_at', '>=', now()->subWeek()),
+            'bulanan' => $query->where('updated_at', '>=', now()->subMonth()),
+            'tahunan' => $query->where('updated_at', '>=', now()->subYear()),
+            default => null,
+        };
 
         if ($nim = trim((string) $request->query('nim', ''))) {
             $query->whereHas('mahasiswa', function (Builder $sub) use ($nim): void {

@@ -4,13 +4,13 @@
 
 @section('content')
 <!-- Header Banner -->
-<div class="card card-flush pb-0 bgi-position-y-center bgi-no-repeat mb-8" style="background-color: #1e1e2d; background-position: right top; background-size: 30%;">
+<div class="card card-flush pb-0 bgi-position-y-center bgi-no-repeat mb-8 border-0 shadow-sm" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body pt-9 pb-8">
         <div class="d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between">
             <div class="me-7 mb-4">
                 <div class="d-flex align-items-center mb-2">
-                    <span class="badge badge-light-danger fw-bolder me-3 px-3 py-1 fs-8">ROLE ADMINISTRATOR</span>
-                    <span class="text-gray-400 fs-7">{{ config('simbim.prodi') }} &mdash; {{ config('simbim.universitas') }}</span>
+                    <span class="badge badge-light-primary fw-bolder me-3 px-3 py-1 fs-8">ROLE ADMINISTRATOR</span>
+                    <span class="text-gray-300 fs-7">{{ config('simbim.prodi') }} &mdash; {{ config('simbim.universitas') }}</span>
                 </div>
                 <h1 class="text-white fw-bolder fs-2x mb-3">Selamat Datang, {{ auth()->user()->name }}!</h1>
                 <p class="text-gray-300 fs-6 mb-0 mw-650px">
