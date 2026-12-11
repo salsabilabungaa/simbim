@@ -24,5 +24,7 @@ class BimbinganSkripsiTest extends TestCase
         $response->assertSee('Bimbingan Skripsi');
         $response->assertSee('Dr. Ir. Teuku Muhammad, M.T.');
         $response->assertSee('Tabel Bimbingan Skripsi');
+        $response->assertDontSee('Feedback & Catatan Dosen Pembimbing', false);
+        $response->assertDontSee('Progres BAB Skripsi');
     }
 }

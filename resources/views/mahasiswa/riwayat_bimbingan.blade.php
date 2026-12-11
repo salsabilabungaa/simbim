@@ -329,9 +329,9 @@
                 </div>
             </div>
             <div class="modal-footer border-top p-4">
-                <button type="button" class="btn btn-primary fw-bolder fs-7 px-6" onclick="cetakLogbookDirect()">
-                    Cetak / Simpan PDF
-                </button>
+                <a href="{{ route('mahasiswa.riwayat-bimbingan.pdf') }}" class="btn btn-primary fw-bolder fs-7 px-6">
+                    Unduh PDF
+                </a>
                 <button type="button" class="btn btn-secondary fw-bold fs-7 px-4" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
@@ -429,10 +429,6 @@
 
     function simulasiDownloadDokumen(filename) {
         alert('Mengunduh dokumen: ' + filename);
-    }
-
-    function cetakLogbookDirect() {
-        window.print();
     }
 </script>
 @endpush

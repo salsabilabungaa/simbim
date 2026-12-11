@@ -127,6 +127,7 @@
                         <th class="min-w-250px">TOPIK / AGENDA CONSULTATION</th>
                         <th class="min-w-110px text-center">STATUS</th>
                         <th class="min-w-160px text-center">DOKUMENTASI WEBCAM</th>
+                        <th class="min-w-110px text-center">DETAIL</th>
                         <th class="text-end pe-4 min-w-140px rounded-end">AKSI</th>
                     </tr>
                 </thead>
@@ -176,6 +177,22 @@
                                 @endif
                             </div>
                         </td>
+                        <td class="text-center">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-light-primary fw-bolder px-3 py-1.5 fs-8"
+                                data-topik="{{ $item['topik'] }}"
+                                data-tanggal="{{ $item['tanggal'] ?: 'Menunggu Dosen' }}"
+                                data-waktu="{{ $item['waktu'] ?: '-' }}"
+                                data-status="{{ $item['status'] }}"
+                                data-metode="{{ $item['metode'] ?? '-' }}"
+                                data-catatan-dosen="{{ $item['catatan_dosen_wali'] ?? ($item['catatan'] ?? 'Belum ada catatan bimbingan dari Dosen Wali.') }}"
+                                data-catatan-mahasiswa="{{ $item['catatan_mahasiswa'] ?? '' }}"
+                                onclick="viewDetailCatatanAkademik(this)"
+                            >
+                                Detail
+                            </button>
+                        </td>
                         <td class="text-end pe-4">
                             <div id="doc_action_container_{{ $item['id'] }}">
                                 @if ($item['status'] === 'Proses' || $item['status'] === 'ACC')
@@ -196,7 +213,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="text-center py-8 text-muted fw-semibold fs-7">
+                        <td colspan="6" class="text-center py-8 text-muted fw-semibold fs-7">
                             Belum ada sesi bimbingan akademik tercatat. Klik tombol <strong>Ajukan Bimbingan Akademik</strong> untuk memulai konsultasi dengan Dosen Wali.
                         </td>
                     </tr>
@@ -205,86 +222,6 @@
             </table>
         </div>
         @include('partials.pagination_footer', ['paginator' => $riwayat_bimbingan, 'label' => 'sesi bimbingan'])
-    </div>
-</div>
-
-<!-- 4. Main Section: Left (Catatan) | Right (Evaluasi Studi) -->
-<div class="row g-5 g-xl-8">
-    <!-- Left Column (8 Columns) -->
-    <div class="col-xl-8">
-        <!-- Feedback & Catatan Konsultasi Dosen Wali -->
-        <div class="card card-custom bg-body border border-gray-200 shadow-sm mb-7">
-            <div class="card-header border-0 pt-6">
-                <h3 class="card-title align-items-start flex-column">
-                    <span class="card-label fw-bolder fs-4 text-dark">Catatan & Arahan Dosen Wali</span>
-                    <span class="text-muted mt-1 fw-bold fs-7">Rekomendasi dan masukan akademik resmi dari Dosen Wali</span>
-                </h3>
-            </div>
-            <div class="card-body pt-3">
-                <div class="d-flex flex-column gap-4">
-                    @forelse ($catatan_dosen_wali as $c)
-                    <div class="p-5 rounded-3 bg-light border border-gray-200">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div class="d-flex align-items-center">
-                                <div class="d-flex flex-column">
-                                    <span class="text-dark fw-bolder fs-6">{{ $dosen_wali['nama'] }}</span>
-                                    <span class="text-muted fs-8">{{ $c['topik'] }} • {{ $c['tanggal'] }}</span>
-                                </div>
-                            </div>
-                            <span class="badge badge-light-{{ $c['badge'] }} fw-bolder px-3 py-1.5 fs-8">
-                                Terverifikasi
-                            </span>
-                        </div>
-                        <p class="text-gray-700 fs-7 fw-semibold mb-0 mt-2">
-                            "{{ $c['catatan'] }}"
-                        </p>
-                    </div>
-                    @empty
-                    <div class="p-6 text-center rounded-3 bg-light border border-dashed border-gray-300 text-muted fs-7">
-                        Belum ada catatan atau arahan dari Dosen Wali.
-                    </div>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Right Column (4 Columns): Evaluasi Studi -->
-    <div class="col-xl-4">
-        <!-- Card Progress Evaluasi Studi SKS -->
-        <div class="card card-custom bg-body border border-gray-200 shadow-sm mb-7">
-            <div class="card-header border-0 pt-6">
-                <h3 class="card-title align-items-start flex-column">
-                    <span class="card-label fw-bolder fs-4 text-dark">Evaluasi Kelulusan SKS</span>
-                    <span class="text-muted mt-1 fw-bold fs-7">Kemajuan pemenuhan SKS kelulusan</span>
-                </h3>
-            </div>
-            <div class="card-body pt-2">
-                <div class="d-flex align-items-baseline mb-2">
-                    <span class="fs-2x fw-bolder text-dark me-2">{{ $ringkasan['sks_lulus'] }}</span>
-                    <span class="fs-7 text-muted fw-bold">/ 144 SKS Kelulusan</span>
-                    <span class="badge badge-light-primary ms-auto fw-bolder fs-8">{{ $evaluasi_sks['persen'] ?? 0 }}% Selesai</span>
-                </div>
-                <div class="progress h-8px bg-light-primary mb-4 rounded-pill">
-                    <div class="progress-bar bg-primary rounded-pill" role="progressbar" style="width: {{ $evaluasi_sks['persen'] ?? 0 }}%"></div>
-                </div>
-
-                <div class="d-flex flex-column gap-3">
-                    <div class="d-flex justify-content-between align-items-center fs-7 text-gray-700 p-2.5 rounded bg-light">
-                        <span>Wajib Program Studi</span>
-                        <strong class="text-dark">{{ $evaluasi_sks['wajib_prodi'] ?? 0 }} SKS</strong>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center fs-7 text-gray-700 p-2.5 rounded bg-light">
-                        <span>Pilihan & MBKM</span>
-                        <strong class="text-dark">{{ $evaluasi_sks['pilihan_mbkm'] ?? 0 }} SKS</strong>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center fs-7 text-gray-700 p-2.5 rounded bg-light">
-                        <span>Skripsi (Dalam Proses)</span>
-                        <strong class="text-dark">{{ $evaluasi_sks['skripsi_sks'] ?? 0 }} SKS</strong>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 
@@ -424,6 +361,57 @@
                 <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
                     Tervalidasi Sistem SIMBIM
                 </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detail Catatan Bimbingan Dosen -->
+<div class="modal fade" id="modal_detail_catatan_akademik" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h4 class="modal-title fw-bolder fs-4 text-dark">Detail Catatan Bimbingan Akademik</h4>
+                <button type="button" class="btn btn-icon btn-sm btn-active-light-primary ms-2" data-bs-dismiss="modal" aria-label="Tutup">
+                    <i class="fas fa-times fs-4"></i>
+                </button>
+            </div>
+            <div class="modal-body px-8 py-6">
+                <div class="d-flex align-items-start justify-content-between gap-3 mb-4">
+                    <div>
+                        <div class="text-muted fs-8 fw-semibold mb-1">Topik / Agenda Bimbingan</div>
+                        <div class="fw-bolder text-dark fs-5" id="detail_catatan_topik">-</div>
+                    </div>
+                    <span class="badge badge-light-primary fw-bolder px-3 py-1.5 fs-8" id="detail_catatan_status">-</span>
+                </div>
+
+                <div class="row g-3 mb-5 p-4 rounded-3 bg-light border border-gray-200 fs-7">
+                    <div class="col-12">
+                        <span class="text-muted fw-semibold d-block fs-8">Dosen Wali</span>
+                        <span class="fw-bolder text-dark">{{ $dosen_wali['nama'] }}</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted fw-semibold d-block fs-8">Tanggal &amp; Waktu</span>
+                        <span class="fw-bold text-gray-800" id="detail_catatan_waktu">-</span>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted fw-semibold d-block fs-8">Metode / Tempat</span>
+                        <span class="fw-bold text-gray-800" id="detail_catatan_metode">-</span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="fw-bolder text-dark fs-7 mb-2">Catatan Bimbingan Dosen Wali</div>
+                    <div class="p-4 rounded-3 bg-light-primary border border-primary border-dashed text-gray-800 fs-7 fw-semibold" id="detail_catatan_dosen">-</div>
+                </div>
+
+                <div class="d-none mb-2" id="detail_catatan_mahasiswa_wrap">
+                    <div class="fw-bolder text-dark fs-7 mb-2">Agenda / Catatan Mahasiswa</div>
+                    <div class="p-4 rounded-3 bg-light border border-gray-200 text-gray-700 fs-7" id="detail_catatan_mahasiswa">-</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 px-8 pb-6">
+                <button type="button" class="btn btn-sm btn-primary fw-bolder px-5" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -577,6 +565,31 @@
         document.getElementById('view_foto_img').src = imgSrc;
         const viewModal = new bootstrap.Modal(document.getElementById('modal_view_dokumentasi'));
         viewModal.show();
+    }
+
+    function viewDetailCatatanAkademik(button) {
+        if (!button) return;
+        const dataset = button.dataset;
+        document.getElementById('detail_catatan_topik').textContent = dataset.topik || '-';
+        document.getElementById('detail_catatan_status').textContent = dataset.status || '-';
+        document.getElementById('detail_catatan_waktu').textContent = (dataset.tanggal || '-') + (dataset.waktu && dataset.waktu !== '-' ? ' (' + dataset.waktu + ')' : '');
+        document.getElementById('detail_catatan_metode').textContent = dataset.metode || '-';
+        document.getElementById('detail_catatan_dosen').textContent = dataset.catatanDosen || 'Belum ada catatan bimbingan dari Dosen Wali.';
+
+        const mhsWrap = document.getElementById('detail_catatan_mahasiswa_wrap');
+        const mhsEl = document.getElementById('detail_catatan_mahasiswa');
+        if (mhsWrap && mhsEl) {
+            if (dataset.catatanMahasiswa) {
+                mhsEl.textContent = dataset.catatanMahasiswa;
+                mhsWrap.classList.remove('d-none');
+            } else {
+                mhsEl.textContent = '';
+                mhsWrap.classList.add('d-none');
+            }
+        }
+
+        const detailModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modal_detail_catatan_akademik'));
+        detailModal.show();
     }
 </script>
 @endpush

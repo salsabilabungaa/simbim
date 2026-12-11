@@ -146,6 +146,7 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasi
     Route::get('/bimbingan-skripsi/dokumen/{dokumen}/download', [BimbinganSkripsiController::class, 'downloadFile'])->name('bimbingan-skripsi.download');
     Route::get('/bimbingan-skripsi/dokumen/{dokumen}/preview', [BimbinganSkripsiController::class, 'previewFile'])->name('bimbingan-skripsi.preview');
     Route::get('/riwayat-bimbingan', [RiwayatBimbinganController::class, 'index'])->name('riwayat-bimbingan');
+    Route::get('/riwayat-bimbingan/pdf', [RiwayatBimbinganController::class, 'downloadPdf'])->name('riwayat-bimbingan.pdf');
 
     // Pusat Bantuan (Help): Lapor Dosen Pembimbing Sulit Dihubungi + Chat
     Route::prefix('help')->name('help.')->group(function () {

@@ -64,6 +64,13 @@
                     </a>
                 </div>
 
+                <!-- 4. Laporkan -->
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('dosen.help*') ? 'active' : '' }}" href="javascript:void(0)" role="button" data-bs-toggle="modal" data-bs-target="#modal_help_center" title="Laporkan mahasiswa bermasalah bimbingan">
+                        <span class="menu-title">Laporkan</span>
+                    </a>
+                </div>
+
 
             </div>
         </div>

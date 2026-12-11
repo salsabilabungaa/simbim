@@ -43,6 +43,11 @@
                         <span class="menu-title">Riwayat Bimbingan</span>
                     </a>
                 </div>
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('mahasiswa.help*') ? 'active' : '' }}" href="javascript:void(0)" role="button" data-bs-toggle="modal" data-bs-target="#modal_help_center" title="Laporkan kendala dosen pembimbing">
+                        <span class="menu-title">Laporkan</span>
+                    </a>
+                </div>
 
 
             </div>

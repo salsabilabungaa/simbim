@@ -92,24 +92,38 @@ class SuperAdminAndHelpTest extends TestCase
         $this->actingAs($mahasiswa)->get(route('super-admin.beranda'))->assertRedirect(route('mahasiswa.beranda'));
     }
 
-    public function test_tombol_help_tampil_pada_portal_mahasiswa_dan_dosen_dengan_rekomendasi_cepat(): void
+    public function test_tombol_laporkan_tampil_di_sidebar_mahasiswa_dan_dosen_serta_sinkron_dengan_halaman_penuh(): void
     {
         $mahasiswa = User::factory()->mahasiswa()->create();
         $dosen = User::factory()->dosen()->create();
 
-        $this->actingAs($mahasiswa)->get(route('mahasiswa.beranda'))
-            ->assertStatus(200)
-            ->assertSee('Help')
-            ->assertSee('Lapor Kendala Dosen Pembimbing')
-            ->assertSee('Rekomendasi Cepat')
-            ->assertSee('Dosen pembimbing sulit dihubungi');
+        foreach ([
+            [$mahasiswa, route('mahasiswa.beranda'), route('mahasiswa.help.index'), 'Lapor Kendala Dosen Pembimbing'],
+            [$dosen, route('dosen.beranda'), route('dosen.help.index'), 'Lapor Mahasiswa Bermasalah Bimbingan'],
+        ] as [$user, $berandaRoute, $fullRoute, $expectedTitle]) {
+            $resBeranda = $this->actingAs($user)->get($berandaRoute)->assertStatus(200);
+            $resBeranda->assertSee('Laporkan')
+                ->assertSee($expectedTitle)
+                ->assertSee('Detail laporan')
+                ->assertSee('Buka Tampilan Penuh')
+                ->assertDontSee('PUSAT BANTUAN (HELP)')
+                ->assertDontSee('Terhubung ke Admin &amp; Kepala Prodi', false)
+                ->assertDontSee('Laporan Anda langsung masuk ke')
+                ->assertDontSee('Rekomendasi Cepat')
+                ->assertDontSee('Pesan / Kronologi Chat ke Admin')
+                ->assertDontSee('Kirim Laporan ke Admin');
 
-        $this->actingAs($dosen)->get(route('dosen.beranda'))
-            ->assertStatus(200)
-            ->assertSee('Help')
-            ->assertSee('Lapor Mahasiswa Bermasalah Bimbingan')
-            ->assertSee('Rekomendasi Cepat')
-            ->assertSee('Mahasiswa tidak hadir atau membatalkan jadwal bimbingan');
+            $html = $resBeranda->getContent();
+            $this->assertGreaterThan(strpos($html, 'Riwayat Bimbingan'), strpos($html, 'Laporkan'));
+
+            $this->actingAs($user)->get($fullRoute)
+                ->assertStatus(200)
+                ->assertSee($expectedTitle)
+                ->assertSee('Detail laporan')
+                ->assertDontSee('PUSAT BANTUAN (HELP)')
+                ->assertDontSee('Rekomendasi Cepat')
+                ->assertDontSee('Kirim Laporan ke Admin');
+        }
     }
 
     public function test_mahasiswa_dapat_mengirim_laporan_help_terkait_dosen_sulit_dihubungi(): void

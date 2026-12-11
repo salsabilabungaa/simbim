@@ -372,6 +372,328 @@ class SimplePdfExporter
         return $this->compilePdf();
     }
 
+    /**
+     * Hasilkan PDF Kartu / Logbook Bimbingan Mahasiswa (A4 Portrait) yang rapi dan selaras dengan modal pratinjau.
+     *
+     * @param  array{
+     *     universitas: string,
+     *     prodi: string,
+     *     mahasiswa_nama: string,
+     *     mahasiswa_nim: string,
+     *     mahasiswa_prodi: string,
+     *     total_sesi: int,
+     *     tanggal_cetak: string,
+     *     status_logbook: string,
+     *     penandatangan_nama: string,
+     *     penandatangan_nip: string,
+     *     items: array<int, array{
+     *         tanggal: string,
+     *         jenis: string,
+     *         dosen: string,
+     *         topik: string,
+     *         catatan: string,
+     *         status: string
+     *     }>
+     * }  $data
+     */
+    public function generateKartuRiwayatPdf(array $data): string
+    {
+        $this->pages = [];
+        $this->currentPage = -1;
+        $this->configurePageSize(true);
+        $this->headerTag = '';
+        $this->footerLabel = 'BIMASTI - Kartu / Logbook Bimbingan Mahasiswa';
+        $this->reportTitle = 'KARTU / LOGBOOK BIMBINGAN MAHASISWA';
+        $this->reportSubtitle = strtoupper($data['universitas']).' - PROGRAM STUDI '.strtoupper($data['prodi']);
+        $this->printedAt = $data['tanggal_cetak'];
+
+        $this->startKartuRiwayatPage();
+        $this->drawKartuInfoBox($data);
+        $this->drawKartuRiwayatTable($data['items'] ?? []);
+        $this->drawKartuSignatureBlock(
+            $data['penandatangan_nama'],
+            $data['penandatangan_nip'],
+            $data['mahasiswa_nama'],
+            $data['mahasiswa_nim'],
+            $data['tanggal_cetak']
+        );
+
+        return $this->compilePdf();
+    }
+
+    protected function startKartuRiwayatPage(): void
+    {
+        $this->pages[] = '';
+        $this->currentPage = count($this->pages) - 1;
+
+        $centerX = $this->marginLeft + ($this->usableWidth() / 2);
+
+        // Garis aksen navy di bagian atas halaman
+        $this->setFillRgb(14, 32, 70);
+        $this->drawRect($this->marginLeft, 24.0, $this->usableWidth(), 3.0, true, false);
+
+        // Judul & subjudul terpusat seperti pada modal pratinjau
+        $this->setFillRgb(15, 23, 42);
+        $this->drawCenteredText($centerX, 44.0, $this->reportTitle, 13.0, 'F2');
+
+        $this->setFillRgb(100, 116, 139);
+        $subLines = $this->wrapText($this->reportSubtitle, $this->usableWidth() - 20.0, 8.0, false);
+        $subY = 57.0;
+        foreach ($subLines as $subLine) {
+            $this->drawCenteredText($centerX, $subY, $subLine, 8.0, 'F1');
+            $subY += 10.5;
+        }
+
+        $dividerY = $subY + 4.0;
+        $this->setStrokeRgb(203, 213, 225);
+        $this->drawLine($this->marginLeft, $dividerY, $this->marginLeft + $this->usableWidth(), $dividerY, 0.8);
+
+        $this->cursorY = $dividerY + 12.0;
+    }
+
+    protected function drawCenteredText(float $centerX, float $topBaselineY, string $text, float $fontSize = 9.0, string $fontKey = 'F1'): void
+    {
+        $isBold = $fontKey === 'F2';
+        $textWidth = $this->estimateTextWidth($text, $fontSize, $isBold);
+        $this->drawText($centerX - ($textWidth / 2), $topBaselineY, $text, $fontSize, $fontKey);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    protected function drawKartuInfoBox(array $data): void
+    {
+        $leftItems = [
+            ['label' => 'Nama', 'value' => (string) ($data['mahasiswa_nama'] ?? '-'), 'is_success' => false],
+            ['label' => 'NIM', 'value' => (string) ($data['mahasiswa_nim'] ?? '-'), 'is_success' => false],
+            ['label' => 'Prodi', 'value' => (string) ($data['mahasiswa_prodi'] ?? '-'), 'is_success' => false],
+        ];
+        $rightItems = [
+            ['label' => 'Total Sesi', 'value' => ((int) ($data['total_sesi'] ?? 0)).' Sesi Terdaftar', 'is_success' => false],
+            ['label' => 'Tanggal Cetak', 'value' => (string) ($data['tanggal_cetak'] ?? '-'), 'is_success' => false],
+            ['label' => 'Status Logbook', 'value' => (string) ($data['status_logbook'] ?? 'Terverifikasi Sistem'), 'is_success' => true],
+        ];
+
+        $leftColW = 285.0;
+        $leftLabelW = 42.0;
+        $leftValueW = $leftColW - $leftLabelW - 22.0;
+
+        $rightLabelW = 74.0;
+        $rightValueW = $this->usableWidth() - $leftColW - $rightLabelW - 22.0;
+
+        $fontSize = 8.2;
+        $lineH = 11.0;
+
+        $rowHeights = [];
+        for ($i = 0; $i < 3; $i++) {
+            $leftWrapped = $this->wrapText($leftItems[$i]['value'], $leftValueW, $fontSize, true);
+            $rightWrapped = $this->wrapText($rightItems[$i]['value'], $rightValueW, $fontSize, true);
+            $leftItems[$i]['lines'] = $leftWrapped;
+            $rightItems[$i]['lines'] = $rightWrapped;
+            $linesCount = max(count($leftWrapped), count($rightWrapped));
+            $rowHeights[$i] = ($linesCount * $lineH) + 3.0;
+        }
+
+        $boxHeight = array_sum($rowHeights) + 16.0;
+        $this->ensureSpace($boxHeight + 12.0);
+
+        $this->setFillRgb(248, 250, 252);
+        $this->setStrokeRgb(203, 213, 225);
+        $this->drawRect($this->marginLeft, $this->cursorY, $this->usableWidth(), $boxHeight, true, true, 0.6);
+
+        $y = $this->cursorY + 15.0;
+        $leftX = $this->marginLeft + 10.0;
+        $rightX = $this->marginLeft + $leftColW + 8.0;
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->setFillRgb(100, 116, 139);
+            $this->drawText($leftX, $y, $leftItems[$i]['label'], $fontSize, 'F2');
+            $this->drawText($leftX + $leftLabelW, $y, ':', $fontSize, 'F2');
+
+            $this->setFillRgb(15, 23, 42);
+            foreach ($leftItems[$i]['lines'] as $lIdx => $line) {
+                $this->drawText($leftX + $leftLabelW + 7.0, $y + ($lIdx * $lineH), $line, $fontSize, 'F2');
+            }
+
+            $this->setFillRgb(100, 116, 139);
+            $this->drawText($rightX, $y, $rightItems[$i]['label'], $fontSize, 'F2');
+            $this->drawText($rightX + $rightLabelW, $y, ':', $fontSize, 'F2');
+
+            if ($rightItems[$i]['is_success']) {
+                $this->setFillRgb(21, 128, 61);
+            } else {
+                $this->setFillRgb(15, 23, 42);
+            }
+            foreach ($rightItems[$i]['lines'] as $rIdx => $line) {
+                $this->drawText($rightX + $rightLabelW + 7.0, $y + ($rIdx * $lineH), $line, $fontSize, 'F2');
+            }
+
+            $y += $rowHeights[$i];
+        }
+
+        $this->cursorY += $boxHeight + 12.0;
+    }
+
+    /**
+     * @param  array<int, array{tanggal: string, jenis: string, dosen: string, topik: string, catatan: string, status: string}>  $items
+     */
+    protected function drawKartuRiwayatTable(array $items): void
+    {
+        $headers = ['NO', 'TANGGAL', 'JENIS', 'DOSEN PEMBIMBING/WALI', 'TOPIK & CATATAN MASUKAN', 'STATUS'];
+        $widths = [26.0, 66.0, 52.0, 106.0, $this->usableWidth() - 304.0, 54.0];
+        $alignments = ['center', 'center', 'center', 'left', 'left', 'center'];
+
+        $this->drawTableHeaderRow($headers, $widths);
+
+        if (empty($items)) {
+            $emptyHeight = 26.0;
+            if ($this->cursorY + $emptyHeight > $this->contentBottomLimit) {
+                $this->startKartuRiwayatPage();
+                $this->drawTableHeaderRow($headers, $widths);
+            }
+            $this->setFillRgb(248, 250, 252);
+            $this->setStrokeRgb(203, 213, 225);
+            $this->drawRect($this->marginLeft, $this->cursorY, array_sum($widths), $emptyHeight, true, true, 0.5);
+            $this->setFillRgb(100, 116, 139);
+            $this->drawCenteredText(
+                $this->marginLeft + (array_sum($widths) / 2),
+                $this->cursorY + 16.0,
+                'Belum ada data riwayat bimbingan tercatat.',
+                8.2,
+                'F3'
+            );
+            $this->cursorY += $emptyHeight + 10.0;
+
+            return;
+        }
+
+        $fontSize = 7.5;
+        $noteFontSize = 7.0;
+        $lineHeight = 9.8;
+        $noteLineHeight = 9.2;
+        $paddingX = 5.0;
+        $paddingY = 5.0;
+
+        foreach (array_values($items) as $rowIdx => $item) {
+            $noLines = [(string) ($rowIdx + 1)];
+            $tglLines = $this->wrapText((string) ($item['tanggal'] ?? '-'), $widths[1] - ($paddingX * 2), $fontSize, false);
+            $jenisLines = $this->wrapText((string) ($item['jenis'] ?? '-'), $widths[2] - ($paddingX * 2), $fontSize, true);
+            $dosenLines = $this->wrapText((string) ($item['dosen'] ?? '-'), $widths[3] - ($paddingX * 2), $fontSize, false);
+            $topikLines = $this->wrapText((string) ($item['topik'] ?? '-'), $widths[4] - ($paddingX * 2), $fontSize, true);
+            $catatanLines = $this->wrapText((string) ($item['catatan'] ?? '-'), $widths[4] - ($paddingX * 2), $noteFontSize, false);
+            $statusLines = $this->wrapText((string) ($item['status'] ?? '-'), $widths[5] - ($paddingX * 2), $fontSize, true);
+
+            $topikCatatanHeight = (count($topikLines) * $lineHeight) + (count($catatanLines) * $noteLineHeight) + 2.0;
+            $otherMaxLines = max(count($noLines), count($tglLines), count($jenisLines), count($dosenLines), count($statusLines));
+            $contentHeight = max($otherMaxLines * $lineHeight, $topikCatatanHeight);
+            $rowHeight = $contentHeight + ($paddingY * 2);
+
+            if ($this->cursorY + $rowHeight > $this->contentBottomLimit) {
+                $this->startKartuRiwayatPage();
+                $this->drawTableHeaderRow($headers, $widths);
+            }
+
+            $isOdd = ($rowIdx % 2) === 1;
+            $x = $this->marginLeft;
+            $cellColumns = [$noLines, $tglLines, $jenisLines, $dosenLines, $topikLines, $statusLines];
+
+            foreach ($widths as $colIdx => $colWidth) {
+                if ($isOdd) {
+                    $this->setFillRgb(248, 250, 252);
+                } else {
+                    $this->setFillRgb(255, 255, 255);
+                }
+                $this->setStrokeRgb(203, 213, 225);
+                $this->drawRect($x, $this->cursorY, $colWidth, $rowHeight, true, true, 0.5);
+
+                if ($colIdx === 4) {
+                    $this->setFillRgb(15, 23, 42);
+                    $curY = $this->cursorY + $paddingY + 7.2;
+                    foreach ($topikLines as $tLine) {
+                        $this->drawText($x + $paddingX, $curY, $tLine, $fontSize, 'F2');
+                        $curY += $lineHeight;
+                    }
+                    $curY += 1.5;
+                    $this->setFillRgb(100, 116, 139);
+                    foreach ($catatanLines as $cLine) {
+                        $this->drawText($x + $paddingX, $curY, $cLine, $noteFontSize, 'F1');
+                        $curY += $noteLineHeight;
+                    }
+                } else {
+                    $fontKey = in_array($colIdx, [2, 5], true) ? 'F2' : 'F1';
+                    if ($colIdx === 5) {
+                        $statusUpper = strtoupper((string) ($item['status'] ?? ''));
+                        match ($statusUpper) {
+                            'SELESAI' => $this->setFillRgb(21, 128, 61),
+                            'ACC' => $this->setFillRgb(2, 132, 199),
+                            'REVISI' => $this->setFillRgb(220, 38, 38),
+                            default => $this->setFillRgb(180, 83, 9),
+                        };
+                    } else {
+                        $this->setFillRgb(30, 41, 59);
+                    }
+
+                    $align = $alignments[$colIdx] ?? 'left';
+                    foreach ($cellColumns[$colIdx] as $lineIdx => $lineText) {
+                        $baselineY = $this->cursorY + $paddingY + 7.2 + ($lineIdx * $lineHeight);
+                        $textX = $x + $paddingX;
+                        if ($align === 'center') {
+                            $tw = $this->estimateTextWidth($lineText, $fontSize, $fontKey === 'F2');
+                            $textX = $x + max($paddingX, ($colWidth - $tw) / 2);
+                        }
+                        $this->drawText($textX, $baselineY, $lineText, $fontSize, $fontKey);
+                    }
+                }
+
+                $x += $colWidth;
+            }
+
+            $this->cursorY += $rowHeight;
+        }
+
+        $this->cursorY += 12.0;
+    }
+
+    protected function drawKartuSignatureBlock(
+        string $dosenNama,
+        string $dosenNip,
+        string $mahasiswaNama,
+        string $mahasiswaNim,
+        string $tanggalCetak
+    ): void {
+        $this->ensureSpace(105.0);
+        $this->cursorY += 10.0;
+
+        $halfW = $this->usableWidth() / 2;
+        $leftCenterX = $this->marginLeft + ($halfW / 2);
+        $rightCenterX = $this->marginLeft + $halfW + ($halfW / 2);
+
+        $this->setFillRgb(51, 65, 85);
+        $this->drawCenteredText($leftCenterX, $this->cursorY + 10.0, 'Mengetahui,', 8.4, 'F2');
+        $this->drawCenteredText($leftCenterX, $this->cursorY + 22.0, 'Dosen Pembimbing Utama', 8.4, 'F2');
+
+        $this->drawCenteredText($rightCenterX, $this->cursorY + 10.0, 'Bandung, '.$tanggalCetak, 8.4, 'F2');
+        $this->drawCenteredText($rightCenterX, $this->cursorY + 22.0, 'Mahasiswa', 8.4, 'F2');
+
+        $lineY = $this->cursorY + 64.0;
+        $lineHalfW = 78.0;
+        $this->setStrokeRgb(148, 163, 184);
+        $this->drawLine($leftCenterX - $lineHalfW, $lineY, $leftCenterX + $lineHalfW, $lineY, 0.7);
+        $this->drawLine($rightCenterX - $lineHalfW, $lineY, $rightCenterX + $lineHalfW, $lineY, 0.7);
+
+        $this->setFillRgb(15, 23, 42);
+        $dosenLine = $this->wrapText($dosenNama, $halfW - 20.0, 8.6, true)[0];
+        $mhsLine = $this->wrapText($mahasiswaNama, $halfW - 20.0, 8.6, true)[0];
+        $this->drawCenteredText($leftCenterX, $lineY + 12.0, $dosenLine, 8.6, 'F2');
+        $this->drawCenteredText($rightCenterX, $lineY + 12.0, $mhsLine, 8.6, 'F2');
+
+        $this->setFillRgb(71, 85, 105);
+        $this->drawCenteredText($leftCenterX, $lineY + 23.0, 'NIP. '.$dosenNip, 7.8, 'F1');
+        $this->drawCenteredText($rightCenterX, $lineY + 23.0, 'NIM. '.$mahasiswaNim, 7.8, 'F1');
+
+        $this->cursorY = $lineY + 30.0;
+    }
+
     protected function drawDewanApprovalBlock(string $nama, string $nip, string $tanggal, bool $includeQr, string $qrPayload): void
     {
         $this->ensureSpace(95.0);

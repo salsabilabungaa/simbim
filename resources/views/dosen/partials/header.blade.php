@@ -25,13 +25,6 @@
             </div>
 
             <div class="d-flex align-items-stretch flex-shrink-0">
-                <!-- Button Help (Laporkan Mahasiswa Bermasalah) -->
-                <div class="d-flex align-items-center ms-1 ms-lg-3">
-                    <button type="button" class="btn btn-sm btn-light-primary fw-bolder px-4 py-2" data-bs-toggle="modal" data-bs-target="#modal_help_center" title="Laporkan mahasiswa bermasalah bimbingan">
-                        Help
-                    </button>
-                </div>
-
                 <!-- Notifikasi Dropdown -->
                 <div class="d-flex align-items-center ms-1 ms-lg-3">
                     <div class="btn btn-icon btn-icon-muted btn-active-light btn-active-color-primary position-relative w-30px h-30px w-md-40px h-md-40px" data-kt-menu-trigger="click" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end" title="Notifikasi Dosen">

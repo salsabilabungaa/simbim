@@ -63,7 +63,10 @@ class MahasiswaNewAccountSyncTest extends TestCase
         $resAkademik->assertStatus(200);
         $resAkademik->assertSee('0.00');
         $resAkademik->assertSee('0 SKS Lulus');
-        $resAkademik->assertSee('0% Selesai');
+        $resAkademik->assertSee('DETAIL');
+        $resAkademik->assertSee('Detail Catatan Bimbingan Akademik');
+        $resAkademik->assertDontSee('Catatan & Arahan Dosen Wali', false);
+        $resAkademik->assertDontSee('Evaluasi Kelulusan SKS');
         $resAkademik->assertSee('Belum Mengisi KRS');
         $resAkademik->assertSee('Belum Ada Sesi');
         $resAkademik->assertDontSee('3.82');
@@ -168,7 +171,9 @@ class MahasiswaNewAccountSyncTest extends TestCase
         $this->actingAs($mahasiswa)->get(route('mahasiswa.bimbingan-akademik'))
             ->assertStatus(200)
             ->assertSee('Dr. Wali Baru PSTI')
-            ->assertSee('Konsultasi KRS Semester Awal PSTI');
+            ->assertSee('Konsultasi KRS Semester Awal PSTI')
+            ->assertSee('data-catatan-dosen=', false)
+            ->assertSee('Detail');
 
         $this->actingAs($mahasiswa)->get(route('mahasiswa.riwayat-bimbingan'))
             ->assertStatus(200)

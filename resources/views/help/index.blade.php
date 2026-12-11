@@ -1,7 +1,7 @@
 @extends($layout)
 
-@section('title', 'Pusat Bantuan (Help) & Chat Kendala — BIMASTI')
-@section('page-title', 'Pusat Bantuan (Help)')
+@section('title', 'Laporkan Kendala Bimbingan — BIMASTI')
+@section('page-title', 'Laporkan')
 
 @section('content')
 @php $isMahasiswa = $portalRole === 'mahasiswa'; @endphp
@@ -23,18 +23,9 @@
     <div class="card-body p-6 p-lg-8">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
             <div>
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">PUSAT BANTUAN (HELP)</span>
-                    <span class="text-gray-300 fs-8">Admin &amp; Kepala Prodi (Super Admin)</span>
-                </div>
-                <h1 class="text-white fw-bolder fs-2x mb-1">
-                    {{ $isMahasiswa ? 'Lapor Dosen Pembimbing Sulit Dihubungi' : 'Lapor Mahasiswa Bermasalah Bimbingan' }}
+                <h1 class="text-white fw-bolder fs-2x mb-0">
+                    {{ $isMahasiswa ? 'Lapor Kendala Dosen Pembimbing' : 'Lapor Mahasiswa Bermasalah Bimbingan' }}
                 </h1>
-                <p class="text-gray-300 fs-6 mb-0 mw-700px">
-                    {{ $isMahasiswa
-                        ? 'Kirim laporan kendala komunikasi dengan dosen pembimbing menggunakan rekomendasi cepat atau kolom chat. Laporan Anda akan langsung diterima dan ditindaklanjuti oleh Admin dan Kepala Prodi.'
-                        : 'Laporkan mahasiswa bimbingan yang mengalami kendala keaktifan, ketidakhadiran, atau progres terhambat ke Admin dan Kepala Prodi melalui rekomendasi cepat maupun kolom chat.' }}
-                </p>
             </div>
         </div>
     </div>
@@ -45,19 +36,18 @@
     <div class="col-xl-5">
         <div class="card shadow-sm mb-6">
             <div class="card-header border-0 pt-6">
-                <h3 class="card-title fw-bolder text-dark fs-4">Buat Laporan Baru</h3>
+                <h3 class="card-title fw-bolder text-dark fs-4">Kirim Laporan Baru</h3>
             </div>
             <div class="card-body pt-2">
                 <form method="POST" action="{{ route($routePrefix.'.store') }}" id="form_help_page_new">
                     @csrf
-                    <input type="hidden" name="is_quick_template" id="help_page_is_quick" value="0" />
 
                     <div class="mb-4">
                         <label class="form-label fw-bolder text-dark fs-7 mb-2">
-                            {{ $isMahasiswa ? 'Pilih Dosen Pembimbing Terkait' : 'Pilih Mahasiswa Bermasalah' }}
+                            {{ $isMahasiswa ? 'Pilih Dosen Pembimbing Terkait' : 'Pilih Mahasiswa Terkait' }}
                         </label>
-                        <select name="terlapor_id" class="form-select form-select-solid fs-7" data-control="select2" data-placeholder="{{ $isMahasiswa ? '-- Pilih Dosen Pembimbing --' : '-- Pilih Mahasiswa --' }}" data-allow-clear="true">
-                            <option value="">{{ $isMahasiswa ? '-- Pilih Dosen Pembimbing (Opsional) --' : '-- Pilih Mahasiswa (Opsional) --' }}</option>
+                        <select name="terlapor_id" class="form-select form-select-solid fs-7" data-control="select2" data-placeholder="{{ $isMahasiswa ? '-- Pilih Dosen Pembimbing (Opsional) --' : '-- Pilih Mahasiswa Bimbingan (Opsional) --' }}" data-allow-clear="true">
+                            <option value="">{{ $isMahasiswa ? '-- Pilih Dosen Pembimbing (Opsional) --' : '-- Pilih Mahasiswa Bimbingan (Opsional) --' }}</option>
                             @foreach ($targets as $target)
                                 <option value="{{ $target->id }}" {{ (string) old('terlapor_id') === (string) $target->id ? 'selected' : '' }}>
                                     {{ $target->name }}{{ $target->nomor_induk ? ' ('.$target->nomor_induk.')' : '' }}
@@ -66,26 +56,15 @@
                         </select>
                     </div>
 
-                    <div class="mb-4">
-                        <label class="form-label fw-bolder text-dark fs-7 mb-2">Rekomendasi Cepat</label>
-                        <div class="d-flex flex-column gap-2">
-                            @foreach ($quickRecommendations as $rec)
-                                <button type="button" class="btn btn-sm btn-light-primary text-start fw-semibold fs-8 py-2 px-3 help-page-quick-chip" data-message="{{ $rec }}">
-                                    {{ $rec }}
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
                     <div class="mb-5">
                         <label for="help_page_pesan" class="form-label fw-bolder text-dark required fs-7 mb-2">
-                            Isi Pesan / Chat Laporan
+                            Detail laporan
                         </label>
-                        <textarea name="pesan" id="help_page_pesan" rows="4" class="form-control form-control-solid fs-7" placeholder="Tulis keluhan atau kronologi kendala bimbingan..." required>{{ old('pesan') }}</textarea>
+                        <textarea name="pesan" id="help_page_pesan" rows="4" class="form-control form-control-solid fs-7" placeholder="{{ $isMahasiswa ? 'Tuliskan detail laporan kendala komunikasi dengan dosen pembimbing...' : 'Tuliskan detail laporan kendala bimbingan mahasiswa terkait...' }}" required>{{ old('pesan') }}</textarea>
                     </div>
 
                     <button type="submit" class="btn btn-primary fw-bolder w-100">
-                        Kirim Laporan ke Admin &amp; Kepala Prodi
+                        Kirim
                     </button>
                 </form>
             </div>
@@ -156,16 +135,16 @@
                         @csrf
                         <label class="form-label fw-bolder text-dark fs-7 mb-2">Kirim Pesan Chat Lanjutan</label>
                         <div class="d-flex gap-2">
-                            <input type="text" name="pesan" class="form-control form-control-solid" placeholder="Tulis balasan atau informasi tambahan ke Admin & Kepala Prodi..." required />
+                            <input type="text" name="pesan" class="form-control form-control-solid" placeholder="Tulis balasan chat lanjutan..." required />
                             <button type="submit" class="btn btn-primary fw-bolder px-5">Kirim</button>
                         </div>
                     </form>
                 </div>
             @else
                 <div class="card-body d-flex flex-column align-items-center justify-content-center text-center py-15">
-                    <h4 class="fw-bolder text-dark mb-2">Ruang Chat Pusat Bantuan</h4>
+                    <h4 class="fw-bolder text-dark mb-2">Ruang Chat Laporan</h4>
                     <p class="text-muted fs-7 mw-400px mb-0">
-                        Pilih salah satu laporan di sebelah kiri untuk membaca balasan dari Admin dan Kepala Prodi, atau kirim laporan kendala baru.
+                        Pilih salah satu laporan di sebelah kiri untuk melihat detail dan balasan, atau kirim laporan baru.
                     </p>
                 </div>
             @endif
@@ -173,28 +152,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const chips = document.querySelectorAll('.help-page-quick-chip');
-    const textarea = document.getElementById('help_page_pesan');
-    const isQuick = document.getElementById('help_page_is_quick');
-
-    chips.forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            if (!textarea) {
-                return;
-            }
-            textarea.value = chip.getAttribute('data-message') || '';
-            if (isQuick) {
-                isQuick.value = '1';
-            }
-            chips.forEach(c => c.classList.remove('active'));
-            chip.classList.add('active');
-            textarea.focus();
-        });
-    });
-});
-</script>
-@endpush

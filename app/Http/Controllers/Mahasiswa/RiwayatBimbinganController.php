@@ -3,12 +3,60 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Models\KonsultasiAkademik;
+use App\Services\Exports\SimplePdfExporter;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class RiwayatBimbinganController extends BaseMahasiswaController
 {
     public function index(): View
+    {
+        return view('mahasiswa.riwayat_bimbingan', $this->buildRiwayatViewData());
+    }
+
+    /**
+     * Unduh Kartu / Logbook Bimbingan Mahasiswa dalam format PDF yang rapi dan selaras dengan modal pratinjau.
+     */
+    public function downloadPdf(SimplePdfExporter $pdfExporter): Response
+    {
+        $data = $this->buildRiwayatViewData();
+        $tanggalCetak = date('d F Y');
+
+        $pdfBinary = $pdfExporter->generateKartuRiwayatPdf([
+            'universitas' => (string) config('simbim.universitas_upper'),
+            'prodi' => (string) config('simbim.prodi'),
+            'mahasiswa_nama' => (string) ($data['mahasiswa']['nama'] ?? '-'),
+            'mahasiswa_nim' => (string) ($data['mahasiswa']['nim'] ?? '-'),
+            'mahasiswa_prodi' => (string) ($data['mahasiswa']['program_studi'] ?? config('simbim.prodi')),
+            'total_sesi' => count($data['riwayat']),
+            'tanggal_cetak' => $tanggalCetak,
+            'status_logbook' => 'Terverifikasi Sistem',
+            'penandatangan_nama' => (string) ($data['penandatangan']['nama'] ?? 'Dosen Pembimbing Utama'),
+            'penandatangan_nip' => (string) ($data['penandatangan']['nip'] ?? '-'),
+            'items' => array_map(fn (array $item): array => [
+                'tanggal' => (string) ($item['tanggal'] ?? '-'),
+                'jenis' => (string) ($item['kategori'] ?? '-'),
+                'dosen' => (string) ($item['dosen'] ?? '-'),
+                'topik' => (string) ($item['topik'] ?? '-'),
+                'catatan' => (string) ($item['catatan'] ?? '-'),
+                'status' => (string) ($item['status'] ?? '-'),
+            ], $data['riwayat']),
+        ]);
+
+        $safeNim = preg_replace('/[^A-Za-z0-9\-_]+/', '_', (string) ($data['mahasiswa']['nim'] ?? 'mahasiswa')) ?: 'mahasiswa';
+        $filename = 'Kartu-Riwayat-Bimbingan-'.$safeNim.'.pdf';
+
+        return response($pdfBinary, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildRiwayatViewData(): array
     {
         $user = Auth::user();
         $context = $this->resolveMahasiswaContext($user);
@@ -296,7 +344,7 @@ class RiwayatBimbinganController extends BaseMahasiswaController
             ];
         }
 
-        return view('mahasiswa.riwayat_bimbingan', [
+        return [
             'mahasiswa' => $mahasiswa,
             'ringkasan' => [
                 'total_sesi' => count($riwayat),
@@ -309,6 +357,6 @@ class RiwayatBimbinganController extends BaseMahasiswaController
             'dosen_list' => $dosenList,
             'penandatangan' => $penandatangan,
             'notifikasi' => $notifikasi,
-        ]);
+        ];
     }
 }

@@ -36,9 +36,12 @@ class BimbinganAkademikController extends BaseMahasiswaController
                     'tanggal' => $log->tanggal_konsultasi?->translatedFormat('d M Y'),
                     'waktu' => $log->waktu_konsultasi ?: '09.30 - 10.30 WIB',
                     'topik' => $log->topik,
+                    'metode' => $log->metode ?: '-',
                     'status' => $statusLabel,
                     'badge' => $badge,
                     'catatan' => $log->catatan_dosen_wali ?: ($log->catatan_mahasiswa ?? '-'),
+                    'catatan_dosen_wali' => $log->catatan_dosen_wali ?: 'Belum ada catatan bimbingan dari Dosen Wali.',
+                    'catatan_mahasiswa' => $log->catatan_mahasiswa,
                     'foto' => null,
                 ];
             })->all();
@@ -116,9 +119,12 @@ class BimbinganAkademikController extends BaseMahasiswaController
                         'tanggal' => $log->tanggal_konsultasi?->translatedFormat('d M Y'),
                         'waktu' => $log->waktu_konsultasi ?: '09.30 - 10.30 WIB',
                         'topik' => $log->topik,
+                        'metode' => $log->metode ?: '-',
                         'status' => $statusLabel,
                         'badge' => $badge,
                         'catatan' => $log->catatan_dosen_wali ?: ($log->catatan_mahasiswa ?? '-'),
+                        'catatan_dosen_wali' => $log->catatan_dosen_wali ?: 'Belum ada catatan bimbingan dari Dosen Wali.',
+                        'catatan_mahasiswa' => $log->catatan_mahasiswa,
                         'foto' => null,
                     ];
                 })->all()
