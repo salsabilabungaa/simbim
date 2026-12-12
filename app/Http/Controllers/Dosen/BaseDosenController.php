@@ -175,7 +175,7 @@ abstract class BaseDosenController extends Controller
                 ->withCount(['komentars', 'diskusiPesans'])
                 ->orderByDesc('updated_at');
 
-            if (! $user->isAdmin()) {
+            if (! $user->hasGlobalMonitoringAccess()) {
                 $query->where('dosen_pembimbing_id', $user->id);
             }
 

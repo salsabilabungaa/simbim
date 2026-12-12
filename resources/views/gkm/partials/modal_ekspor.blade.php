@@ -46,7 +46,6 @@
                     </div>
 
                     <div class="notice d-flex bg-light-info rounded border-info border border-dashed p-4 mb-6">
-                        <i class="fas fa-file-alt fs-2 text-info me-3 mt-1"></i>
                         <div class="fs-8 text-gray-700">
                             Dokumen ekspor berisi 3 bagian terintegrasi: <strong>Rekapitulasi per Angkatan PSTI UPI</strong>, <strong>Daftar Status KRS/IRS Mahasiswa</strong>, serta <strong>Arsip Log Konsultasi View-Only</strong>.
                         </div>
@@ -57,12 +56,12 @@
                         <button type="submit"
                                 class="btn btn-success fw-bolder"
                                 formaction="{{ route('gkm.ekspor.excel') }}">
-                            <i class="fas fa-file-excel me-1"></i> Unduh Excel (.xlsx)
+                            Unduh Excel (.xlsx)
                         </button>
                         <button type="submit"
                                 class="btn btn-danger fw-bolder"
                                 formaction="{{ route('gkm.ekspor.pdf') }}">
-                            <i class="fas fa-file-pdf me-1"></i> Unduh PDF (.pdf)
+                            Unduh PDF (.pdf)
                         </button>
                     </div>
                 </form>

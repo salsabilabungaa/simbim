@@ -50,23 +50,18 @@
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-6">
     <div>
         <h1 class="fs-2 fw-bolder text-gray-900 mb-1">
-            <i class="fas fa-user-edit text-primary me-2"></i> Pengaturan Profil Pengguna
+            Pengaturan Profil Pengguna
         </h1>
         <p class="text-gray-500 fs-7 mb-0">Perbarui data diri, informasi akun, dan foto profil SIMBIM Anda.</p>
     </div>
     <a href="{{ $dashboardRoute ?? route('mahasiswa.beranda') }}" class="btn btn-sm btn-light-primary fw-bold d-inline-flex align-items-center">
-        <i class="fas fa-arrow-left me-2"></i> Kembali ke Dashboard
+        Kembali ke Dashboard
     </a>
 </div>
 
 <!-- Flash Message: Success -->
 @if (session('success'))
 <div class="alert alert-dismissible bg-light-success border border-success border-opacity-25 d-flex align-items-center p-5 mb-6 rounded-3">
-    <div class="symbol symbol-40px me-3">
-        <span class="symbol-label bg-success text-white rounded-circle">
-            <i class="fas fa-check fs-4"></i>
-        </span>
-    </div>
     <div class="d-flex flex-column flex-grow-1">
         <h5 class="fw-bolder text-success mb-0">Berhasil!</h5>
         <span class="text-gray-700 fs-7">{{ session('success') }}</span>
@@ -78,11 +73,6 @@
 <!-- Validation Errors Alert -->
 @if ($errors->any())
 <div class="alert alert-dismissible bg-light-danger border border-danger border-opacity-25 d-flex align-items-start p-5 mb-6 rounded-3">
-    <div class="symbol symbol-40px me-3">
-        <span class="symbol-label bg-danger text-white rounded-circle">
-            <i class="fas fa-exclamation-triangle fs-4"></i>
-        </span>
-    </div>
     <div class="d-flex flex-column flex-grow-1">
         <h5 class="fw-bolder text-danger mb-1">Terjadi kesalahan pada isian form:</h5>
         <ul class="mb-0 ps-3 text-danger fs-7">
@@ -116,7 +106,7 @@
 
                 <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
                     <span class="badge badge-soft-primary fw-bold fs-8 px-3 py-1.5 rounded-pill" id="preview_prodi">
-                        <i class="fas fa-graduation-cap me-1"></i> {{ $user->program_studi ?? config('simbim.prodi') }}
+                        {{ $user->program_studi ?? config('simbim.prodi') }}
                     </span>
                     <span class="badge badge-light fw-bold fs-8 px-3 py-1.5 rounded-pill text-muted" id="preview_nim">
                         {{ $user->isMahasiswa() ? 'NIM' : 'NIP' }}: {{ $user->isMahasiswa() ? ($user->nim ?? $user->nomor_induk) : ($user->nip ?? $user->nomor_induk) }}
@@ -176,7 +166,7 @@
                         Alamat Email
                     </label>
                     <div class="position-relative">
-                        <input type="email" name="email" id="email" class="form-control form-control-solid @error('email') is-invalid @enderror" placeholder="nama@simbim.ac.id" value="{{ old('email', $user->email) }}" required />
+                        <input type="email" name="email" id="email" class="form-control form-control-solid @error('email') is-invalid @enderror" placeholder="nama@gmail.com" value="{{ old('email', $user->email) }}" required />
                     </div>
                     @error('email')
                         <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -236,7 +226,7 @@
                     <div class="form-check form-check-custom form-check-solid mt-3">
                         <input class="form-check-input" type="checkbox" name="hapus_foto" value="1" id="hapus_foto" />
                         <label class="form-check-label text-danger fs-8 fw-semibold" for="hapus_foto">
-                            <i class="fas fa-trash-alt me-1"></i> Hapus foto profil kustom dan kembalikan ke avatar standar
+                            Hapus foto profil kustom dan kembalikan ke avatar standar
                         </label>
                     </div>
                     @endif
@@ -248,7 +238,6 @@
                         Batal
                     </a>
                     <button type="submit" class="btn btn-primary fw-bolder px-7 py-3 shadow-sm d-inline-flex align-items-center justify-content-center">
-                        <i class="fas fa-save me-2 fs-5"></i>
                         <span>Simpan Perubahan</span>
                     </button>
                 </div>
@@ -285,7 +274,7 @@
                     }
 
                     if (avatarFileName) {
-                        avatarFileName.innerHTML = '<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i> File dipilih: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)</span>';
+                        avatarFileName.innerHTML = '<span class="text-success fw-bold">File dipilih: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)</span>';
                     }
 
                     const reader = new FileReader();
@@ -306,7 +295,7 @@
 
         if (emailInput && previewEmail) {
             emailInput.addEventListener('input', function() {
-                previewEmail.textContent = this.value.trim() || 'email@simbim.ac.id';
+                previewEmail.textContent = this.value.trim() || 'email@gmail.com';
             });
         }
 
@@ -318,7 +307,7 @@
 
         if (prodiInput && previewProdi) {
             prodiInput.addEventListener('input', function() {
-                previewProdi.innerHTML = '<i class="fas fa-graduation-cap me-1"></i> ' + this.value;
+                previewProdi.innerHTML = '' + this.value;
             });
         }
     });

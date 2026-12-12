@@ -14,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'email', 'password', 'role', 'nomor_induk', 'nim', 'nip', 'program_studi', 'foto_profil', 'dosen_wali_id'])]
+#[Fillable(['name', 'email', 'password', 'role', 'nomor_induk', 'nim', 'nip', 'program_studi', 'bidang_kepakaran', 'angkatan', 'foto_profil', 'dosen_wali_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -27,19 +27,17 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         static::saving(function (User $user) {
-            if (! empty($user->nim)) {
-                $user->nomor_induk = $user->nim;
-            } elseif (! empty($user->nip)) {
-                $user->nomor_induk = $user->nip;
-            } elseif (empty($user->nomor_induk)) {
-                $user->nomor_induk = $user->nim ?: $user->nip;
+            $attributes = $user->getAttributes();
+
+            if (! empty($attributes['nim'])) {
+                $user->nomor_induk = $attributes['nim'];
+            } elseif (! empty($attributes['nip'])) {
+                $user->nomor_induk = $attributes['nip'];
             }
-            if (empty($user->nim) && $user->role === 'mahasiswa') {
-                $user->nim = $user->nomor_induk;
-            }
-            if (empty($user->nip) && in_array($user->role, ['dosen', 'dewan_skripsi', 'gkm'], true)) {
-                $user->nip = $user->nomor_induk;
-            }
+
+            // nim & nip adalah atribut virtual di DB (disimpan ke kolom nomor_induk)
+            $user->offsetUnset('nim');
+            $user->offsetUnset('nip');
         });
     }
 
@@ -69,6 +67,16 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function hasGlobalMonitoringAccess(): bool
+    {
+        return in_array($this->role, ['admin', 'super_admin'], true);
     }
 
     public function isDewanSkripsi(): bool
@@ -131,14 +139,45 @@ class User extends Authenticatable
         return $this->hasOne(Skripsi::class, 'mahasiswa_id');
     }
 
+    public function laporanBimbingans(): HasMany
+    {
+        return $this->hasMany(LaporanBimbingan::class, 'pelapor_id');
+    }
+
+    public function laporanTerlapor(): HasMany
+    {
+        return $this->hasMany(LaporanBimbingan::class, 'terlapor_id');
+    }
+
+    public function notifikasiSistems(): HasMany
+    {
+        return $this->hasMany(NotifikasiSistem::class, 'user_id')->latest();
+    }
+
     public function getNimAttribute(): ?string
     {
         return $this->attributes['nim'] ?? $this->nomor_induk;
     }
 
+    public function setNimAttribute(?string $value): void
+    {
+        if (! empty($value)) {
+            $this->attributes['nomor_induk'] = $value;
+        }
+        unset($this->attributes['nim']);
+    }
+
     public function getNipAttribute(): ?string
     {
         return $this->attributes['nip'] ?? $this->nomor_induk;
+    }
+
+    public function setNipAttribute(?string $value): void
+    {
+        if (! empty($value)) {
+            $this->attributes['nomor_induk'] = $value;
+        }
+        unset($this->attributes['nip']);
     }
 
     public function getAvatarUrlAttribute(): string
@@ -153,6 +192,7 @@ class User extends Authenticatable
     public function getRoleLabelAttribute(): string
     {
         return match ($this->role) {
+            'super_admin' => 'Super Admin (Kepala Prodi)',
             'admin' => 'Administrator',
             'mahasiswa' => 'Mahasiswa',
             'dosen' => 'Dosen',
@@ -165,6 +205,7 @@ class User extends Authenticatable
     public function getRoleBadgeAttribute(): string
     {
         return match ($this->role) {
+            'super_admin' => 'primary',
             'admin' => 'dark',
             'mahasiswa' => 'primary',
             'dosen' => 'success',

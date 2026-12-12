@@ -19,7 +19,7 @@ class PaginationAndSelect2Test extends TestCase
         $user = new User;
         $user->id = $id;
         $user->name = 'Mock '.ucfirst($role);
-        $user->email = "mock_{$role}@simbim.ac.id";
+        $user->email = "mock_{$role}@gmail.com";
         $user->role = $role;
         $user->nomor_induk = 'MOCK_'.strtoupper($role);
         $user->program_studi = config('simbim.prodi', 'Pendidikan Sistem dan Teknologi Informasi (PSTI)');

@@ -5,19 +5,19 @@
 
 @section('content')
 <div class="card card-flush shadow-sm mb-6">
-    <div class="card-body py-6 px-8 bg-light-info rounded border border-info border-dashed">
+    <div class="card-body py-6 px-8 bg-light-primary rounded border border-primary border-dashed">
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
             <div>
-                <h3 class="text-info fw-bolder mb-1">
-                    <i class="fas fa-user-friends text-info me-2"></i> Plotting Dosen Pembimbing, Dosen Penguji & Jadwal Sidang
+                <h3 class="text-primary fw-bolder mb-1">
+                    Plotting Dosen Pembimbing, Dosen Penguji & Jadwal Sidang
                 </h3>
                 <p class="text-gray-700 fs-7 mb-0">
                     Menetapkan (menjodohkan) mahasiswa dengan Dosen Pembimbing (Utama & Pendamping) serta Dosen Penguji Sidang (Ketua & Anggota), serta menyusun jadwal waktu dan ruangan pelaksanaan sidang.
                 </p>
             </div>
             <div class="d-flex gap-2">
-                <span class="badge badge-info fs-7 py-2 px-4">
-                    <i class="fas fa-users me-1"></i> {{ $dosens->count() }} Dosen Tersedia
+                <span class="badge badge-primary fs-7 py-2 px-4">
+                    {{ $dosens->count() }} Dosen Tersedia
                 </span>
             </div>
         </div>
@@ -28,7 +28,7 @@
     <div class="card-header align-items-center py-5 gap-2 gap-md-5">
         <div class="card-title">
             <h4 class="fw-bolder fs-5 text-gray-900 mb-0">
-                <i class="fas fa-tasks text-primary me-2"></i> Daftar Mahasiswa & Penetapan Sidang
+                Daftar Mahasiswa & Penetapan Sidang
             </h4>
         </div>
 
@@ -38,16 +38,16 @@
                 <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'semua', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'semua' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Semua
                 </a>
-                <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'belum_lengkap', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'belum_lengkap' ? 'btn-danger' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'belum_lengkap', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'belum_lengkap' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Dosen Belum Lengkap
                 </a>
-                <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'lengkap', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'lengkap' ? 'btn-success' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'lengkap', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'lengkap' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Dosen Lengkap
                 </a>
-                <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'belum_terjadwal', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'belum_terjadwal' ? 'btn-warning' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'belum_terjadwal', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'belum_terjadwal' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Belum Ada Jadwal
                 </a>
-                <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'terjadwal', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'terjadwal' ? 'btn-info' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.plotting', ['status_plotting' => 'terjadwal', 'search' => $search]) }}" class="btn btn-sm {{ $statusPlotting === 'terjadwal' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Sudah Terjadwal
                 </a>
             </div>
@@ -64,10 +64,7 @@
                     </select>
                 </div>
                 <div class="position-relative">
-                    <span class="position-absolute top-50 translate-middle-y ms-3 text-gray-500">
-                        <i class="fas fa-search text-gray-500"></i>
-                    </span>
-                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-200px w-lg-220px ps-10" placeholder="Cari nama / NIM..." />
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-200px w-lg-220px" placeholder="Cari nama / NIM..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if($search || $statusPlotting !== 'semua')
@@ -117,19 +114,19 @@
                             <td>
                                 <div class="d-flex flex-column fs-8">
                                     <div class="mb-1">
-                                        <span class="badge badge-light-info fw-bold me-1">P1</span>
+                                        <span class="badge badge-light-primary fw-bold me-1">P1</span>
                                         @if($item->pembimbing_1_id || $item->pembimbing_1_nama)
                                             <span class="text-gray-900">{{ $item->nama_pembimbing_1 }}</span>
                                         @else
-                                            <span class="text-danger fst-italic">Belum diplot</span>
+                                            <span class="text-muted fst-italic">Belum diplot</span>
                                         @endif
                                     </div>
                                     <div>
-                                        <span class="badge badge-light-secondary fw-bold me-1">P2</span>
+                                        <span class="badge badge-light text-primary fw-bold me-1">P2</span>
                                         @if($item->pembimbing_2_id || $item->pembimbing_2_nama)
                                             <span class="text-gray-900">{{ $item->nama_pembimbing_2 }}</span>
                                         @else
-                                            <span class="text-danger fst-italic">Belum diplot</span>
+                                            <span class="text-muted fst-italic">Belum diplot</span>
                                         @endif
                                     </div>
                                 </div>
@@ -137,19 +134,19 @@
                             <td>
                                 <div class="d-flex flex-column fs-8">
                                     <div class="mb-1">
-                                        <span class="badge badge-light-warning fw-bold me-1">U1</span>
+                                        <span class="badge badge-light-primary fw-bold me-1">U1</span>
                                         @if($item->penguji_1_id || $item->penguji_1_nama)
                                             <span class="text-gray-900">{{ $item->nama_penguji_1 }}</span>
                                         @else
-                                            <span class="text-danger fst-italic">Belum diplot</span>
+                                            <span class="text-muted fst-italic">Belum diplot</span>
                                         @endif
                                     </div>
                                     <div>
-                                        <span class="badge badge-light-secondary fw-bold me-1">U2</span>
+                                        <span class="badge badge-light text-primary fw-bold me-1">U2</span>
                                         @if($item->penguji_2_id || $item->penguji_2_nama)
                                             <span class="text-gray-900">{{ $item->nama_penguji_2 }}</span>
                                         @else
-                                            <span class="text-danger fst-italic">Belum diplot</span>
+                                            <span class="text-muted fst-italic">Belum diplot</span>
                                         @endif
                                     </div>
                                 </div>
@@ -158,24 +155,22 @@
                                 @if($item->jadwal_sidang)
                                     <div class="d-flex flex-column fs-8">
                                         <div class="text-gray-900 fw-bold mb-0.5">
-                                            <i class="far fa-calendar-alt text-primary me-1"></i>
                                             {{ $item->jadwal_sidang->translatedFormat('d M Y - H:i') }} WIB
                                         </div>
                                         <div class="text-muted">
-                                            <i class="fas fa-map-marker-alt text-danger me-1"></i>
                                             {{ $item->ruangan_sidang ?? 'Ruang Sidang' }}
                                         </div>
-                                        <span class="badge badge-light-success fs-9 mt-1 align-self-start">{{ $item->status_sidang }}</span>
+                                        <span class="badge badge-primary fs-9 mt-1 align-self-start">{{ $item->status_sidang }}</span>
                                     </div>
                                 @else
-                                    <span class="badge badge-light-warning fs-8 text-warning">
-                                        <i class="far fa-clock me-1"></i> Belum ada jadwal
+                                    <span class="badge badge-light-primary fs-8">
+                                        Belum ada jadwal
                                     </span>
                                 @endif
                             </td>
                             <td class="text-end">
                                 <button type="button" class="btn btn-sm btn-light-primary fw-bolder px-3" data-bs-toggle="modal" data-bs-target="#modal_plotting_{{ $item->id }}">
-                                    <i class="fas fa-edit me-1"></i> Atur Plotting
+                                    Atur Plotting
                                 </button>
                             </td>
                         </tr>
@@ -186,9 +181,9 @@
                                 <div class="modal-content rounded-4 border-0 shadow-lg">
                                     <form action="{{ route('dewan-skripsi.plotting.update', $item->id) }}" method="POST">
                                         @csrf
-                                        <div class="modal-header bg-info text-white py-4 px-6 rounded-top-4">
+                                        <div class="modal-header bg-primary text-white py-4 px-6 rounded-top-4">
                                             <h5 class="modal-title text-white fw-bolder">
-                                                <i class="fas fa-user-edit me-2"></i> Penetapan Plotting Dosen & Jadwal Sidang
+                                                Penetapan Plotting Dosen & Jadwal Sidang
                                             </h5>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
@@ -206,7 +201,7 @@
                                             </div>
 
                                             <h6 class="fw-bolder text-dark mb-3 border-bottom pb-2">
-                                                <i class="fas fa-user-tie text-info me-1"></i> 1. Penetapan Dosen Pembimbing (Menjodohkan Pembimbing)
+                                                1. Penetapan Dosen Pembimbing (Menjodohkan Pembimbing)
                                             </h6>
                                             <div class="row g-3 mb-5">
                                                 <div class="col-md-6">
@@ -234,7 +229,7 @@
                                             </div>
 
                                             <h6 class="fw-bolder text-dark mb-3 border-bottom pb-2">
-                                                <i class="fas fa-user-check text-warning me-1"></i> 2. Penetapan Dosen Penguji Sidang
+                                                2. Penetapan Dosen Penguji Sidang
                                             </h6>
                                             <div class="row g-3 mb-5">
                                                 <div class="col-md-6">
@@ -262,7 +257,7 @@
                                             </div>
 
                                             <h6 class="fw-bolder text-dark mb-3 border-bottom pb-2">
-                                                <i class="far fa-calendar-alt text-primary me-1"></i> 3. Pembuatan Jadwal Pelaksanaan Sidang
+                                                3. Pembuatan Jadwal Pelaksanaan Sidang
                                             </h6>
                                             <div class="row g-3 mb-3">
                                                 <div class="col-md-4">
@@ -306,8 +301,8 @@
 
                                         <div class="modal-footer bg-light py-3 px-6 rounded-bottom-4 d-flex justify-content-between">
                                             <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-info fw-bolder px-5">
-                                                <i class="fas fa-save me-1.5"></i> Simpan Plotting & Jadwal
+                                            <button type="submit" class="btn btn-primary fw-bolder px-5">
+                                                Simpan Plotting & Jadwal
                                             </button>
                                         </div>
                                     </form>

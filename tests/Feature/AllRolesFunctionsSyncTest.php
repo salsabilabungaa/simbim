@@ -18,7 +18,7 @@ class AllRolesFunctionsSyncTest extends TestCase
     public function test_mahasiswa_all_functions_and_database_sync(): void
     {
         Storage::fake('public');
-        $mahasiswa = User::where('email', 'mahasiswa@simbim.ac.id')->firstOrFail();
+        $mahasiswa = User::where('email', 'mahasiswa@gmail.com')->firstOrFail();
         $dosen = User::where('role', 'dosen')->firstOrFail();
 
         // Fungsi 1.1: Akses Dashboard Mahasiswa
@@ -104,7 +104,7 @@ class AllRolesFunctionsSyncTest extends TestCase
 
         $response = $this->actingAs($mahasiswa)->put(route('profile.update'), [
             'name' => 'Andi Pratama S.Kom Updated',
-            'email' => 'mahasiswa@simbim.ac.id',
+            'email' => 'mahasiswa@gmail.com',
             'nim' => $mahasiswa->nomor_induk,
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
         ]);
@@ -123,7 +123,7 @@ class AllRolesFunctionsSyncTest extends TestCase
      */
     public function test_dosen_all_functions_and_database_sync(): void
     {
-        $dosen = User::where('email', 'dosen@simbim.ac.id')->firstOrFail();
+        $dosen = User::where('email', 'dosen@gmail.com')->firstOrFail();
         $dokumen = SkripsiDokumen::firstOrFail();
 
         // Pastikan dokumen terhubung ke dosen ini agar otorisasi show terpenuhi
@@ -194,7 +194,7 @@ class AllRolesFunctionsSyncTest extends TestCase
         $originalDosenName = $dosen->name;
         $response = $this->actingAs($dosen)->put(route('profile.update'), [
             'name' => 'Dr. Siti Rahmawati, M.Kom. Updated',
-            'email' => 'dosen@simbim.ac.id',
+            'email' => 'dosen@gmail.com',
             'nip' => $dosen->nomor_induk,
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
         ]);
@@ -211,7 +211,7 @@ class AllRolesFunctionsSyncTest extends TestCase
      */
     public function test_dewan_skripsi_all_functions_and_database_sync(): void
     {
-        $dewan = User::where('email', 'dewanskripsi@simbim.ac.id')->firstOrFail();
+        $dewan = User::where('email', 'dewanskripsi@gmail.com')->firstOrFail();
         $dosenList = User::where('role', 'dosen')->limit(4)->get();
         $skripsi = Skripsi::firstOrFail();
 
@@ -302,7 +302,7 @@ class AllRolesFunctionsSyncTest extends TestCase
         // Fungsi 3.5: Update Profil Dewan Skripsi
         $response = $this->actingAs($dewan)->put(route('profile.update'), [
             'name' => 'Dewan Skripsi Koordinator',
-            'email' => 'dewanskripsi@simbim.ac.id',
+            'email' => 'dewanskripsi@gmail.com',
             'nip' => $dewan->nomor_induk,
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
         ]);
@@ -319,7 +319,7 @@ class AllRolesFunctionsSyncTest extends TestCase
      */
     public function test_gkm_all_functions_and_database_sync(): void
     {
-        $gkm = User::where('email', 'gkm@simbim.ac.id')->firstOrFail();
+        $gkm = User::where('email', 'gkm@gmail.com')->firstOrFail();
         $konsultasi = KonsultasiAkademik::firstOrFail();
 
         // Fungsi 4.1: Dasbor Rekap Perwalian GKM
@@ -346,7 +346,7 @@ class AllRolesFunctionsSyncTest extends TestCase
         $originalGkmName = $gkm->name;
         $response = $this->actingAs($gkm)->put(route('profile.update'), [
             'name' => 'Dr. Ratna Wijaya, M.T. GKM Updated',
-            'email' => 'gkm@simbim.ac.id',
+            'email' => 'gkm@gmail.com',
             'nip' => $gkm->nomor_induk,
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
         ]);
@@ -363,7 +363,7 @@ class AllRolesFunctionsSyncTest extends TestCase
      */
     public function test_admin_all_functions_and_database_sync(): void
     {
-        $admin = User::where('email', 'admin@simbim.ac.id')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
 
         // Fungsi 5.1: Dashboard Administrator
         $response = $this->actingAs($admin)->get(route('admin.beranda'));
@@ -376,7 +376,7 @@ class AllRolesFunctionsSyncTest extends TestCase
         // Store User Baru
         $response = $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Budi Santoso Uji Simpan',
-            'email' => 'budisimpan@simbim.ac.id',
+            'email' => 'budisimpan@gmail.com',
             'role' => 'mahasiswa',
             'nomor_induk' => '2108107010999',
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
@@ -385,16 +385,16 @@ class AllRolesFunctionsSyncTest extends TestCase
         ]);
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('users', [
-            'email' => 'budisimpan@simbim.ac.id',
+            'email' => 'budisimpan@gmail.com',
             'nomor_induk' => '2108107010999',
         ]);
 
-        $createdUser = User::where('email', 'budisimpan@simbim.ac.id')->firstOrFail();
+        $createdUser = User::where('email', 'budisimpan@gmail.com')->firstOrFail();
 
         // Update User
         $response = $this->actingAs($admin)->put(route('admin.users.update', $createdUser), [
             'name' => 'Budi Santoso Updated',
-            'email' => 'budisimpan@simbim.ac.id',
+            'email' => 'budisimpan@gmail.com',
             'role' => 'mahasiswa',
             'nomor_induk' => '2108107010999',
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
@@ -433,7 +433,7 @@ class AllRolesFunctionsSyncTest extends TestCase
         $originalAdminName = $admin->name;
         $response = $this->actingAs($admin)->put(route('profile.update'), [
             'name' => 'Administrator SIMBIM PSTI UPI Super',
-            'email' => 'admin@simbim.ac.id',
+            'email' => 'admin@gmail.com',
             'nomor_induk' => $admin->nomor_induk,
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
         ]);

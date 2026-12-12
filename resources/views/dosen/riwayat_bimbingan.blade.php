@@ -5,13 +5,13 @@
 
 @section('content')
 <!-- 1. Header Banner & Action Bar -->
-<div class="card mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #1e1e2d 0%, #151521 50%, #222736 100%);">
+<div class="card mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body p-6 p-lg-8">
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        <i class="fas fa-history me-1 text-primary"></i> Arsip Logbook
+                        Arsip Logbook
                     </span>
                     <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
                         Tahun Akademik 2026/2027
@@ -24,7 +24,7 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <button type="button" class="btn btn-sm btn-primary fw-bolder px-4 py-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modal_cetak_logbook">
-                    <i class="fas fa-print me-1"></i> Cetak / Ekspor Logbook
+                    Cetak / Ekspor Logbook
                 </button>
             </div>
         </div>
@@ -39,11 +39,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">TOTAL SESI TERLAKSANA</span>
-                        <div class="symbol symbol-45px bg-light-primary">
-                            <span class="symbol-label">
-                                <i class="fas fa-clipboard-check text-primary fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-dark me-2">{{ $statistik['total_sesi'] }}</span>
@@ -51,7 +46,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-primary fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-check-double me-1 text-primary"></i> Skripsi & Akademik
+                    Skripsi & Akademik
                 </span>
             </div>
         </div>
@@ -63,11 +58,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">SESI SKRIPSI</span>
-                        <div class="symbol symbol-45px bg-light-info">
-                            <span class="symbol-label">
-                                <i class="fas fa-book-reader text-info fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-info me-2">{{ $statistik['sesi_skripsi'] }}</span>
@@ -75,7 +65,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-info fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-file-signature me-1 text-info"></i> Bab I s.d Bab V
+                    Bab I s.d Bab V
                 </span>
             </div>
         </div>
@@ -87,11 +77,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">PERWALIAN AKADEMIK</span>
-                        <div class="symbol symbol-45px bg-light-success">
-                            <span class="symbol-label">
-                                <i class="fas fa-user-friends text-success fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-success me-2">{{ $statistik['sesi_akademik'] }}</span>
@@ -99,7 +84,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-success fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-user-graduate me-1 text-success"></i> KRS & Evaluasi IPK
+                    KRS & Evaluasi IPK
                 </span>
             </div>
         </div>
@@ -111,11 +96,6 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-gray-600 fw-bolder fs-7 text-uppercase ls-1">ACC SIDANG SKRIPSI</span>
-                        <div class="symbol symbol-45px bg-light-warning">
-                            <span class="symbol-label">
-                                <i class="fas fa-award text-warning fs-2"></i>
-                            </span>
-                        </div>
                     </div>
                     <div class="d-flex align-items-baseline mb-2">
                         <span class="fs-2qx fw-bolder text-warning me-2">{{ $statistik['mahasiswa_acc'] }}</span>
@@ -123,7 +103,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-warning fw-bolder fs-8 align-self-start px-2 py-1">
-                    <i class="fas fa-check-circle me-1 text-warning"></i> Naskah Telah Lengkap
+                    Naskah Telah Lengkap
                 </span>
             </div>
         </div>
@@ -136,7 +116,7 @@
         <div class="row g-3 align-items-center">
             <div class="col-md-4">
                 <div class="input-group input-group-solid">
-                    <span class="input-group-text bg-light border-0"><i class="fas fa-search text-gray-500"></i></span>
+                    <span class="input-group-text bg-light border-0"></span>
                     <input type="text" id="filter_search_riwayat" class="form-control bg-light border-0 fs-7" placeholder="Cari nama mahasiswa, NIM, topik, atau catatan..." onkeyup="filterTabelLogbook()" />
                 </div>
             </div>
@@ -157,7 +137,7 @@
             </div>
             <div class="col-md-2 text-end">
                 <button type="button" class="btn btn-light btn-active-light-primary fw-bold fs-7 w-100" onclick="resetFilterLogbook()">
-                    <i class="fas fa-undo me-1"></i> Reset
+                    Reset
                 </button>
             </div>
         </div>
@@ -202,7 +182,7 @@
                             <!-- Tanggal & Waktu -->
                             <td>
                                 <div class="fw-bolder text-dark fs-7">{{ $item['tanggal'] }}</div>
-                                <div class="text-muted fs-8"><i class="far fa-clock me-1 text-primary"></i>{{ $item['waktu'] }}</div>
+                                <div class="text-muted fs-8">{{ $item['waktu'] }}</div>
                                 <span class="badge badge-light fs-9 text-muted mt-1">{{ $item['metode'] }}</span>
                             </td>
 
@@ -249,12 +229,12 @@
                                 <div class="d-flex justify-content-center align-items-center gap-1">
                                     @if ($item['dokumen'])
                                         <button type="button" class="btn btn-icon btn-light-primary btn-sm" title="Draf: {{ $item['dokumen'] }}" onclick="Swal.fire({icon: 'info', title: 'Unduh Berkas', text: 'Mengunduh {{ $item['dokumen'] }}...', timer: 1500, showConfirmButton: false})">
-                                            <i class="fas fa-file-pdf fs-6 text-danger"></i>
+                                            <i class="fas fa-file-pdf fs-6 text-primary"></i>
                                         </button>
                                     @endif
                                     @if ($item['foto'])
-                                        <button type="button" class="btn btn-icon btn-light-success btn-sm" title="Foto Bukti Pertemuan" onclick="Swal.fire({title: 'Foto Dokumentasi Sesi', text: 'Mahasiswa: {{ $item['mahasiswa'] }} ({{ $item['tanggal'] }})', imageUrl: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=600&auto=format&fit=crop&q=80', imageWidth: 400, imageHeight: 250, imageAlt: 'Foto Sesi', confirmButtonText: 'Tutup', customClass: {confirmButton: 'btn btn-primary'}})">
-                                            <i class="fas fa-camera fs-6 text-success"></i>
+                                        <button type="button" class="btn btn-icon btn-light-primary btn-sm" title="Foto Bukti Pertemuan" onclick="Swal.fire({title: 'Foto Dokumentasi Sesi', text: 'Mahasiswa: {{ $item['mahasiswa'] }} ({{ $item['tanggal'] }})', imageUrl: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=600&auto=format&fit=crop&q=80', imageWidth: 400, imageHeight: 250, imageAlt: 'Foto Sesi', confirmButtonText: 'Tutup', customClass: {confirmButton: 'btn btn-primary'}})">
+                                            <i class="fas fa-camera fs-6"></i>
                                         </button>
                                     @endif
                                 </div>
@@ -264,11 +244,8 @@
                             <td class="text-center">
                                 <span class="badge badge-light-{{ $item['badge_status'] }} fw-bolder fs-8 px-2.5 py-1">
                                     @if($item['status'] === 'ACC')
-                                        <i class="fas fa-check-double me-1 text-success"></i>
                                     @elseif($item['status'] === 'Selesai')
-                                        <i class="fas fa-check me-1 text-info"></i>
                                     @else
-                                        <i class="fas fa-pen me-1 text-warning"></i>
                                     @endif
                                     {{ $item['status'] }}
                                 </span>
@@ -284,7 +261,6 @@
                     @empty
                         <tr>
                             <td colspan="9" class="text-center py-10 text-muted">
-                                <i class="fas fa-history fs-2x mb-3 text-gray-400 d-block"></i>
                                 Belum ada arsip riwayat bimbingan yang tercatat.
                             </td>
                         </tr>
@@ -362,14 +338,13 @@
                 <!-- Dokumen Lampiran -->
                 <div class="d-flex align-items-center justify-content-between p-3 rounded border border-gray-200 bg-white mb-6">
                     <div class="d-flex align-items-center">
-                        <i class="fas fa-file-pdf fs-2 text-danger me-3"></i>
                         <div>
                             <div class="fw-bolder text-gray-900 fs-7" id="modal_logbook_file">Dokumen_Draf_Sesi.pdf</div>
                             <span class="text-muted fs-8">Berkas draf bimbingan terverifikasi</span>
                         </div>
                     </div>
                     <button type="button" class="btn btn-sm btn-light-primary fw-bolder" onclick="Swal.fire({icon: 'success', title: 'Unduh Berkas', text: 'Mengunduh dokumen draf bimbingan...', timer: 1500, showConfirmButton: false})">
-                        <i class="fas fa-download me-1"></i> Unduh
+                        Unduh
                     </button>
                 </div>
 
@@ -425,7 +400,7 @@
                     <div class="d-flex justify-content-end gap-3 pt-3 border-top">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-primary fw-bolder">
-                            <i class="fas fa-file-export me-1"></i> Unduh & Cetak Logbook
+                            Unduh & Cetak Logbook
                         </button>
                     </div>
                 </form>

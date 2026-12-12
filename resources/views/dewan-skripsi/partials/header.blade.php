@@ -14,7 +14,7 @@
 
         <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
             <a href="{{ route('dewan-skripsi.dashboard') }}" class="d-lg-none">
-                <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}" class="h-30px" />
+                <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="h-30px" />
             </a>
         </div>
 
@@ -24,15 +24,14 @@
                     <h1 class="page-heading d-flex text-dark fw-bolder fs-4 flex-column justify-content-center my-0">
                         @yield('page_title', 'Dewan Skripsi')
                     </h1>
-                    <span class="text-muted fs-8 fw-bold">BIMASTI &mdash; Dewan Sidang Skripsi {{ config('simbim.universitas_singkat') }}</span>
+                    <span class="text-muted fs-8 fw-bold">BIMASTI &mdash; Dewan Sidang Skripsi</span>
                 </div>
             </div>
 
             <div class="d-flex align-items-stretch flex-shrink-0">
                 <!-- Tombol Beralih ke Mahasiswa -->
                 <div class="d-flex align-items-center me-2 me-lg-4">
-                    <a href="{{ route('mahasiswa.beranda') }}" class="btn btn-sm btn-light-info fw-bolder d-flex align-items-center">
-                        <i class="fas fa-graduation-cap me-1.5 text-info"></i>
+                    <a href="{{ route('mahasiswa.beranda') }}" class="btn btn-sm btn-light-primary fw-bolder d-flex align-items-center">
                         <span>Beralih ke Mahasiswa</span>
                     </a>
                 </div>
@@ -69,7 +68,6 @@
                         <!-- 3. Edit Profil -->
                         <div class="menu-item px-5">
                             <a href="{{ route('profile.edit') }}" class="menu-link px-3 py-2 d-flex align-items-center">
-                                <i class="bi bi-person-fill fs-3 me-3" style="color: #009688;"></i>
                                 <span class="text-gray-700 fs-6 fw-semibold">Edit Profil</span>
                             </a>
                         </div>
@@ -79,7 +77,6 @@
                             <form method="POST" action="{{ route('logout') }}" id="logout-form-dewan-header" class="m-0 p-0">
                                 @csrf
                                 <button type="submit" class="menu-link px-3 py-2 d-flex align-items-center border-0 bg-transparent w-100 text-start cursor-pointer">
-                                    <i class="bi bi-power fs-3 me-3" style="color: #009688;"></i>
                                     <span class="text-gray-700 fs-6 fw-semibold">Sign Out</span>
                                 </button>
                             </form>

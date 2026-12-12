@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,6 +29,7 @@ class SkripsiRevisiController extends BaseDosenController
     {
         $user = Auth::user();
         $this->authorizeDosenAccess($user, $dokumen);
+        Gate::authorize('updateReview', $dokumen);
 
         return view('dosen.bimbingan.diskusi_revisi', [
             'dosen' => $this->resolveDosenProfile($user),
@@ -43,6 +45,7 @@ class SkripsiRevisiController extends BaseDosenController
     {
         $user = Auth::user();
         $this->authorizeDosenAccess($user, $dokumen);
+        Gate::authorize('updateReview', $dokumen);
 
         $validated = $request->validate([
             'lokasi_dokumen' => ['nullable', 'string', 'max:150'],
@@ -77,6 +80,7 @@ class SkripsiRevisiController extends BaseDosenController
     ): JsonResponse|RedirectResponse {
         $user = Auth::user();
         $this->authorizeDosenAccess($user, $dokumen);
+        Gate::authorize('updateReview', $dokumen);
 
         $updated = $this->revisiService->toggleResolveKomentar($dokumen, $komentar);
         $formatted = $this->revisiService->formatKomentar($updated);
@@ -98,6 +102,7 @@ class SkripsiRevisiController extends BaseDosenController
     {
         $user = Auth::user();
         $this->authorizeDosenAccess($user, $dokumen);
+        Gate::authorize('updateReview', $dokumen);
 
         $validated = $request->validate([
             'pesan' => ['required', 'string', 'max:2000'],
@@ -126,6 +131,7 @@ class SkripsiRevisiController extends BaseDosenController
     {
         $user = Auth::user();
         $this->authorizeDosenAccess($user, $dokumen);
+        Gate::authorize('updateReview', $dokumen);
 
         $validated = $request->validate([
             'status_draf' => [
@@ -197,7 +203,7 @@ class SkripsiRevisiController extends BaseDosenController
     {
         abort_if(! $user, 403);
 
-        if ($user->isAdmin()) {
+        if ($user->hasGlobalMonitoringAccess()) {
             return;
         }
 

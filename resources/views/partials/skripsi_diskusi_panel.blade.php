@@ -12,7 +12,6 @@
     <div class="card-header border-0 pt-5 pb-3">
         <div class="card-title flex-column align-items-start">
             <h4 class="fw-bolder text-dark fs-5 mb-0">
-                <i class="fas fa-comments text-success me-2"></i>
                 {{ $panelTitle }}
                 <span class="badge badge-light-success fw-bolder ms-2" id="diskusi_count_badge">{{ count($diskusi) }}</span>
             </h4>
@@ -56,7 +55,7 @@
                        placeholder="Tulis pesan diskusi revisi skripsi..."
                        required />
                 <button type="submit" class="btn btn-primary fw-bolder px-5" id="btn_submit_diskusi">
-                    <i class="fas fa-paper-plane me-1"></i> Kirim
+                    Kirim
                 </button>
             </div>
         </form>

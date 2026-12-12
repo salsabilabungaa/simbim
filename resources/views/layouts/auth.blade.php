@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <base href="{{ url('/') }}/">
-    <title>@yield('title', 'Autentikasi') — BIMASTI UPI</title>
+    <title>@yield('title', 'Autentikasi') — BIMASTI</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -14,7 +14,7 @@
     <!-- Global Stylesheets -->
     <link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ asset('assets/css/simbim-theme.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/css/simbim-theme.css') }}?v={{ @filemtime(public_path('assets/css/simbim-theme.css')) }}" rel="stylesheet" type="text/css" />
 
     <style>
         body {
@@ -56,11 +56,11 @@
                 <!-- Top Brand Logo -->
                 <div class="text-center mb-8">
                     <a href="{{ url('/') }}" class="d-inline-flex flex-column align-items-center text-decoration-none mb-3">
-                        <img alt="BIMASTI - Universitas Pendidikan Indonesia" src="{{ asset('assets/media/logos/psti-logo.png') }}" class="h-60px mb-1" style="max-width: 270px; object-fit: contain;" />
+                        <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-logo.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-logo.png')) }}" class="h-60px mb-1" style="max-width: 270px; object-fit: contain;" />
                     </a>
                     <div class="d-flex justify-content-center align-items-center gap-2 mb-1">
                         <span class="badge badge-light-primary fw-bolder fs-7 px-3 py-1.5 text-uppercase ls-1">
-                            <i class="fas fa-graduation-cap me-1.5 text-primary"></i> BIMASTI UPI
+                            BIMASTI
                         </span>
                     </div>
                     <div class="text-gray-700 fs-7 fw-bolder mt-1">
@@ -74,7 +74,6 @@
                 <!-- Session Status Alerts -->
                 @if (session('status'))
                     <div class="alert alert-primary d-flex align-items-center p-4 mb-6 rounded-3">
-                        <i class="fas fa-info-circle fs-3 text-primary me-3"></i>
                         <div class="d-flex flex-column">
                             <span class="fw-bold text-gray-800">{{ session('status') }}</span>
                         </div>
@@ -83,7 +82,6 @@
 
                 @if (session('success'))
                     <div class="alert alert-success d-flex align-items-center p-4 mb-6 rounded-3">
-                        <i class="fas fa-check-circle fs-3 text-success me-3"></i>
                         <div class="d-flex flex-column">
                             <span class="fw-bold text-gray-800">{{ session('success') }}</span>
                         </div>
@@ -92,7 +90,6 @@
 
                 @if ($errors->has('login'))
                     <div class="alert alert-danger d-flex align-items-center p-4 mb-6 rounded-3">
-                        <i class="fas fa-exclamation-triangle fs-3 text-danger me-3"></i>
                         <div class="d-flex flex-column">
                             <span class="fw-bold text-gray-800">{{ $errors->first('login') }}</span>
                         </div>

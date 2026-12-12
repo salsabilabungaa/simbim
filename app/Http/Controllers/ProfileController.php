@@ -31,6 +31,7 @@ class ProfileController extends Controller
         $role = $user?->role ?? 'mahasiswa';
 
         $layout = match ($role) {
+            'super_admin' => 'layouts.super_admin',
             'admin' => 'layouts.admin',
             'dosen' => 'layouts.dosen',
             'dewan_skripsi' => 'layouts.dewan_skripsi',
@@ -39,6 +40,7 @@ class ProfileController extends Controller
         };
 
         $dashboardRoute = match ($role) {
+            'super_admin' => route('super-admin.beranda'),
             'admin' => route('admin.beranda'),
             'dosen' => route('dosen.beranda'),
             'dewan_skripsi' => route('dewan-skripsi.beranda'),
@@ -159,6 +161,7 @@ class ProfileController extends Controller
         }
 
         $targetRoute = match ($user->role) {
+            'super_admin' => 'super-admin.beranda',
             'admin' => 'admin.beranda',
             'dosen' => 'dosen.beranda',
             'dewan_skripsi' => 'dewan-skripsi.beranda',

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Skripsi;
 use App\Models\SkripsiDiskusiPesan;
 use App\Models\SkripsiDokumen;
 use App\Models\SkripsiDokumenKomentar;
@@ -335,6 +336,17 @@ class SkripsiRevisiService
                 ? $data['catatan_akhir_dosen']
                 : $dokumen->catatan_akhir_dosen,
         ]);
+
+        // Otomatis sinkronkan ACC, jumlah sesi (target 12x), dan catatan ke record Skripsi Dewan Skripsi
+        $skripsi = Skripsi::where('mahasiswa_id', $dokumen->mahasiswa_id)->first();
+        if ($skripsi) {
+            $isAccSiap = $data['status_draf'] === 'Siap Sidang Skripsi';
+            $skripsi->update([
+                'total_bimbingan' => max((int) $skripsi->total_bimbingan, (int) $dokumen->jumlah_sesi),
+                'acc_pembimbing' => $isAccSiap ? true : $skripsi->acc_pembimbing,
+                'catatan_pembimbing' => $dokumen->catatan_akhir_dosen ?: $skripsi->catatan_pembimbing,
+            ]);
+        }
 
         return $dokumen->fresh();
     }

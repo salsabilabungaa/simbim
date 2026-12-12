@@ -5,11 +5,11 @@
 
 @section('content')
 <div class="card card-flush shadow-sm mb-6">
-    <div class="card-body py-6 px-8 bg-light-warning rounded border border-warning border-dashed">
+    <div class="card-body py-6 px-8 bg-light-primary rounded border border-primary border-dashed">
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
             <div>
-                <h3 class="text-warning fw-bolder mb-1">
-                    <i class="fas fa-clipboard-check text-warning me-2"></i> Validasi & Persetujuan (Approval) Pendaftaran Sidang
+                <h3 class="text-primary fw-bolder mb-1">
+                    Validasi & Persetujuan (Approval) Pendaftaran Sidang
                 </h3>
                 <p class="text-gray-800 fs-7 mb-0">
                     Meninjau rekam jejak bimbingan aktif mahasiswa dan konfirmasi persetujuan (ACC) dari dosen pembimbing sebelum menyetujui (ACC) atau menolak pengajuan sidang tugas akhir.
@@ -19,8 +19,8 @@
                 @php
                     $pendingCount = \App\Models\Skripsi::where('status_pendaftaran_sidang', 'Menunggu Persetujuan')->count();
                 @endphp
-                <span class="badge badge-warning fs-7 py-2 px-4 fw-bolder text-dark">
-                    <i class="fas fa-hourglass-half me-1"></i> {{ $pendingCount }} Pengajuan Menunggu Validasi
+                <span class="badge badge-primary fs-7 py-2 px-4 fw-bolder">
+                    {{ $pendingCount }} Pengajuan Menunggu Validasi
                 </span>
             </div>
         </div>
@@ -31,7 +31,7 @@
     <div class="card-header align-items-center py-5 gap-2 gap-md-5">
         <div class="card-title">
             <h4 class="fw-bolder fs-5 text-gray-900 mb-0">
-                <i class="fas fa-user-check text-warning me-2"></i> Daftar Pengajuan Sidang Skripsi
+                Daftar Pengajuan Sidang Skripsi
             </h4>
         </div>
 
@@ -40,13 +40,13 @@
                 <a href="{{ route('dewan-skripsi.validasi-sidang', ['status_pendaftaran' => 'semua', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'semua' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Semua
                 </a>
-                <a href="{{ route('dewan-skripsi.validasi-sidang', ['status_pendaftaran' => 'Menunggu Persetujuan', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'Menunggu Persetujuan' ? 'btn-warning' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.validasi-sidang', ['status_pendaftaran' => 'Menunggu Persetujuan', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'Menunggu Persetujuan' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Menunggu Approval
                 </a>
-                <a href="{{ route('dewan-skripsi.validasi-sidang', ['status_pendaftaran' => 'Disetujui', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'Disetujui' ? 'btn-success' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.validasi-sidang', ['status_pendaftaran' => 'Disetujui', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'Disetujui' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Disetujui (ACC)
                 </a>
-                <a href="{{ route('dewan-skripsi.validasi-sidang', ['status_pendaftaran' => 'Ditolak', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'Ditolak' ? 'btn-danger' : 'btn-light' }} fw-bold">
+                <a href="{{ route('dewan-skripsi.validasi-sidang', ['status_pendaftaran' => 'Ditolak', 'search' => $search]) }}" class="btn btn-sm {{ $filterStatus === 'Ditolak' ? 'btn-primary' : 'btn-light' }} fw-bold">
                     Ditolak
                 </a>
             </div>
@@ -62,10 +62,7 @@
                     </select>
                 </div>
                 <div class="position-relative">
-                    <span class="position-absolute top-50 translate-middle-y ms-3 text-gray-500">
-                        <i class="fas fa-search text-gray-500"></i>
-                    </span>
-                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-200px w-lg-250px ps-10" placeholder="Cari nama / NIM / judul..." />
+                    <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm form-control-solid w-200px w-lg-250px" placeholder="Cari nama / NIM / judul..." />
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary fw-bolder">Cari</button>
                 @if($search || $filterStatus !== 'semua')
@@ -122,8 +119,7 @@
                                     @php
                                         $memenuhiSyarat = $item->total_bimbingan >= 8;
                                     @endphp
-                                    <span class="badge {{ $memenuhiSyarat ? 'badge-light-success text-success' : 'badge-light-danger text-danger' }} fs-7 fw-bolder mb-1 px-3 py-1">
-                                        <i class="fas {{ $memenuhiSyarat ? 'fa-check' : 'fa-exclamation-triangle' }} me-1"></i>
+                                    <span class="badge {{ $memenuhiSyarat ? 'badge-light-primary' : 'badge-light-danger text-danger' }} fs-7 fw-bolder mb-1 px-3 py-1">
                                         {{ $item->total_bimbingan }}x Bimbingan
                                     </span>
                                     <span class="text-muted fs-9">
@@ -134,8 +130,8 @@
                             <td>
                                 <div class="d-flex flex-column">
                                     @if($item->acc_pembimbing)
-                                        <div class="badge badge-light-success text-success fw-bolder fs-8 align-self-start mb-1">
-                                            <i class="fas fa-check-circle me-1 text-success"></i> Disetujui (ACC)
+                                        <div class="badge badge-primary fw-bolder fs-8 align-self-start mb-1">
+                                            Disetujui (ACC)
                                         </div>
                                         @if($item->catatan_pembimbing)
                                             <span class="text-gray-700 fs-9 fst-italic" style="max-width: 220px;">
@@ -143,8 +139,8 @@
                                             </span>
                                         @endif
                                     @else
-                                        <span class="badge badge-light-warning text-warning fw-bolder fs-8 align-self-start">
-                                            <i class="fas fa-clock me-1"></i> Belum Ada Rekomendasi
+                                        <span class="badge badge-light-primary fw-bolder fs-8 align-self-start">
+                                            Belum Ada Rekomendasi
                                         </span>
                                     @endif
                                 </div>
@@ -152,10 +148,10 @@
                             <td class="text-center">
                                 @php
                                     $badgeStatus = match($item->status_pendaftaran_sidang) {
-                                        'Disetujui' => 'badge-success',
-                                        'Menunggu Persetujuan' => 'badge-warning text-dark',
+                                        'Disetujui' => 'badge-primary',
+                                        'Menunggu Persetujuan' => 'badge-light-primary',
                                         'Ditolak' => 'badge-danger',
-                                        default => 'badge-light-secondary text-gray-700',
+                                        default => 'badge-light text-gray-700',
                                     };
                                 @endphp
                                 <span class="badge {{ $badgeStatus }} fw-bolder fs-8 px-3 py-1.5">
@@ -170,12 +166,12 @@
                             <td class="text-end">
                                 <div class="d-flex justify-content-end gap-1">
                                     <!-- Tombol Detail / Review Rekam Jejak -->
-                                    <button type="button" class="btn btn-sm btn-icon btn-light-info" data-bs-toggle="modal" data-bs-target="#modal_review_{{ $item->id }}" title="Review Rekam Jejak Bimbingan">
+                                    <button type="button" class="btn btn-sm btn-icon btn-light-primary" data-bs-toggle="modal" data-bs-target="#modal_review_{{ $item->id }}" title="Review Rekam Jejak Bimbingan">
                                         <i class="fas fa-search-plus fs-6"></i>
                                     </button>
 
                                     <!-- Tombol ACC / Setujui -->
-                                    <button type="button" class="btn btn-sm btn-icon btn-light-success" data-bs-toggle="modal" data-bs-target="#modal_acc_{{ $item->id }}" title="Setujui (ACC) Sidang">
+                                    <button type="button" class="btn btn-sm btn-icon btn-light-primary" data-bs-toggle="modal" data-bs-target="#modal_acc_{{ $item->id }}" title="Setujui (ACC) Sidang">
                                         <i class="fas fa-check fs-6"></i>
                                     </button>
 
@@ -193,7 +189,7 @@
                                 <div class="modal-content rounded-4 border-0 shadow-lg">
                                     <div class="modal-header bg-primary text-white py-4 px-6 rounded-top-4">
                                         <h5 class="modal-title text-white fw-bolder">
-                                            <i class="fas fa-clipboard-list me-2"></i> Rekam Jejak Bimbingan & Persyaratan Sidang
+                                            Rekam Jejak Bimbingan & Persyaratan Sidang
                                         </h5>
                                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
@@ -218,7 +214,7 @@
                                                     <div class="fs-8 text-muted">
                                                         Standar minimum jurusan: <strong>8 kali tatap muka bimbingan</strong>.
                                                         @if($item->total_bimbingan >= 8)
-                                                            <span class="badge badge-success fs-9 ms-1">Memenuhi Standar</span>
+                                                            <span class="badge badge-primary fs-9 ms-1">Memenuhi Standar</span>
                                                         @else
                                                             <span class="badge badge-danger fs-9 ms-1">Belum Memenuhi</span>
                                                         @endif
@@ -228,13 +224,13 @@
 
                                             <div class="col-md-6">
                                                 <div class="p-3 bg-light rounded">
-                                                    <span class="fw-bold fs-8 text-success text-uppercase d-block mb-1">Rekomendasi Dosen Pembimbing</span>
+                                                    <span class="fw-bold fs-8 text-primary text-uppercase d-block mb-1">Rekomendasi Dosen Pembimbing</span>
                                                     <div class="fs-7 fw-bolder text-dark mb-1">
                                                         Status ACC: 
                                                         @if($item->acc_pembimbing)
-                                                            <span class="badge badge-success fs-8">Disetujui untuk Sidang</span>
+                                                            <span class="badge badge-primary fs-8">Disetujui untuk Sidang</span>
                                                         @else
-                                                            <span class="badge badge-warning fs-8">Belum Direkomendasikan</span>
+                                                            <span class="badge badge-light-primary fs-8">Belum Direkomendasikan</span>
                                                         @endif
                                                     </div>
                                                     <div class="fs-8 text-gray-700 fst-italic">
@@ -274,16 +270,16 @@
                                         </div>
 
                                         @if($item->catatan_validasi_sidang)
-                                            <div class="alert alert-light-info border border-info p-3 mb-0">
-                                                <span class="fw-bold fs-8 text-info text-uppercase d-block mb-1">Catatan Validasi Dewan Sebelumnya:</span>
+                                            <div class="alert alert-light-primary border border-primary p-3 mb-0">
+                                                <span class="fw-bold fs-8 text-primary text-uppercase d-block mb-1">Catatan Validasi Dewan Sebelumnya:</span>
                                                 <span class="fs-7 text-dark">{{ $item->catatan_validasi_sidang }}</span>
                                             </div>
                                         @endif
                                     </div>
                                     <div class="modal-footer bg-light py-3 px-6 rounded-bottom-4">
                                         <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Tutup</button>
-                                        <button type="button" class="btn btn-success fw-bolder" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#modal_acc_{{ $item->id }}">
-                                            <i class="fas fa-check me-1"></i> Lanjut ACC Sidang
+                                        <button type="button" class="btn btn-primary fw-bolder" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#modal_acc_{{ $item->id }}">
+                                            Lanjut ACC Sidang
                                         </button>
                                     </div>
                                 </div>
@@ -296,9 +292,9 @@
                                 <div class="modal-content rounded-4 border-0 shadow-lg">
                                     <form action="{{ route('dewan-skripsi.validasi-sidang.approve', $item->id) }}" method="POST">
                                         @csrf
-                                        <div class="modal-header bg-success text-white py-4 px-6 rounded-top-4">
+                                        <div class="modal-header bg-primary text-white py-4 px-6 rounded-top-4">
                                             <h5 class="modal-title text-white fw-bolder">
-                                                <i class="fas fa-check-circle me-2"></i> Setujui (ACC) Pendaftaran Sidang
+                                                Setujui (ACC) Pendaftaran Sidang
                                             </h5>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
@@ -324,8 +320,8 @@
                                         </div>
                                         <div class="modal-footer bg-light py-3 px-6 rounded-bottom-4 d-flex justify-content-between">
                                             <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-success fw-bolder px-5">
-                                                <i class="fas fa-check me-1"></i> Konfirmasi ACC Sidang
+                                            <button type="submit" class="btn btn-primary fw-bolder px-5">
+                                                Konfirmasi ACC Sidang
                                             </button>
                                         </div>
                                     </form>
@@ -341,7 +337,7 @@
                                         @csrf
                                         <div class="modal-header bg-danger text-white py-4 px-6 rounded-top-4">
                                             <h5 class="modal-title text-white fw-bolder">
-                                                <i class="fas fa-times-circle me-2"></i> Tolak Pengajuan Sidang
+                                                Tolak Pengajuan Sidang
                                             </h5>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
@@ -358,7 +354,7 @@
                                         <div class="modal-footer bg-light py-3 px-6 rounded-bottom-4 d-flex justify-content-between">
                                             <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Batal</button>
                                             <button type="submit" class="btn btn-danger fw-bolder px-5">
-                                                <i class="fas fa-times me-1"></i> Simpan Penolakan
+                                                Simpan Penolakan
                                             </button>
                                         </div>
                                     </form>

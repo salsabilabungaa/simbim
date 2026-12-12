@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <base href="{{ url('/') }}/">
-    <title>@yield('title', 'Portal GKM') — BIMASTI UPI</title>
+    <title>@yield('title', 'Portal GKM') — BIMASTI</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -10,19 +10,29 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
     <link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
-    <link href="{{ asset('assets/css/simbim-theme.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/css/simbim-theme.css') }}?v={{ @filemtime(public_path('assets/css/simbim-theme.css')) }}" rel="stylesheet" type="text/css" />
     @stack('styles')
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <div class="d-flex flex-column flex-root">
-        @if (auth()->check() && auth()->user()->isAdmin())
+        @if (auth()->check() && auth()->user()->isSuperAdmin())
+            <div class="bg-dark text-white px-6 py-2 d-flex flex-wrap align-items-center justify-content-between shadow-sm">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-primary fw-bolder fs-9 px-2 py-1">MODE PEMANTAU KEPALA PRODI (SUPER ADMIN)</span>
+                    <span class="fs-8">Anda sedang meninjau <strong>Portal GKM (Kendali Mutu)</strong> sebagai pemantau.</span>
+                </div>
+                <a href="{{ route('super-admin.beranda') }}" class="btn btn-xs btn-primary py-1 px-3 fs-8 fw-bold">
+                    Kembali ke Dasbor Kaprodi
+                </a>
+            </div>
+        @elseif (auth()->check() && auth()->user()->isAdmin())
             <div class="bg-dark text-white px-6 py-2 d-flex flex-wrap align-items-center justify-content-between shadow-sm">
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge badge-danger fw-bolder fs-9 px-2 py-1">HAK AKSES GLOBAL ADMIN</span>
                     <span class="fs-8">Anda sedang meninjau <strong>Portal GKM (Kendali Mutu)</strong> dalam mode Administrator.</span>
                 </div>
                 <a href="{{ route('admin.beranda') }}" class="btn btn-xs btn-primary py-1 px-3 fs-8 fw-bold">
-                    <i class="fas fa-arrow-left me-1"></i> Kembali ke Admin Panel
+                    Kembali ke Admin Panel
                 </a>
             </div>
         @endif
@@ -32,8 +42,8 @@
             <div id="kt_aside" class="aside aside-dark aside-hoverable" data-kt-drawer="true" data-kt-drawer-name="aside" data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true" data-kt-drawer-width="{default:'200px', '300px': '255px'}" data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_aside_mobile_toggle">
                 <div class="aside-logo flex-column-auto" id="kt_aside_logo">
                     <a href="{{ route('gkm.beranda') }}" class="d-flex align-items-center">
-                        <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-logo-dark.png') }}" class="psti-brand-logo logo-default me-2" />
-                        <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}" class="psti-brand-icon logo-minimize d-none" />
+                        <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="psti-brand-icon logo-default me-2" />
+                        <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="psti-brand-icon logo-minimize d-none" />
                         <span class="badge badge-navy fw-bolder fs-8 px-2 py-1 logo-default">GKM</span>
                     </a>
                     <div id="kt_aside_toggle" class="btn btn-icon w-auto px-0 btn-active-color-primary aside-toggle" data-kt-toggle="true" data-kt-toggle-state="active" data-kt-toggle-target="body" data-kt-toggle-name="aside-minimize">
@@ -57,25 +67,18 @@
 
                             <div class="menu-item">
                                 <a class="menu-link {{ request()->routeIs('gkm.beranda*') ? 'active' : '' }}" href="{{ route('gkm.beranda') }}">
-                                    <span class="menu-icon"><i class="fas fa-chart-pie fs-3 text-info"></i></span>
                                     <span class="menu-title">Dasbor Rekap Perwalian</span>
                                 </a>
                             </div>
 
                             <div class="menu-item">
                                 <a class="menu-link {{ request()->routeIs('gkm.riwayat-konsultasi*') ? 'active' : '' }}" href="{{ route('gkm.riwayat-konsultasi') }}">
-                                    <span class="menu-icon"><i class="fas fa-clipboard-list fs-3 text-primary"></i></span>
                                     <span class="menu-title">Riwayat &amp; Log Konsultasi</span>
                                     <span class="badge badge-light-secondary fs-9 fw-bold ms-1">View</span>
                                 </a>
                             </div>
 
-                            <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
-                                    <span class="menu-icon"><i class="fas fa-user-edit fs-3 text-warning"></i></span>
-                                    <span class="menu-title">Edit Profil Saya</span>
-                                </a>
-                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -98,17 +101,17 @@
 
                         <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
                             <a href="{{ route('gkm.beranda') }}" class="d-lg-none">
-                                <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}" class="h-30px" />
+                                <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="h-30px" />
                             </a>
                         </div>
 
                         <div class="d-flex align-items-stretch justify-content-between flex-lg-grow-1">
                             <div class="d-flex align-items-center">
-                                <span class="badge badge-light-info fw-bolder fs-8 px-3 py-2 me-3">
-                                    <i class="fas fa-shield-alt text-info me-1"></i> GUGUS KENDALI MUTU
+                                <span class="badge badge-light-primary fw-bolder fs-8 px-3 py-2 me-3">
+                                    GUGUS KENDALI MUTU
                                 </span>
                                 <span class="text-gray-700 fw-bold fs-7 d-none d-md-inline">
-                                    BIMASTI &mdash; Penjaminan Mutu Bimbingan Mahasiswa, {{ config('simbim.universitas') }}
+                                    BIMASTI &mdash; Penjaminan Mutu Bimbingan Mahasiswa, {{ config('simbim.prodi') }}
                                 </span>
                             </div>
 
@@ -130,7 +133,7 @@
                                                     {{ auth()->user()->name ?? 'Tim Gugus Kendali Mutu' }}
                                                 </div>
                                                 <div class="text-muted fs-7 mb-1">
-                                                    {{ auth()->user()->nomor_induk ?: (auth()->user()->email ?? 'gkm@upi.edu') }}
+                                                    {{ auth()->user()->nomor_induk ?: (auth()->user()->email ?? 'gkm@gmail.com') }}
                                                 </div>
                                                 <div class="text-muted fs-7" style="line-height: 1.3;">
                                                     {{ auth()->user()?->program_studi ?: config('simbim.prodi') }}
@@ -144,7 +147,6 @@
                                         <!-- 3. Edit Profil -->
                                         <div class="menu-item px-5">
                                             <a href="{{ route('profile.edit') }}" class="menu-link px-3 py-2 d-flex align-items-center">
-                                                <i class="bi bi-person-fill fs-3 me-3" style="color: #009688;"></i>
                                                 <span class="text-gray-700 fs-6 fw-semibold">Edit Profil</span>
                                             </a>
                                         </div>
@@ -154,7 +156,6 @@
                                             <form method="POST" action="{{ route('logout') }}" id="gkm_logout_form" class="m-0 p-0">
                                                 @csrf
                                                 <button type="submit" class="menu-link px-3 py-2 d-flex align-items-center border-0 bg-transparent w-100 text-start cursor-pointer">
-                                                    <i class="bi bi-power fs-3 me-3" style="color: #009688;"></i>
                                                     <span class="text-gray-700 fs-6 fw-semibold">Sign Out</span>
                                                 </button>
                                             </form>

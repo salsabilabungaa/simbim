@@ -106,9 +106,13 @@
 }
 
 /* ----------------------------------------------------
- * 2. PRIMARY BUTTONS & UTILITIES (PSTI Cyan)
+ * 2. BUTTONS, HOVERS & INTERACTIVE STATES (Synced to Login Button Blue #00A3E0)
  * ---------------------------------------------------- */
-.btn-primary {
+.btn-primary,
+.btn-info,
+.btn-success,
+.btn-warning,
+.btn-dark {
     background-color: var(--psti-cyan-primary) !important;
     border-color: var(--psti-cyan-primary) !important;
     color: #FFFFFF !important;
@@ -118,37 +122,146 @@
 .btn-primary:focus,
 .btn-primary:active,
 .btn-primary.active,
-.show > .btn-primary.dropdown-toggle {
+.show > .btn-primary.dropdown-toggle,
+.btn-check:checked + .btn-primary,
+.btn-info:hover,
+.btn-info:focus,
+.btn-info:active,
+.btn-info.active,
+.show > .btn-info.dropdown-toggle,
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active,
+.btn-success.active,
+.show > .btn-success.dropdown-toggle,
+.btn-warning:hover,
+.btn-warning:focus,
+.btn-warning:active,
+.btn-warning.active,
+.show > .btn-warning.dropdown-toggle,
+.btn-dark:hover,
+.btn-dark:focus,
+.btn-dark:active,
+.btn-dark.active,
+.show > .btn-dark.dropdown-toggle,
+.btn-active-primary:hover,
+.btn-active-primary.active {
     background-color: var(--psti-cyan-hover) !important;
     border-color: var(--psti-cyan-hover) !important;
     color: #FFFFFF !important;
     box-shadow: 0 4px 14px rgba(0, 163, 224, 0.3) !important;
 }
 
-.btn-light-primary {
+.btn-light-primary,
+.btn-light-info,
+.btn-light-success,
+.btn-light-warning {
     background-color: var(--psti-cyan-subtle) !important;
     color: var(--psti-cyan-text) !important;
     border-color: transparent !important;
 }
 
-.btn-light-primary:hover,
-.btn-light-primary:focus,
-.btn-light-primary:active {
-    background-color: var(--psti-cyan-light) !important;
-    color: var(--psti-navy) !important;
+.btn-light-primary i,
+.btn-light-info i,
+.btn-light-success i,
+.btn-light-warning i {
+    color: var(--psti-cyan-text) !important;
 }
 
-.btn-active-light-primary:hover {
+.btn-light-primary:hover,
+.btn-light-primary:focus,
+.btn-light-primary:active,
+.btn-light-primary.active,
+.btn-light-info:hover,
+.btn-light-info:focus,
+.btn-light-info:active,
+.btn-light-info.active,
+.btn-light-success:hover,
+.btn-light-success:focus,
+.btn-light-success:active,
+.btn-light-success.active,
+.btn-light-warning:hover,
+.btn-light-warning:focus,
+.btn-light-warning:active,
+.btn-light-warning.active {
+    background-color: var(--psti-cyan-primary) !important;
+    border-color: var(--psti-cyan-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-light-primary:hover i,
+.btn-light-info:hover i,
+.btn-light-success:hover i,
+.btn-light-warning:hover i {
+    color: #FFFFFF !important;
+}
+
+.btn-outline-primary {
+    color: var(--psti-cyan-primary) !important;
+    border-color: var(--psti-cyan-primary) !important;
+    background-color: transparent !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active,
+.btn-outline-primary.active {
+    background-color: var(--psti-cyan-primary) !important;
+    border-color: var(--psti-cyan-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-light:hover,
+.btn-light:focus,
+.btn-light:active,
+.btn-active-light-primary:hover,
+.btn-active-light-primary.active,
+.btn-active-light:hover {
     background-color: var(--psti-cyan-subtle) !important;
     color: var(--psti-cyan-primary) !important;
 }
 
 .btn-active-color-primary:hover,
-.btn-active-color-primary.active {
+.btn-active-color-primary.active,
+.btn-active-color-info:hover,
+.btn-active-color-success:hover,
+.btn-link.btn-color-primary:hover {
     color: var(--psti-cyan-primary) !important;
 }
 
-/* Badges */
+.nav-line-tabs .nav-item .nav-link.active,
+.nav-line-tabs .nav-item .nav-link:hover {
+    border-bottom-color: var(--psti-cyan-primary) !important;
+    color: var(--psti-cyan-primary) !important;
+}
+
+.nav-pills .nav-link.active,
+.show > .nav-pills .nav-link {
+    background-color: var(--psti-cyan-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.nav-pills .nav-link:not(.active):hover {
+    background-color: var(--psti-cyan-subtle) !important;
+    color: var(--psti-cyan-primary) !important;
+}
+
+.menu-sub-dropdown .menu-link:hover,
+.menu-sub-dropdown .menu-link.active {
+    background-color: var(--psti-cyan-subtle) !important;
+    color: var(--psti-cyan-primary) !important;
+}
+
+.link-primary {
+    color: var(--psti-cyan-primary) !important;
+}
+
+.link-primary:hover,
+.link-primary:focus {
+    color: var(--psti-cyan-hover) !important;
+}
+
+/* Badges (All Blue Spectrum Gradations) */
 .badge-light-primary {
     background-color: var(--psti-cyan-subtle) !important;
     color: var(--psti-cyan-text) !important;
@@ -160,27 +273,184 @@
     color: #FFFFFF !important;
 }
 
+.badge-light-success {
+    background-color: #E0F2FE !important;
+    color: #0369A1 !important;
+    border: 1px solid #BAE6FD !important;
+}
+
+.badge-success {
+    background-color: #0284C7 !important;
+    color: #FFFFFF !important;
+}
+
+.badge-light-info {
+    background-color: #F0F9FF !important;
+    color: #0284C7 !important;
+    border: 1px solid #BAE6FD !important;
+}
+
+.badge-info {
+    background-color: #38BDF8 !important;
+    color: #0E2046 !important;
+}
+
+.badge-light-warning {
+    background-color: #EBF8FD !important;
+    color: #075985 !important;
+    border: 1px solid #7DD3FC !important;
+}
+
+.badge-warning {
+    background-color: #7DD3FC !important;
+    color: #0E2046 !important;
+}
+
+.badge-light-danger {
+    background-color: #DBEAFE !important;
+    color: #1E40AF !important;
+    border: 1px solid #BFDBFE !important;
+}
+
+.badge-danger {
+    background-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+}
+
+.badge-light-dark {
+    background-color: #E8EEF6 !important;
+    color: var(--psti-navy) !important;
+    border: 1px solid #CBD8EB !important;
+}
+
+.badge-dark {
+    background-color: var(--psti-navy) !important;
+    color: #FFFFFF !important;
+}
+
 .badge-navy {
     background-color: var(--psti-navy) !important;
     color: var(--psti-cyan) !important;
     border: 1px solid rgba(0, 184, 238, 0.35);
 }
 
-/* Text & Links */
+/* Text, Backgrounds, Borders & Progress (Blue Gradations) */
 .text-primary {
     color: var(--psti-cyan-primary) !important;
+}
+
+.text-success {
+    color: #0284C7 !important;
+}
+
+.text-info {
+    color: #007CA8 !important;
+}
+
+.text-warning {
+    color: #0369A1 !important;
 }
 
 .text-hover-primary:hover {
     color: var(--psti-cyan-hover) !important;
 }
 
-.bg-light-primary {
+.bg-primary {
+    background-color: var(--psti-cyan-primary) !important;
+}
+
+.bg-success {
+    background-color: #0284C7 !important;
+}
+
+.bg-info {
+    background-color: #38BDF8 !important;
+}
+
+.bg-warning {
+    background-color: #7DD3FC !important;
+}
+
+.bg-dark {
+    background-color: var(--psti-navy) !important;
+}
+
+.bg-light-primary,
+.alert-light-primary,
+.alert-primary {
     background-color: var(--psti-cyan-subtle) !important;
+    border-color: #BAE6FD !important;
+    color: #0C4A6E !important;
+}
+
+.bg-light-success,
+.alert-success,
+.alert-light-success {
+    background-color: #E0F2FE !important;
+    border-color: #7DD3FC !important;
+    color: #0369A1 !important;
+}
+
+.bg-light-info,
+.alert-info,
+.alert-light-info {
+    background-color: #F0F9FF !important;
+    border-color: #BAE6FD !important;
+    color: #0284C7 !important;
+}
+
+.bg-light-warning,
+.alert-warning,
+.alert-light-warning {
+    background-color: #EBF8FD !important;
+    border-color: #7DD3FC !important;
+    color: #075985 !important;
+}
+
+.symbol.bg-light-danger,
+.symbol .symbol-label.bg-light-danger {
+    background-color: #DBEAFE !important;
+    color: #1E40AF !important;
+}
+
+.bullet.bg-danger {
+    background-color: var(--psti-cyan-primary) !important;
+}
+
+.progress-bar.bg-success {
+    background-color: #0284C7 !important;
+}
+
+.progress-bar.bg-info {
+    background-color: #00A3E0 !important;
+}
+
+.progress-bar.bg-warning {
+    background-color: #7DD3FC !important;
+}
+
+.progress-bar.bg-danger {
+    background-color: #93C5FD !important;
 }
 
 .border-primary {
     border-color: var(--psti-cyan-primary) !important;
+}
+
+.border-success {
+    border-color: #0284C7 !important;
+}
+
+.border-info {
+    border-color: #38BDF8 !important;
+}
+
+.border-warning {
+    border-color: #7DD3FC !important;
+}
+
+.border-dark {
+    border-color: var(--psti-navy) !important;
 }
 
 /* Form inputs & checks */
@@ -229,11 +499,21 @@
 }
 
 .psti-brand-icon {
-    height: 30px;
-    width: 30px;
+    height: 36px;
+    width: 36px;
     object-fit: contain;
     display: inline-block;
     vertical-align: middle;
+}
+
+.aside.aside-dark .aside-logo .psti-brand-icon {
+    height: 40px;
+    width: 40px;
+    padding: 7px;
+    box-sizing: border-box;
+    background-color: #FFFFFF !important;
+    border-radius: 50% !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
 /* Metronic Aside Minimize Behavior */

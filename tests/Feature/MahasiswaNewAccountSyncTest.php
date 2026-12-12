@@ -22,14 +22,14 @@ class MahasiswaNewAccountSyncTest extends TestCase
         // Admin membuat akun mahasiswa baru melalui form manajemen akun manual
         $resCreate = $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Najwa Rizki',
-            'email' => 'kiki_baru@simbim.ac.id',
+            'email' => 'kiki_baru@gmail.com',
             'nomor_induk' => '2408107099881',
             'role' => 'mahasiswa',
             'password' => 'password123',
         ]);
         $resCreate->assertRedirect(route('admin.users.index'));
 
-        $newStudent = User::where('email', 'kiki_baru@simbim.ac.id')->firstOrFail();
+        $newStudent = User::where('email', 'kiki_baru@gmail.com')->firstOrFail();
 
         // 1. Dashboard Mahasiswa menampilkan identitas akun baru & status kosong yang sinkron
         $resBeranda = $this->actingAs($newStudent)->get(route('mahasiswa.beranda'));
@@ -63,7 +63,10 @@ class MahasiswaNewAccountSyncTest extends TestCase
         $resAkademik->assertStatus(200);
         $resAkademik->assertSee('0.00');
         $resAkademik->assertSee('0 SKS Lulus');
-        $resAkademik->assertSee('0% Selesai');
+        $resAkademik->assertSee('DETAIL');
+        $resAkademik->assertSee('Detail Catatan Bimbingan Akademik');
+        $resAkademik->assertDontSee('Catatan & Arahan Dosen Wali', false);
+        $resAkademik->assertDontSee('Evaluasi Kelulusan SKS');
         $resAkademik->assertSee('Belum Mengisi KRS');
         $resAkademik->assertSee('Belum Ada Sesi');
         $resAkademik->assertDontSee('3.82');
@@ -105,7 +108,7 @@ class MahasiswaNewAccountSyncTest extends TestCase
 
         $mahasiswa = User::factory()->mahasiswa()->create([
             'name' => 'Kiki Mahasiswa Baru',
-            'email' => 'kiki_sync_baru@simbim.ac.id',
+            'email' => 'kiki_sync_baru@gmail.com',
             'nomor_induk' => '2408107099882',
         ]);
 
@@ -127,7 +130,12 @@ class MahasiswaNewAccountSyncTest extends TestCase
             'topik' => 'Konsultasi KRS Semester Awal PSTI',
         ]);
 
-        // 2. Mahasiswa baru mengunggah & mengajukan draf skripsi awal ke Dosen Pembimbing
+        // 2. Mahasiswa memenuhi syarat skripsi (Semester 7 / SKS terpenuhi) dan mengunggah draf skripsi awal
+        PerwalianMahasiswa::where('mahasiswa_id', $mahasiswa->id)->update([
+            'semester_berjalan' => 7,
+            'sks_diambil' => 120,
+        ]);
+
         $draftFile = UploadedFile::fake()->createWithContent(
             'Proposal_Kiki_Bab1.txt',
             "## BAB I — PENDAHULUAN\n\n### 1.1 Latar Belakang\nPenelitian sistem adaptif untuk mahasiswa PSTI UPI."
@@ -163,7 +171,9 @@ class MahasiswaNewAccountSyncTest extends TestCase
         $this->actingAs($mahasiswa)->get(route('mahasiswa.bimbingan-akademik'))
             ->assertStatus(200)
             ->assertSee('Dr. Wali Baru PSTI')
-            ->assertSee('Konsultasi KRS Semester Awal PSTI');
+            ->assertSee('Konsultasi KRS Semester Awal PSTI')
+            ->assertSee('data-catatan-dosen=', false)
+            ->assertSee('Detail');
 
         $this->actingAs($mahasiswa)->get(route('mahasiswa.riwayat-bimbingan'))
             ->assertStatus(200)
@@ -187,11 +197,15 @@ class MahasiswaNewAccountSyncTest extends TestCase
             ->assertSee('Kiki Mahasiswa Baru')
             ->assertSee('Konsultasi KRS Semester Awal PSTI');
 
-        $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa'))
+        $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa', ['kategori' => 'akademik']))
             ->assertStatus(200)
             ->assertSee('Kiki Mahasiswa Baru')
-            ->assertSee('Dr. Pembimbing Baru PSTI')
             ->assertSee('Dr. Wali Baru PSTI');
+
+        $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa', ['kategori' => 'skripsi']))
+            ->assertStatus(200)
+            ->assertSee('Kiki Mahasiswa Baru')
+            ->assertSee('Dr. Pembimbing Baru PSTI');
     }
 
     public function test_validasi_pengajuan_awal_mahasiswa_menolak_dosen_tidak_valid_dan_guest(): void
@@ -231,19 +245,19 @@ class MahasiswaNewAccountSyncTest extends TestCase
         $dosenWaliA = User::factory()->dosen()->create([
             'name' => 'Dr. Wali Penetapan Admin PSTI',
             'nomor_induk' => '198801012015041001',
-            'email' => 'wali_admin_a@upi.edu',
+            'email' => 'wali_admin_a@gmail.com',
         ]);
         $dosenWaliB = User::factory()->dosen()->create([
             'name' => 'Dr. Wali Pengganti PSTI',
             'nomor_induk' => '198902022016042002',
-            'email' => 'wali_admin_b@upi.edu',
+            'email' => 'wali_admin_b@gmail.com',
         ]);
         $nonDosen = User::factory()->mahasiswa()->create();
 
         // Validasi menolak jika dosen_wali_id bukan akun dosen
         $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Gagal Wali',
-            'email' => 'gagal_wali@simbim.ac.id',
+            'email' => 'gagal_wali@gmail.com',
             'role' => 'mahasiswa',
             'dosen_wali_id' => $nonDosen->id,
             'password' => 'password123',
@@ -252,14 +266,14 @@ class MahasiswaNewAccountSyncTest extends TestCase
         // 1. Admin membuat akun mahasiswa sambil langsung menetapkan Dosen Pembimbing Akademik
         $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Salsa Mahasiswa Baru',
-            'email' => 'salsa_dpa@simbim.ac.id',
+            'email' => 'salsa_dpa@gmail.com',
             'nomor_induk' => '2508107000123',
             'role' => 'mahasiswa',
             'dosen_wali_id' => $dosenWaliA->id,
             'password' => 'password123',
         ])->assertRedirect(route('admin.users.index'));
 
-        $student = User::where('email', 'salsa_dpa@simbim.ac.id')->firstOrFail();
+        $student = User::where('email', 'salsa_dpa@gmail.com')->firstOrFail();
         $this->assertSame($dosenWaliA->id, $student->dosen_wali_id);
         $this->assertDatabaseHas('perwalian_mahasiswas', [
             'mahasiswa_id' => $student->id,
@@ -313,7 +327,7 @@ class MahasiswaNewAccountSyncTest extends TestCase
 
         $this->actingAs($admin)->put(route('admin.users.update', $student), [
             'name' => 'Salsa Mahasiswa Baru',
-            'email' => 'salsa_dpa@simbim.ac.id',
+            'email' => 'salsa_dpa@gmail.com',
             'nomor_induk' => '2508107000123',
             'role' => 'mahasiswa',
             'dosen_wali_id' => $dosenWaliB->id,
@@ -330,5 +344,29 @@ class MahasiswaNewAccountSyncTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Dr. Wali Pengganti PSTI')
             ->assertDontSee('Dr. Wali Penetapan Admin PSTI');
+    }
+
+    public function test_mahasiswa_di_bawah_semester_7_tidak_dapat_mengajukan_skripsi(): void
+    {
+        $dosenPembimbing = User::factory()->dosen()->create();
+        $mahasiswaJunior = User::factory()->mahasiswa()->create();
+
+        PerwalianMahasiswa::factory()->create([
+            'mahasiswa_id' => $mahasiswaJunior->id,
+            'semester_berjalan' => 5,
+            'sks_diambil' => 85,
+        ]);
+
+        $response = $this->actingAs($mahasiswaJunior)->post(route('mahasiswa.bimbingan-skripsi.store-awal'), [
+            'dosen_pembimbing_id' => $dosenPembimbing->id,
+            'judul_skripsi' => 'Pengujian Pengajuan Skripsi Mahasiswa Semester 5',
+            'bab_aktif' => 'Bab I (Pendahuluan)',
+            'detail_agenda' => 'Pengajuan proposal skripsi.',
+        ]);
+
+        $response->assertSessionHas('error');
+        $this->assertDatabaseMissing('skripsi_dokumens', [
+            'mahasiswa_id' => $mahasiswaJunior->id,
+        ]);
     }
 }

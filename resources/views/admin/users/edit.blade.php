@@ -9,7 +9,7 @@
         <div class="d-flex align-items-center justify-content-between mb-6">
             <div>
                 <a href="{{ route('admin.users.index') }}" class="text-muted text-hover-primary fs-7 mb-1 d-inline-block">
-                    <i class="fas fa-arrow-left me-1"></i> Kembali ke Daftar Pengguna
+                    Kembali ke Daftar Pengguna
                 </a>
                 <h2 class="text-dark fw-bolder mb-0">Edit Data Akun: {{ $user->name }}</h2>
             </div>
@@ -61,9 +61,9 @@
                     <!-- 3. Pilihan Role Akun -->
                     <div class="mb-6">
                         <label class="form-label fw-bolder text-dark required fs-7 mb-2">Peran / Role Akun</label>
-                        @if ($user->isAdmin())
-                            <input type="hidden" name="role" value="admin" />
-                            <div class="form-control form-control-solid text-muted fw-bold">Administrator (Tetap)</div>
+                        @if ($user->isAdmin() || $user->isSuperAdmin())
+                            <input type="hidden" name="role" value="{{ $user->role }}" />
+                            <div class="form-control form-control-solid text-muted fw-bold">{{ $user->role_label }} (Tetap)</div>
                         @else
                             <select name="role" id="edit_role_select" class="form-select form-select-solid @error('role') is-invalid @enderror" data-control="select2" data-placeholder="-- Pilih Peran Akun --">
                                 @foreach ($roles as $key => $lbl)
@@ -78,7 +78,7 @@
                         @enderror
                     </div>
 
-                    @if (! $user->isAdmin())
+                    @if (! $user->isAdmin() && ! $user->isSuperAdmin())
                         <!-- 4. Penetapan Dosen Pembimbing Akademik (Khusus Mahasiswa) -->
                         <div class="mb-6" id="edit_dosen_wali_section" style="{{ old('role', $user->role) === 'mahasiswa' ? '' : 'display: none;' }}">
                             <label class="form-label fw-bolder text-dark fs-7">Dosen Pembimbing Akademik (Dosen Wali)</label>
@@ -116,7 +116,7 @@
                     <div class="d-flex justify-content-end gap-3 pt-4 border-top">
                         <a href="{{ route('admin.users.index') }}" class="btn btn-light fw-bolder">Batal</a>
                         <button type="submit" class="btn btn-primary fw-bolder px-6">
-                            <i class="fas fa-save me-1"></i> Simpan Perubahan
+                            Simpan Perubahan
                         </button>
                     </div>
                 </form>

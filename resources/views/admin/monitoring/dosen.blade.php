@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends(auth()->user()?->isSuperAdmin() ? 'layouts.super_admin' : 'layouts.admin')
 
 @section('title', 'Pemantauan Data Dosen (Global Access)')
 
@@ -9,7 +9,7 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-4">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge badge-light-danger fw-bolder fs-8">HAK AKSES GLOBAL ADMIN</span>
+                    <span class="badge badge-light-primary fw-bolder fs-8">{{ auth()->user()?->isSuperAdmin() ? 'PEMANTAUAN KEPALA PRODI' : 'HAK AKSES GLOBAL ADMIN' }}</span>
                     <span class="text-muted fs-8">&bull; Role Dosen</span>
                 </div>
                 <h2 class="text-dark fw-bolder mb-1">Data & Pemantauan Dosen Pembimbing / Wali</h2>

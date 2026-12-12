@@ -26,7 +26,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'email' => fake()->unique()->userName().'@gmail.com',
             'role' => 'mahasiswa',
             'nomor_induk' => (string) fake()->unique()->numerify('2108107######'),
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
@@ -61,6 +61,12 @@ class UserFactory extends Factory
             'role' => 'dosen',
             'nomor_induk' => (string) fake()->unique()->numerify('19850315 201012 2 ###'),
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
+            'bidang_kepakaran' => fake()->randomElement([
+                'Software Engineering & UI/UX',
+                'Artificial Intelligence & NLP',
+                'Pendidikan Teknologi Informasi',
+                'Jaringan Komputer & Keamanan Siber',
+            ]),
         ]);
     }
 
@@ -87,6 +93,15 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'role' => 'gkm',
             'nomor_induk' => (string) fake()->unique()->numerify('19820412 200812 2 ###'),
+            'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
+        ]);
+    }
+
+    public function superAdmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'super_admin',
+            'nomor_induk' => (string) fake()->unique()->numerify('KAPRODI###'),
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi (PSTI)',
         ]);
     }

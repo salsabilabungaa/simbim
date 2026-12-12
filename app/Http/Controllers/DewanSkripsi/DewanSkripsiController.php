@@ -5,26 +5,38 @@ namespace App\Http\Controllers\DewanSkripsi;
 use App\Http\Controllers\Controller;
 use App\Models\Skripsi;
 use App\Models\User;
+use App\Services\DewanSkripsiService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class DewanSkripsiController extends Controller
 {
+    public function __construct(
+        protected DewanSkripsiService $dewanService
+    ) {}
+
     /**
      * 1. Dasbor Progres Skripsi:
-     * Menampilkan status tahap tugas akhir mahasiswa secara detail
-     * (misal: penyusunan proposal, proses bimbingan aktif, siap sidang, atau revisi final).
+     * Menampilkan status tahap tugas akhir mahasiswa secara detail,
+     * filter Tahun Akademik & pencarian Nama/NIM/Dosen, serta 4 KPI utama.
      */
     public function dashboard(Request $request): View
     {
+        Gate::authorize('viewAny', Skripsi::class);
+
         $selectedTahap = $request->query('tahap', 'semua');
+        $selectedTahunAkademik = trim((string) $request->query('tahun_akademik', ''));
         $search = trim((string) $request->query('search', ''));
 
-        // Query dasar dengan eager loading untuk mencegah N+1
-        $query = Skripsi::with(['mahasiswa', 'pembimbing1', 'pembimbing2', 'penguji1', 'penguji2'])
+        $query = Skripsi::with(['mahasiswa.skripsiDokumens', 'pembimbing1', 'pembimbing2', 'penguji1', 'penguji2', 'penguji3'])
             ->latest('updated_at');
+
+        if ($selectedTahunAkademik !== '') {
+            $query->where('tahun_akademik', $selectedTahunAkademik);
+        }
 
         if ($selectedTahap !== 'semua' && ! empty($selectedTahap)) {
             $query->where('tahap', $selectedTahap);
@@ -34,9 +46,14 @@ class DewanSkripsiController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('judul', 'like', "%{$search}%")
                     ->orWhere('bidang_minat', 'like', "%{$search}%")
+                    ->orWhere('pembimbing_1_nama', 'like', "%{$search}%")
+                    ->orWhere('pembimbing_2_nama', 'like', "%{$search}%")
                     ->orWhereHas('mahasiswa', function ($m) use ($search) {
                         $m->where('name', 'like', "%{$search}%")
-                            ->orWhere('nim', 'like', "%{$search}%");
+                            ->orWhere('nomor_induk', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('pembimbing1', function ($d) use ($search) {
+                        $d->where('name', 'like', "%{$search}%");
                     });
             });
         }
@@ -44,23 +61,44 @@ class DewanSkripsiController extends Controller
         $skripsis = $query->paginate(6)->withQueryString();
 
         // Jadwal Sidang terpaginasi 6 untuk memenuhi pemantauan jadwal & paginasi konsisten
-        $jadwalSidang = Skripsi::with(['mahasiswa', 'pembimbing1', 'penguji1', 'penguji2'])
+        $jadwalSidang = Skripsi::with(['mahasiswa', 'pembimbing1', 'penguji1', 'penguji2', 'penguji3'])
             ->whereNotNull('jadwal_sidang')
+            ->when($selectedTahunAkademik !== '', fn ($q) => $q->where('tahun_akademik', $selectedTahunAkademik))
             ->orderBy('jadwal_sidang')
             ->paginate(6, ['*'], 'page_jadwal')
             ->withQueryString();
 
-        // Statistik Progres Skripsi
+        // Statistik Progres & 4 KPI Utama
+        $allSkripsiForSummary = Skripsi::with('mahasiswa.skripsiDokumens')
+            ->when($selectedTahunAkademik !== '', fn ($q) => $q->where('tahun_akademik', $selectedTahunAkademik))
+            ->get();
+        $totalAktif = $allSkripsiForSummary->where('tahap', '!=', 'Lulus/Selesai')->count();
+        $memenuhi12Count = $allSkripsiForSummary->filter(fn (Skripsi $s): bool => $s->isMemenuhiBimbinganMinimum())->count();
+        $totalAll = $allSkripsiForSummary->count();
+        $kepatuhanPersen = $totalAll > 0 ? round(($memenuhi12Count / $totalAll) * 100, 1) : 0.0;
+        $antreanPlotting = $allSkripsiForSummary->filter(fn (Skripsi $s): bool => $s->status_kualifikasi === 'Menunggu Plotting'
+            || empty($s->pembimbing_1_id)
+            || empty($s->nomor_sk_pembimbing)
+            || $s->status_sempro === 'Menunggu Plotting'
+            || $s->status_pendaftaran_sidang === 'Menunggu Persetujuan')->count();
+
         $stats = [
-            'total' => Skripsi::count(),
-            'proposal' => Skripsi::where('tahap', 'Penyusunan Proposal')->count(),
-            'bimbingan_aktif' => Skripsi::where('tahap', 'Proses Bimbingan Aktif')->count(),
-            'siap_sidang' => Skripsi::where('tahap', 'Siap Sidang')->count(),
-            'revisi_final' => Skripsi::where('tahap', 'Revisi Final')->count(),
-            'lulus' => Skripsi::where('tahap', 'Lulus/Selesai')->count(),
-            'pending_approval' => Skripsi::where('status_pendaftaran_sidang', 'Menunggu Persetujuan')->count(),
-            'pending_verifikasi' => Skripsi::where('tahap', 'Revisi Final')->where('status_kelulusan', '!=', 'Lulus/Selesai')->count(),
+            'total' => $totalAll,
+            'aktif' => $totalAktif,
+            'total_dosen_pembimbing' => User::where('role', 'dosen')->count(),
+            'kepatuhan_persen' => $kepatuhanPersen,
+            'memenuhi_12' => $memenuhi12Count,
+            'antrean_plotting' => $antreanPlotting,
+            'proposal' => $allSkripsiForSummary->where('tahap', 'Penyusunan Proposal')->count(),
+            'bimbingan_aktif' => $allSkripsiForSummary->where('tahap', 'Proses Bimbingan Aktif')->count(),
+            'siap_sidang' => $allSkripsiForSummary->where('tahap', 'Siap Sidang')->count(),
+            'revisi_final' => $allSkripsiForSummary->where('tahap', 'Revisi Final')->count(),
+            'lulus' => $allSkripsiForSummary->where('tahap', 'Lulus/Selesai')->count(),
+            'pending_approval' => $allSkripsiForSummary->where('status_pendaftaran_sidang', 'Menunggu Persetujuan')->count(),
+            'pending_verifikasi' => $allSkripsiForSummary->where('tahap', 'Revisi Final')->where('status_kelulusan', '!=', 'Lulus/Selesai')->count(),
         ];
+
+        $filters = $this->dewanService->getFilterOptions();
 
         // Ambil data user dewan skripsi untuk header
         $dewanUser = User::where('role', 'dewan_skripsi')->first() ?? (object) [
@@ -74,6 +112,8 @@ class DewanSkripsiController extends Controller
             'skripsis' => $skripsis,
             'jadwal_sidang' => $jadwalSidang,
             'stats' => $stats,
+            'tahunAkademiks' => $filters['tahunAkademiks'],
+            'selectedTahunAkademik' => $selectedTahunAkademik,
             'selectedTahap' => $selectedTahap,
             'search' => $search,
             'dewanUser' => $dewanUser,
@@ -194,7 +234,21 @@ class DewanSkripsiController extends Controller
             $validated['tahap'] = 'Proses Bimbingan Aktif';
         }
 
+        Gate::authorize('manageDewanWorkflow', $skripsi);
+
         $skripsi->update($validated);
+        $this->dewanService->syncSkripsiRelationsToDokumenAndStudent($skripsi->fresh());
+
+        if (! empty($validated['jadwal_sidang'])) {
+            $this->dewanService->dispatchScheduleNotifications(
+                $skripsi,
+                (string) ($validated['jenis_sidang'] ?? 'Sidang Skripsi / Munaqasyah'),
+                Carbon::parse($validated['jadwal_sidang']),
+                (string) ($validated['ruangan_sidang'] ?? config('simbim.ruang_prodi')),
+                [$validated['penguji_1_id'] ?? null, $validated['penguji_2_id'] ?? null],
+                (string) ($validated['metode_sidang'] ?? 'Offline / Luring')
+            );
+        }
 
         return redirect()->back()->with('success', 'Plotting dosen dan jadwal sidang untuk mahasiswa '.($skripsi->mahasiswa?->name ?? '').' berhasil diperbarui.');
     }

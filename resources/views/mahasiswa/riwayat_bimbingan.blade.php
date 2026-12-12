@@ -13,7 +13,7 @@
                     <div class="row g-3 align-items-center">
                         <div class="col-md-4">
                             <div class="input-group input-group-solid">
-                                <span class="input-group-text bg-light border-0"><i class="fas fa-search text-gray-400"></i></span>
+                                <span class="input-group-text bg-light border-0"></span>
                                 <input type="text" id="filter_search" class="form-control bg-light border-0 fs-7" placeholder="Cari topik bimbingan atau nama dosen..." onkeyup="filterTabelRiwayat()">
                             </div>
                         </div>
@@ -34,7 +34,7 @@
                         </div>
                         <div class="col-md-2 text-end">
                             <button type="button" class="btn btn-light btn-active-light-primary fw-bold fs-7 w-100" onclick="resetFilterRiwayat()">
-                                <i class="fas fa-undo me-1"></i> Reset
+                                Reset
                             </button>
                         </div>
                     </div>
@@ -51,7 +51,7 @@
                     <div class="card-toolbar d-flex align-items-center gap-3">
                         <span class="badge badge-light-primary fw-bolder fs-7" id="counter_riwayat">Menampilkan {{ count($riwayat) }} Sesi</span>
                         <button type="button" class="btn btn-primary btn-sm fw-bolder px-3 py-2 fs-7" data-bs-toggle="modal" data-bs-target="#modalCetakLogbook">
-                            <i class="fas fa-print me-1"></i> Cetak Logbook
+                            Cetak Logbook
                         </button>
                     </div>
                 </div>
@@ -77,11 +77,10 @@
                                         <td class="ps-4 fw-bolder text-gray-500">{{ $index + 1 }}</td>
                                         <td>
                                             <div class="fw-bolder text-dark">{{ $item['tanggal'] }}</div>
-                                            <div class="text-muted fs-8"><i class="far fa-clock me-1 text-primary"></i>{{ $item['waktu'] }}</div>
+                                            <div class="text-muted fs-8">{{ $item['waktu'] }}</div>
                                         </td>
                                         <td>
                                             <span class="badge badge-light-{{ $item['badge_kategori'] }} fw-bolder px-2.5 py-1 fs-8">
-                                                <i class="fas {{ $item['kategori'] == 'Skripsi' ? 'fa-book-reader' : 'fa-user-graduate' }} me-1 text-{{ $item['badge_kategori'] }}"></i>
                                                 {{ $item['kategori'] }}
                                             </span>
                                         </td>
@@ -103,18 +102,18 @@
                                                 {{ $item['topik'] }}
                                             </div>
                                             <div class="text-muted fs-8 text-truncate max-w-250px" title="{{ $item['catatan'] }}">
-                                                <i class="fas fa-comment-dots me-1 text-gray-400"></i>{{ $item['catatan'] }}
+                                                {{ $item['catatan'] }}
                                             </div>
                                         </td>
                                         <td class="text-center">
                                             @if ($item['dokumen'])
                                                 @if (! empty($item['download_url']))
                                                     <a href="{{ $item['download_url'] }}" class="btn btn-light-primary btn-sm px-2.5 py-1 fs-8 fw-bold">
-                                                        <i class="fas fa-file-pdf text-danger me-1"></i> {{ Str::limit($item['dokumen'], 15) }}
+                                                        {{ Str::limit($item['dokumen'], 15) }}
                                                     </a>
                                                 @else
                                                     <a href="#" class="btn btn-light-primary btn-sm px-2.5 py-1 fs-8 fw-bold" onclick="simulasiDownloadDokumen('{{ $item['dokumen'] }}'); return false;">
-                                                        <i class="fas fa-file-pdf text-danger me-1"></i> {{ Str::limit($item['dokumen'], 15) }}
+                                                        {{ Str::limit($item['dokumen'], 15) }}
                                                     </a>
                                                 @endif
                                             @else
@@ -124,7 +123,7 @@
                                         <td class="text-center">
                                             @if ($item['foto'])
                                                 <button type="button" class="btn btn-light-success btn-sm px-2.5 py-1 fs-8 fw-bold" onclick="previewFotoRiwayat('{{ asset($item['foto']) }}', '{{ $item['topik'] }}')">
-                                                    <i class="fas fa-camera text-success me-1"></i> Lihat Foto
+                                                    Lihat Foto
                                                 </button>
                                             @else
                                                 <span class="badge badge-light text-muted fs-8 fw-bold px-2 py-1">Tidak ada</span>
@@ -137,7 +136,7 @@
                                         </td>
                                         <td class="text-end pe-4">
                                             <button type="button" class="btn btn-light btn-active-light-primary btn-sm fw-bolder px-3 py-1.5 fs-8" onclick="bukaModalDetailRiwayat({{ json_encode($item) }})">
-                                                <i class="fas fa-info-circle me-1"></i> Detail
+                                                Detail
                                             </button>
                                         </td>
                                     </tr>
@@ -193,13 +192,13 @@
                         <div class="p-4 rounded bg-light border border-gray-200">
                             <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">WAKTU & LOKASI</span>
                             <div class="fw-bolder text-dark fs-6" id="mdl_waktu">-</div>
-                            <div class="text-muted fs-8 fw-bold" id="mdl_ruangan"><i class="fas fa-map-marker-alt me-1 text-warning"></i> {{ config('simbim.ruang_prodi') }}</div>
+                            <div class="text-muted fs-8 fw-bold" id="mdl_ruangan">{{ config('simbim.ruang_prodi') }}</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="mb-6">
-                    <h5 class="fw-bolder text-dark mb-2 fs-6"><i class="fas fa-comment-alt text-primary me-2"></i>Catatan & Masukan Dosen</h5>
+                    <h5 class="fw-bolder text-dark mb-2 fs-6">Catatan & Masukan Dosen</h5>
                     <div class="p-4 rounded bg-light-primary border border-primary border-dashed text-dark fs-7 fw-bold" id="mdl_catatan">
                         Catatan akan ditampilkan di sini.
                     </div>
@@ -207,13 +206,13 @@
 
                 <div class="row g-4">
                     <div class="col-md-6">
-                        <h5 class="fw-bolder text-dark mb-2 fs-6"><i class="fas fa-paperclip text-info me-2"></i>Dokumen Terlampir</h5>
+                        <h5 class="fw-bolder text-dark mb-2 fs-6">Dokumen Terlampir</h5>
                         <div id="mdl_dokumen_wrapper" class="p-3 rounded bg-light border border-gray-200 d-flex align-items-center justify-content-between">
                             <span class="text-muted fs-7">Tidak ada dokumen</span>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <h5 class="fw-bolder text-dark mb-2 fs-6"><i class="fas fa-camera text-success me-2"></i>Bukti Foto Sesi</h5>
+                        <h5 class="fw-bolder text-dark mb-2 fs-6">Bukti Foto Sesi</h5>
                         <div id="mdl_foto_wrapper" class="p-3 rounded bg-light border border-gray-200 d-flex align-items-center justify-content-between">
                             <span class="text-muted fs-7">Tidak ada foto</span>
                         </div>
@@ -222,7 +221,7 @@
             </div>
             <div class="modal-footer border-top p-4 d-flex justify-content-between">
                 <button type="button" class="btn btn-light-primary fw-bold fs-7" onclick="window.print()">
-                    <i class="fas fa-print me-1"></i> Cetak Lembar Ini
+                    Cetak Lembar Ini
                 </button>
                 <button type="button" class="btn btn-secondary fw-bold fs-7 px-5" data-bs-dismiss="modal">Tutup</button>
             </div>
@@ -252,7 +251,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content rounded-3">
             <div class="modal-header border-0 pb-0 justify-content-between align-items-center">
-                <h3 class="fw-bolder text-dark mb-0 fs-4"><i class="fas fa-file-invoice text-primary me-2"></i>Pratinjau Logbook Bimbingan</h3>
+                <h3 class="fw-bolder text-dark mb-0 fs-4">Pratinjau Logbook Bimbingan</h3>
                 <button type="button" class="btn btn-icon btn-sm btn-active-icon-primary" data-bs-dismiss="modal">
                     <i class="fas fa-times fs-4"></i>
                 </button>
@@ -330,9 +329,9 @@
                 </div>
             </div>
             <div class="modal-footer border-top p-4">
-                <button type="button" class="btn btn-primary fw-bolder fs-7 px-6" onclick="cetakLogbookDirect()">
-                    <i class="fas fa-print me-2"></i> Cetak / Simpan PDF
-                </button>
+                <a href="{{ route('mahasiswa.riwayat-bimbingan.pdf') }}" class="btn btn-primary fw-bolder fs-7 px-6">
+                    Unduh PDF
+                </a>
                 <button type="button" class="btn btn-secondary fw-bold fs-7 px-4" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
@@ -388,18 +387,18 @@
         document.getElementById('mdl_dosen').innerText = data.dosen;
         document.getElementById('mdl_role_dosen').innerText = data.role_dosen;
         document.getElementById('mdl_waktu').innerText = `${data.tanggal} (${data.waktu})`;
-        document.getElementById('mdl_ruangan').innerHTML = `<i class="fas fa-map-marker-alt me-1 text-warning"></i> ${data.ruangan}`;
+        document.getElementById('mdl_ruangan').innerHTML = `${data.ruangan}`;
         document.getElementById('mdl_catatan').innerText = data.catatan;
 
         // Dokumen
         const docWrapper = document.getElementById('mdl_dokumen_wrapper');
         if (data.dokumen) {
             const downloadAction = data.download_url
-                ? `<a href="${data.download_url}" class="btn btn-light-primary btn-sm fw-bold fs-8"><i class="fas fa-download me-1"></i> Unduh</a>`
-                : `<button type="button" class="btn btn-light-primary btn-sm fw-bold fs-8" onclick="simulasiDownloadDokumen('${data.dokumen}')"><i class="fas fa-download me-1"></i> Unduh</button>`;
+                ? `<a href="${data.download_url}" class="btn btn-light-primary btn-sm fw-bold fs-8">Unduh</a>`
+                : `<button type="button" class="btn btn-light-primary btn-sm fw-bold fs-8" onclick="simulasiDownloadDokumen('${data.dokumen}')">Unduh</button>`;
             docWrapper.innerHTML = `
                 <div class="d-flex align-items-center">
-                    <i class="fas fa-file-pdf text-danger fs-3 me-2"></i>
+                    
                     <span class="fw-bold text-dark fs-7">${data.dokumen}</span>
                 </div>
                 ${downloadAction}
@@ -413,11 +412,11 @@
         if (data.foto) {
             fotoWrapper.innerHTML = `
                 <div class="d-flex align-items-center">
-                    <i class="fas fa-camera text-success fs-3 me-2"></i>
+                    
                     <span class="fw-bold text-dark fs-7">Foto Sesi Bimbingan</span>
                 </div>
                 <button type="button" class="btn btn-light-success btn-sm fw-bold fs-8" onclick="previewFotoRiwayat('${window.location.origin}/${data.foto}', '${data.topik}')">
-                    <i class="fas fa-eye me-1"></i> Lihat Foto
+                    Lihat Foto
                 </button>
             `;
         } else {
@@ -430,10 +429,6 @@
 
     function simulasiDownloadDokumen(filename) {
         alert('Mengunduh dokumen: ' + filename);
-    }
-
-    function cetakLogbookDirect() {
-        window.print();
     }
 </script>
 @endpush

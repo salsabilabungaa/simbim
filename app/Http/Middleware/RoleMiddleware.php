@@ -21,11 +21,6 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        // Admin memiliki hak akses global ke semua halaman role lainnya
-        if ($user->role === 'admin') {
-            return $next($request);
-        }
-
         $allowedRoles = [];
         foreach ($roles as $roleItem) {
             foreach (explode(',', $roleItem) as $subRole) {
@@ -36,8 +31,23 @@ class RoleMiddleware
             }
         }
 
+        // Super Admin (Kepala Prodi) berwenang memantau seluruh role yang ada secara lintas portal
+        if ($user->role === 'super_admin') {
+            if (in_array('super_admin', $allowedRoles, true) || $request->isMethod('GET') || $request->isMethod('HEAD')) {
+                return $next($request);
+            }
+
+            abort(403, 'Role Kepala Prodi (Super Admin) hanya bersifat pemantau pada portal ini.');
+        }
+
+        // Admin memiliki hak akses global ke semua halaman role operasional lainnya (kecuali Super Admin)
+        if ($user->role === 'admin' && ! in_array('super_admin', $allowedRoles, true)) {
+            return $next($request);
+        }
+
         if (! in_array($user->role, $allowedRoles, true)) {
             return match ($user->role) {
+                'super_admin' => redirect()->route('super-admin.beranda'),
                 'admin' => redirect()->route('admin.beranda'),
                 'dosen' => redirect()->route('dosen.beranda'),
                 'dewan_skripsi' => redirect()->route('dewan-skripsi.beranda'),

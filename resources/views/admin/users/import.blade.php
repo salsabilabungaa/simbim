@@ -9,19 +9,19 @@
         <div class="d-flex align-items-center justify-content-between mb-6">
             <div>
                 <a href="{{ route('admin.users.index') }}" class="text-muted text-hover-primary fs-7 mb-1 d-inline-block">
-                    <i class="fas fa-arrow-left me-1"></i> Kembali ke Daftar Pengguna
+                    Kembali ke Daftar Pengguna
                 </a>
                 <h2 class="text-dark fw-bolder mb-0">Import Akun Pengguna Massal (.xlsx / .csv)</h2>
             </div>
             <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-light-primary fw-bolder">
-                <i class="fas fa-user-plus me-1"></i> Tambah 1 Akun Manual
+                Tambah 1 Akun Manual
             </a>
         </div>
 
         @if (session('import_result') && !empty(session('import_result')['errors']))
             <div class="alert alert-danger d-flex flex-column p-5 mb-7 border border-danger border-dashed">
                 <h5 class="text-danger fw-bolder mb-2">
-                    <i class="fas fa-exclamation-triangle me-2"></i> Terdapat {{ count(session('import_result')['errors']) }} Catatan Data yang Dilewati:
+                    Terdapat {{ count(session('import_result')['errors']) }} Catatan Data yang Dilewati:
                 </h5>
                 <ul class="mb-0 fs-7">
                     @foreach (session('import_result')['errors'] as $err)
@@ -37,10 +37,10 @@
                 <h3 class="card-title fw-bolder text-gray-800">Unggah Berkas Spreadsheet</h3>
                 <div class="card-toolbar gap-2">
                     <a href="{{ route('admin.users.template', 'xlsx') }}" class="btn btn-sm btn-light-success fw-bolder">
-                        <i class="fas fa-file-excel me-1"></i> Unduh Template Excel (.xlsx)
+                        Unduh Template Excel (.xlsx)
                     </a>
                     <a href="{{ route('admin.users.template', 'csv') }}" class="btn btn-sm btn-light-primary fw-bolder">
-                        <i class="fas fa-file-csv me-1"></i> Unduh Template CSV (.csv)
+                        Unduh Template CSV (.csv)
                     </a>
                 </div>
             </div>
@@ -81,7 +81,7 @@
                         <a href="{{ route('admin.users.index') }}" class="btn btn-light fw-bolder">Batal</a>
                         <button type="submit" id="btn_submit_import" class="btn btn-success fw-bolder px-8">
                             <span class="indicator-label">
-                                <i class="fas fa-upload me-2"></i> Mulai Import Data Akun
+                                Mulai Import Data Akun
                             </span>
                             <span class="indicator-progress d-none">
                                 Memproses Dokumen...
@@ -156,7 +156,6 @@
 
                 <div class="mt-4 p-4 rounded bg-light-primary border border-primary border-dashed">
                     <div class="d-flex align-items-center">
-                        <i class="fas fa-lightbulb text-primary fs-3 me-3"></i>
                         <div class="fs-7 text-gray-700">
                             <strong>Tips Praktis:</strong> Unduh template Excel atau CSV yang telah kami sediakan di atas, isi baris data pengguna Anda, lalu unggah kembali melalui formulir ini.
                         </div>

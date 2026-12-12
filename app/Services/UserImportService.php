@@ -406,6 +406,9 @@ class UserImportService
         $clean = strtolower(trim($role));
         $clean = str_replace([' ', '-', '_'], '', $clean);
 
+        if (str_contains($clean, 'superadmin') || str_contains($clean, 'kaprodi') || str_contains($clean, 'kepalaprodi')) {
+            return 'super_admin';
+        }
         if (str_contains($clean, 'admin')) {
             return 'admin';
         }

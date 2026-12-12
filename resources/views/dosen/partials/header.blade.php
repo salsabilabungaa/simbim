@@ -13,14 +13,14 @@
 
         <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
             <a href="{{ route('dosen.beranda') }}" class="d-lg-none">
-                <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}" class="h-30px" />
+                <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="h-30px" />
             </a>
         </div>
 
         <div class="d-flex align-items-stretch justify-content-between flex-lg-grow-1">
             <div class="d-flex align-items-center" id="kt_header_nav">
                 <span class="d-none d-md-inline-block text-gray-700 fw-bolder fs-6">
-                    <i class="fas fa-university text-primary me-2"></i> BIMASTI &mdash; Portal Akademik & Pembimbing Dosen {{ config('simbim.universitas_singkat') }}
+                    BIMASTI &mdash; Portal Akademik & Pembimbing Dosen
                 </span>
             </div>
 
@@ -34,18 +34,13 @@
                     <div class="menu menu-sub menu-sub-dropdown menu-column w-350px w-lg-375px" data-kt-menu="true">
                         <div class="d-flex flex-column bgi-no-repeat rounded-top p-6" style="background: linear-gradient(135deg, #0E2046 0%, #162C5C 100%);">
                             <h3 class="text-white fw-bolder mb-1 fs-5">
-                                <i class="fas fa-bell text-warning me-2"></i> Notifikasi Mahasiswa
+                                Notifikasi Mahasiswa
                             </h3>
                             <span class="text-gray-400 fs-7">{{ count($notifikasi ?? []) }} pemberitahuan terbaru</span>
                         </div>
                         <div class="scroll-y mh-325px my-3 px-6">
                             @forelse ($notifikasi ?? [] as $item)
                                 <div class="d-flex align-items-center py-3 border-bottom border-gray-100">
-                                    <div class="symbol symbol-35px me-3">
-                                        <span class="symbol-label bg-light-{{ $item['badge'] ?? 'primary' }}">
-                                            <i class="{{ $item['icon'] ?? 'fas fa-info-circle' }} text-{{ $item['badge'] ?? 'primary' }} fs-5"></i>
-                                        </span>
-                                    </div>
                                     <div class="d-flex flex-column flex-grow-1">
                                         <a href="javascript:void(0)" class="fs-7 text-dark text-hover-primary fw-bolder">{{ $item['judul'] }}</a>
                                         <span class="text-muted fs-8">{{ $item['deskripsi'] ?? '' }} &bull; {{ $item['waktu'] }}</span>
@@ -92,7 +87,6 @@
                         <!-- 3. Edit Profil -->
                         <div class="menu-item px-5">
                             <a href="{{ route('profile.edit') }}" class="menu-link px-3 py-2 d-flex align-items-center">
-                                <i class="bi bi-person-fill fs-3 me-3" style="color: #009688;"></i>
                                 <span class="text-gray-700 fs-6 fw-semibold">Edit Profil</span>
                             </a>
                         </div>
@@ -102,7 +96,6 @@
                             <form method="POST" action="{{ route('logout') }}" id="dosen_header_logout_form" class="m-0 p-0">
                                 @csrf
                                 <button type="submit" class="menu-link px-3 py-2 d-flex align-items-center border-0 bg-transparent w-100 text-start cursor-pointer">
-                                    <i class="bi bi-power fs-3 me-3" style="color: #009688;"></i>
                                     <span class="text-gray-700 fs-6 fw-semibold">Sign Out</span>
                                 </button>
                             </form>
@@ -180,7 +173,7 @@
                     <div class="d-flex justify-content-end gap-3 pt-3 border-top">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-primary fw-bolder">
-                            <i class="fas fa-save me-1"></i> Simpan Perubahan
+                            Simpan Perubahan
                         </button>
                     </div>
                 </form>

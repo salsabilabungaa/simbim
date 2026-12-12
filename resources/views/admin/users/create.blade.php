@@ -9,12 +9,12 @@
         <div class="d-flex align-items-center justify-content-between mb-6">
             <div>
                 <a href="{{ route('admin.users.index') }}" class="text-muted text-hover-primary fs-7 mb-1 d-inline-block">
-                    <i class="fas fa-arrow-left me-1"></i> Kembali ke Daftar Pengguna
+                    Kembali ke Daftar Pengguna
                 </a>
                 <h2 class="text-dark fw-bolder mb-0">Tambah Akun Pengguna Baru (Manual)</h2>
             </div>
             <a href="{{ route('admin.users.import-form') }}" class="btn btn-sm btn-light-success fw-bolder">
-                <i class="fas fa-file-excel me-1"></i> Ingin Import Banyak Akun?
+                Ingin Import Banyak Akun?
             </a>
         </div>
 
@@ -41,7 +41,7 @@
                         <div class="col-md-6">
                             <label class="form-label fw-bolder text-dark required fs-7">Alamat Email</label>
                             <input type="email" name="email" class="form-control form-control-solid @error('email') is-invalid @enderror" 
-                                   value="{{ old('email') }}" placeholder="pengguna@simbim.ac.id" required />
+                                   value="{{ old('email') }}" placeholder="pengguna@gmail.com" required />
                             @error('email')
                                 <div class="invalid-feedback fs-7">{{ $message }}</div>
                             @enderror
@@ -142,9 +142,6 @@
                         <div class="position-relative">
                             <input type="text" name="password" id="pwd_input" class="form-control form-control-solid pe-10 @error('password') is-invalid @enderror" 
                                    value="{{ old('password', 'password123') }}" placeholder="Minimal 6 karakter" required />
-                            <span class="position-absolute top-50 end-0 translate-middle-y me-3 text-muted">
-                                <i class="fas fa-key fs-6"></i>
-                            </span>
                         </div>
                         @error('password')
                             <div class="invalid-feedback fs-7 d-block">{{ $message }}</div>
@@ -158,7 +155,7 @@
                     <div class="d-flex justify-content-end gap-3 pt-4 border-top">
                         <a href="{{ route('admin.users.index') }}" class="btn btn-light fw-bolder">Batal</a>
                         <button type="submit" class="btn btn-primary fw-bolder px-6">
-                            <i class="fas fa-check-circle me-1"></i> Simpan & Buat Akun
+                            Simpan & Buat Akun
                         </button>
                     </div>
                 </form>

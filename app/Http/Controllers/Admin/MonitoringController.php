@@ -18,9 +18,35 @@ class MonitoringController extends Controller
     ) {}
 
     /**
-     * Hak Akses Global: Pemantauan Data Mahasiswa.
+     * Hak Akses Global: Pemantauan Data Mahasiswa (Semua).
      */
     public function mahasiswa(Request $request): View
+    {
+        $kategori = (string) $request->query('kategori', $request->query('tipe', 'akademik'));
+
+        return $this->renderMahasiswaMonitoring($request, $kategori);
+    }
+
+    /**
+     * Hak Akses Global: Pemantauan Data Mahasiswa — Bimbingan Akademik.
+     */
+    public function mahasiswaAkademik(Request $request): View
+    {
+        return $this->renderMahasiswaMonitoring($request, 'akademik');
+    }
+
+    /**
+     * Hak Akses Global: Pemantauan Data Mahasiswa — Bimbingan Skripsi.
+     */
+    public function mahasiswaSkripsi(Request $request): View
+    {
+        return $this->renderMahasiswaMonitoring($request, 'skripsi');
+    }
+
+    /**
+     * Render pemantauan mahasiswa berdasarkan kategori ('semua', 'akademik', 'skripsi').
+     */
+    protected function renderMahasiswaMonitoring(Request $request, string $kategori = 'semua'): View
     {
         try {
             $mahasiswaUsers = User::with('dosenWali:id,name')->where('role', 'mahasiswa')->latest()->get();
@@ -36,16 +62,22 @@ class MonitoringController extends Controller
                 'nama' => 'Andi Pratama',
                 'prodi' => $prodi,
                 'semester' => 'Semester 7',
+                'semester_angka' => 7,
                 'pembimbing' => 'Dr. Siti Rahmawati, M.Kom.',
                 'dosen_wali' => 'Prof. Dr. Ir. Ahmad Rizal, M.T.',
                 'judul_skripsi' => 'Rancang Bangun Sistem Informasi Bimbingan Tugas Akhir Berbasis Web Menggunakan Arsitektur Microservices',
                 'bab_aktif' => 'Bab III — Metodologi Penelitian',
+                'progres_skripsi' => 'Bab III — Metodologi Penelitian',
                 'progres_persen' => 65,
                 'status_akademik' => 'KRS ACC (21 SKS)',
                 'total_sesi' => 16,
                 'sesi_skripsi' => 10,
                 'sesi_akademik' => 6,
-                'status_kelayakan' => 'Sedang Bimbingan',
+                'status_perwalian' => 'Selesai (ACC Wali)',
+                'acc_pembimbing' => false,
+                'status_kelayakan_sidang' => 'Belum Layak (Proses Bimbingan)',
+                'status_kelayakan' => 'Belum Layak (Proses Bimbingan)',
+                'sudah_mengajukan_skripsi' => true,
                 'badge' => 'primary',
             ],
             [
@@ -53,51 +85,92 @@ class MonitoringController extends Controller
                 'nama' => 'Cut Nadia Zahra',
                 'prodi' => $prodi,
                 'semester' => 'Semester 7',
+                'semester_angka' => 7,
                 'pembimbing' => 'Dr. Siti Rahmawati, M.Kom.',
                 'dosen_wali' => 'Prof. Dr. Eng. Ir. Herman, M.T.',
                 'judul_skripsi' => 'Penerapan Algoritma Deep Learning LSTM untuk Prediksi Kebutuhan Energi Listrik Wilayah Jawa Barat',
                 'bab_aktif' => 'Bab I — Pendahuluan',
+                'progres_skripsi' => 'Bab I — Pendahuluan',
                 'progres_persen' => 25,
                 'status_akademik' => 'KRS ACC (22 SKS)',
                 'total_sesi' => 7,
                 'sesi_skripsi' => 4,
                 'sesi_akademik' => 3,
-                'status_kelayakan' => 'Sedang Bimbingan',
-                'badge' => 'info',
+                'status_perwalian' => 'Selesai (ACC Wali)',
+                'acc_pembimbing' => false,
+                'status_kelayakan_sidang' => 'Belum Layak (Proses Bimbingan)',
+                'status_kelayakan' => 'Belum Layak (Proses Bimbingan)',
+                'sudah_mengajukan_skripsi' => true,
+                'badge' => 'primary',
             ],
             [
                 'nim' => '2108107010012',
                 'nama' => 'Muhammad Rifqi Ramadhan',
                 'prodi' => $prodi,
                 'semester' => 'Semester 7',
+                'semester_angka' => 7,
                 'pembimbing' => 'Dr. Ir. Teuku Muhammad, M.T.',
                 'dosen_wali' => 'Prof. Dr. Ir. Ahmad Rizal, M.T.',
                 'judul_skripsi' => 'Implementasi Computer Vision YOLOv8 untuk Klasifikasi Sarana Ruang Kelas Cerdas PSTI UPI Berbasis Mobile',
-                'bab_aktif' => 'Bab IV — Hasil dan Pembahasan',
-                'progres_persen' => 85,
+                'bab_aktif' => 'Bab V — Kesimpulan (Selesai)',
+                'progres_skripsi' => 'Bab V — Kesimpulan (Selesai)',
+                'progres_persen' => 100,
                 'status_akademik' => 'KRS ACC (20 SKS)',
                 'total_sesi' => 18,
                 'sesi_skripsi' => 14,
                 'sesi_akademik' => 4,
-                'status_kelayakan' => 'Siap Sempro / Sidang',
-                'badge' => 'success',
+                'status_perwalian' => 'Selesai (ACC Wali)',
+                'acc_pembimbing' => true,
+                'status_kelayakan_sidang' => 'Layak Sidang (Sudah ACC)',
+                'status_kelayakan' => 'Layak Sidang (Sudah ACC)',
+                'sudah_mengajukan_skripsi' => true,
+                'badge' => 'primary',
             ],
             [
                 'nim' => '2108107010055',
                 'nama' => 'Dinda Putri Ayu',
                 'prodi' => $prodi,
                 'semester' => 'Semester 7',
+                'semester_angka' => 7,
                 'pembimbing' => 'Dr. Ir. Hendra, M.T.',
                 'dosen_wali' => 'Prof. Dr. Eng. Ir. Herman, M.T.',
                 'judul_skripsi' => 'Analisis Sentimen Opini Publik Layanan Akademik PSTI UPI pada Media Sosial Menggunakan Pendekatan IndoBERT',
                 'bab_aktif' => 'Bab V — Kesimpulan & Rekomendasi',
+                'progres_skripsi' => 'Bab V — Kesimpulan & Rekomendasi',
                 'progres_persen' => 95,
                 'status_akademik' => 'KRS ACC (18 SKS)',
                 'total_sesi' => 20,
                 'sesi_skripsi' => 16,
                 'sesi_akademik' => 4,
-                'status_kelayakan' => 'Menunggu Sidang Akhir',
-                'badge' => 'warning',
+                'status_perwalian' => 'Proses Revisi KRS',
+                'acc_pembimbing' => false,
+                'status_kelayakan_sidang' => 'Belum Layak (Proses Bimbingan)',
+                'status_kelayakan' => 'Belum Layak (Proses Bimbingan)',
+                'sudah_mengajukan_skripsi' => true,
+                'badge' => 'primary',
+            ],
+            [
+                'nim' => '2208107010088',
+                'nama' => 'Rian Mahendra',
+                'prodi' => $prodi,
+                'semester' => 'Semester 5',
+                'semester_angka' => 5,
+                'pembimbing' => 'Belum Memenuhi Syarat',
+                'dosen_wali' => 'Dr. Siti Rahmawati, M.Kom.',
+                'judul_skripsi' => 'Belum Memenuhi Syarat SKS / Semester',
+                'bab_aktif' => 'Belum Memenuhi Syarat SKS / Semester',
+                'progres_skripsi' => 'Belum Memenuhi Syarat SKS (Min. Semester 7)',
+                'progres_persen' => 0,
+                'status_akademik' => 'KRS ACC (22 SKS)',
+                'total_sesi' => 4,
+                'sesi_skripsi' => 0,
+                'sesi_akademik' => 4,
+                'status_perwalian' => 'Selesai (ACC Wali)',
+                'acc_pembimbing' => false,
+                'status_kelayakan_sidang' => 'Belum Memenuhi Syarat (Min. Semester 7)',
+                'status_kelayakan' => 'Belum Memenuhi Syarat (Min. Semester 7)',
+                'sudah_mengajukan_skripsi' => false,
+                'badge' => 'secondary',
             ],
         ];
 
@@ -161,6 +234,7 @@ class MonitoringController extends Controller
                                 $daftarMahasiswa[$idx]['progres_persen'] = (int) $mhsSkripsi->progres_persen;
                                 $daftarMahasiswa[$idx]['sesi_skripsi'] = $sesiSkripsi;
                                 $daftarMahasiswa[$idx]['total_sesi'] = $sesiSkripsi + $daftarMahasiswa[$idx]['sesi_akademik'];
+                                $daftarMahasiswa[$idx]['sudah_mengajukan_skripsi'] = true;
                             }
                         }
                     }
@@ -189,6 +263,7 @@ class MonitoringController extends Controller
                     'sesi_akademik' => $sesiAkademik,
                     'status_kelayakan' => $statusKelayakan,
                     'badge' => $badge,
+                    'sudah_mengajukan_skripsi' => $mhsSkripsi !== null,
                 ];
             }
 
@@ -199,21 +274,78 @@ class MonitoringController extends Controller
             // Gunakan data fallback statis apabila database belum tersedia pada unit test terisolasi.
         }
 
+        foreach ($daftarMahasiswa as $idx => $item) {
+            $semAngka = $item['semester_angka'] ?? (int) filter_var($item['semester'] ?? '7', FILTER_SANITIZE_NUMBER_INT) ?: 7;
+            $daftarMahasiswa[$idx]['semester_angka'] = $semAngka;
+
+            if (empty($daftarMahasiswa[$idx]['status_perwalian'])) {
+                $daftarMahasiswa[$idx]['status_perwalian'] = str_contains($item['status_akademik'] ?? '', 'ACC')
+                    ? 'Selesai (ACC Wali)'
+                    : (str_contains($item['status_akademik'] ?? '', 'Revisi') ? 'Proses Revisi KRS' : 'Akun Baru / Belum Perwalian');
+            }
+
+            $hasSkripsi = ! empty($item['sudah_mengajukan_skripsi'])
+                || (! empty($item['judul_skripsi'])
+                    && ! str_contains($item['judul_skripsi'], 'Belum ada judul')
+                    && ! str_contains($item['judul_skripsi'], 'Belum Memenuhi Syarat')
+                    && ! in_array($item['bab_aktif'] ?? '', ['Belum Ada Draf', 'Belum Memenuhi Syarat SKS / Semester']));
+
+            $daftarMahasiswa[$idx]['sudah_mengajukan_skripsi'] = $hasSkripsi;
+
+            $isEligible = ($semAngka >= 7);
+            $babAktif = $item['bab_aktif'] ?? 'Bab I — Pendahuluan';
+            $progres = (int) ($item['progres_persen'] ?? 0);
+            $sesiSkripsi = (int) ($item['sesi_skripsi'] ?? 0);
+            $accPembimbing = ! empty($item['acc_pembimbing']);
+
+            if (! $isEligible) {
+                $daftarMahasiswa[$idx]['progres_skripsi'] = 'Belum Memenuhi Syarat SKS (Min. Semester 7)';
+                $daftarMahasiswa[$idx]['status_kelayakan_sidang'] = 'Belum Memenuhi Syarat (Min. Semester 7)';
+                $daftarMahasiswa[$idx]['pembimbing'] = 'Belum Memenuhi Syarat';
+            } else {
+                $daftarMahasiswa[$idx]['progres_skripsi'] = $babAktif;
+                $isSelesai = $progres >= 100 || str_contains(strtolower($babAktif), 'selesai') || str_contains(strtolower($babAktif), 'v');
+
+                if ($isSelesai && ($accPembimbing || $sesiSkripsi >= 10)) {
+                    $daftarMahasiswa[$idx]['status_kelayakan_sidang'] = 'Layak Sidang (Sudah ACC)';
+                } else {
+                    $daftarMahasiswa[$idx]['status_kelayakan_sidang'] = 'Belum Layak (Proses Bimbingan)';
+                }
+            }
+        }
+
         $totalMhs = count($daftarMahasiswa);
-        $aktifSkripsi = count(array_filter($daftarMahasiswa, fn (array $m): bool => ($m['progres_persen'] ?? 0) > 0));
-        $rataProgres = $totalMhs > 0
-            ? round(collect($daftarMahasiswa)->avg('progres_persen'), 1)
+        $totalMhsSkripsi = count(array_filter($daftarMahasiswa, fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi'])));
+        $aktifSkripsi = count(array_filter($daftarMahasiswa, fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi']) && ($m['progres_persen'] ?? 0) > 0));
+        $rataProgres = $totalMhsSkripsi > 0
+            ? round(collect($daftarMahasiswa)->filter(fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi']))->avg('progres_persen'), 1)
             : 0.0;
-        $siapSidang = count(array_filter($daftarMahasiswa, fn (array $m): bool => ($m['progres_persen'] ?? 0) >= 85));
+        $siapSidang = count(array_filter($daftarMahasiswa, fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi']) && str_contains($m['status_kelayakan_sidang'] ?? '', 'Layak Sidang')));
+
+        $krsAcc = count(array_filter($daftarMahasiswa, fn (array $m): bool => str_contains($m['status_akademik'] ?? '', 'ACC') || str_contains($m['status_perwalian'] ?? '', 'ACC')));
+        $krsRevisi = count(array_filter($daftarMahasiswa, fn (array $m): bool => str_contains($m['status_akademik'] ?? '', 'Revisi') || str_contains($m['status_perwalian'] ?? '', 'Revisi')));
+        $totalSesiAkademik = (int) collect($daftarMahasiswa)->sum('sesi_akademik');
+
+        if ($kategori === 'skripsi') {
+            $daftarMahasiswa = array_values(array_filter(
+                $daftarMahasiswa,
+                fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi'])
+            ));
+        }
 
         $daftarMahasiswa = $this->paginateItems($daftarMahasiswa, 6);
 
         return view('admin.monitoring.mahasiswa', compact(
             'mahasiswaUsers',
             'daftarMahasiswa',
+            'totalMhsSkripsi',
             'aktifSkripsi',
             'rataProgres',
-            'siapSidang'
+            'siapSidang',
+            'krsAcc',
+            'krsRevisi',
+            'totalSesiAkademik',
+            'kategori'
         ));
     }
 

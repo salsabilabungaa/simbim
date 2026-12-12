@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Models\PerwalianMahasiswa;
 use App\Models\SkripsiDokumen;
 use App\Models\User;
 use App\Services\SkripsiRevisiService;
@@ -25,6 +26,7 @@ class BimbinganSkripsiController extends BaseMahasiswaController
         $user = Auth::user();
         $context = $this->resolveMahasiswaContext($user);
         $mahasiswa = $context['mahasiswa'];
+        $perwalian = $context['perwalian'];
         $dokumenModel = $context['dokumen'];
         $isPersistedStudent = $context['is_persisted_student'];
 
@@ -368,12 +370,15 @@ class BimbinganSkripsiController extends BaseMahasiswaController
         }
 
         $riwayatBimbinganPaginated = $this->paginateItems($riwayatBimbingan, 6);
+        $semesterBerjalan = $perwalian?->semester_berjalan !== null ? (int) $perwalian->semester_berjalan : 7;
+        $isEligibleSemester = $semesterBerjalan >= 7;
 
         return view('mahasiswa.bimbingan_skripsi', [
             'mahasiswa' => $mahasiswa,
             'dosen_pembimbing' => $dosenPembimbing,
             'dosen_options' => $this->fetchDosenOptions(),
-            'can_create_initial' => $isPersistedStudent,
+            'can_create_initial' => $isPersistedStudent && $isEligibleSemester,
+            'is_eligible_skripsi' => $isEligibleSemester,
             'is_persisted_student' => $isPersistedStudent,
             'active_dokumen_id' => $activeDokumenId,
             'ringkasan' => $ringkasan,
@@ -394,6 +399,13 @@ class BimbinganSkripsiController extends BaseMahasiswaController
     {
         $user = Auth::user();
         abort_if(! $user || ! $user->exists, 403);
+
+        $perwalian = PerwalianMahasiswa::where('mahasiswa_id', $user->id)->latest('updated_at')->first();
+        $semester = $perwalian?->semester_berjalan !== null ? (int) $perwalian->semester_berjalan : 7;
+        $sks = $perwalian?->sks_diambil !== null ? (int) $perwalian->sks_diambil : 0;
+        if ($semester < 7 && $sks < 100) {
+            return back()->with('error', 'Pengajuan skripsi hanya dapat dilakukan oleh mahasiswa semester 7 ke atas atau yang telah memenuhi persyaratan SKS.');
+        }
 
         $existing = SkripsiDokumen::where('mahasiswa_id', $user->id)
             ->latest('updated_at')
@@ -647,7 +659,7 @@ class BimbinganSkripsiController extends BaseMahasiswaController
     {
         abort_if(! $user, 403);
 
-        if ($user->isAdmin()) {
+        if ($user->hasGlobalMonitoringAccess()) {
             return;
         }
 

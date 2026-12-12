@@ -1,8 +1,8 @@
 <div id="kt_aside" class="aside aside-dark aside-hoverable" data-kt-drawer="true" data-kt-drawer-name="aside" data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true" data-kt-drawer-width="{default:'200px', '300px': '250px'}" data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_aside_mobile_toggle">
     <div class="aside-logo flex-column-auto" id="kt_aside_logo">
         <a href="{{ route('mahasiswa.beranda') }}" class="d-flex align-items-center">
-            <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-logo-dark.png') }}" class="psti-brand-logo logo-default me-2" />
-            <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}" class="psti-brand-icon logo-minimize d-none" />
+            <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="psti-brand-icon logo-default me-2" />
+            <img alt="BIMASTI" src="{{ asset('assets/media/logos/psti-icon.png') }}?v={{ @filemtime(public_path('assets/media/logos/psti-icon.png')) }}" class="psti-brand-icon logo-minimize d-none" />
             <span class="badge badge-navy fw-bolder fs-8 px-2 py-1 logo-default">MAHASISWA</span>
         </a>
         <div id="kt_aside_toggle" class="btn btn-icon w-auto px-0 btn-active-color-primary aside-toggle" data-kt-toggle="true" data-kt-toggle-state="active" data-kt-toggle-target="body" data-kt-toggle-name="aside-minimize">
@@ -25,67 +25,31 @@
                 </div>
                 <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('mahasiswa.beranda') ? 'active' : '' }}" href="{{ route('mahasiswa.beranda') }}">
-                        <span class="menu-icon">
-                            <span class="svg-icon svg-icon-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <rect x="2" y="2" width="9" height="9" rx="2" fill="black" />
-                                    <rect opacity="0.3" x="13" y="2" width="9" height="9" rx="2" fill="black" />
-                                    <rect opacity="0.3" x="13" y="13" width="9" height="9" rx="2" fill="black" />
-                                    <rect opacity="0.3" x="2" y="13" width="9" height="9" rx="2" fill="black" />
-                                </svg>
-                            </span>
-                        </span>
                         <span class="menu-title">Dashboard</span>
                     </a>
                 </div>
                 <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('mahasiswa.bimbingan-skripsi*') ? 'active' : '' }}" href="{{ route('mahasiswa.bimbingan-skripsi') }}">
-                        <span class="menu-icon">
-                            <span class="svg-icon svg-icon-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <path opacity="0.3" d="M19 22H5C4.4 22 4 21.6 4 21V3C4 2.4 4.4 2 5 2H14L20 8V21C20 21.6 19.6 22 19 22Z" fill="black" />
-                                    <path d="M15 8H20L14 2V7C14 7.6 14.4 8 15 8Z" fill="black" />
-                                </svg>
-                            </span>
-                        </span>
                         <span class="menu-title">Bimbingan Skripsi</span>
                     </a>
                 </div>
                 <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('mahasiswa.bimbingan-akademik*') ? 'active' : '' }}" href="{{ route('mahasiswa.bimbingan-akademik') }}">
-                        <span class="menu-icon">
-                            <span class="svg-icon svg-icon-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <path opacity="0.3" d="M22 12C22 17.5 17.5 22 12 22C6.5 22 2 17.5 2 12C2 6.5 6.5 2 12 2C17.5 2 22 6.5 22 12ZM12 7C9.2 7 7 9.2 7 12C7 14.8 9.2 17 12 17C14.8 17 17 14.8 17 12C17 9.2 14.8 7 12 7Z" fill="black" />
-                                    <path d="M12 9C10.3 9 9 10.3 9 12C9 13.7 10.3 15 12 15C13.7 15 15 13.7 15 12C15 10.3 13.7 9 12 9Z" fill="black" />
-                                </svg>
-                            </span>
-                        </span>
                         <span class="menu-title">Bimbingan Akademik</span>
                     </a>
                 </div>
                 <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('mahasiswa.riwayat-bimbingan*') ? 'active' : '' }}" href="{{ route('mahasiswa.riwayat-bimbingan') }}">
-                        <span class="menu-icon">
-                            <span class="svg-icon svg-icon-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <path opacity="0.3" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" fill="black" />
-                                    <path d="M13 7H11V13H17V11H13V7Z" fill="black" />
-                                </svg>
-                            </span>
-                        </span>
                         <span class="menu-title">Riwayat Bimbingan</span>
                     </a>
                 </div>
-
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
-                        <span class="menu-icon">
-                            <i class="fas fa-user-edit fs-3 text-warning"></i>
-                        </span>
-                        <span class="menu-title">Edit Profil Saya</span>
+                    <a class="menu-link {{ request()->routeIs('mahasiswa.help*') ? 'active' : '' }}" href="javascript:void(0)" role="button" data-bs-toggle="modal" data-bs-target="#modal_help_center" title="Laporkan kendala dosen pembimbing">
+                        <span class="menu-title">Laporkan</span>
                     </a>
                 </div>
+
+
             </div>
         </div>
     </div>

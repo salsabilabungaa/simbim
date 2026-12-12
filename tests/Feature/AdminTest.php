@@ -12,7 +12,7 @@ class AdminTest extends TestCase
         $user = new User;
         $user->id = 999;
         $user->name = 'Test '.ucfirst($role);
-        $user->email = "test_{$role}@simbim.ac.id";
+        $user->email = "test_{$role}@gmail.com";
         $user->role = $role;
         $user->nomor_induk = 'ID_'.strtoupper($role);
         $user->program_studi = config('simbim.prodi', 'Pendidikan Sistem dan Teknologi Informasi (PSTI)');
@@ -49,7 +49,8 @@ class AdminTest extends TestCase
         $response = $this->actingAs($admin)->get('/admin/beranda');
         $response->assertStatus(200);
         $response->assertSee('Selamat Datang');
-        $response->assertSee('Hak Akses Global');
+        $response->assertSee('Pemantauan');
+        $response->assertSee('Kebutuhan Akreditasi');
     }
 
     public function test_admin_dapat_mengakses_form_tambah_akun_manual(): void
@@ -192,7 +193,7 @@ class AdminTest extends TestCase
     {
         // 1. Login dengan email lengkap
         $resEmail = $this->post('/login', [
-            'login' => 'admin@simbim.ac.id',
+            'login' => 'admin@gmail.com',
             'password' => 'password',
         ]);
         $resEmail->assertRedirect(route('admin.beranda'));
@@ -219,7 +220,7 @@ class AdminTest extends TestCase
     {
         // 1. Login dengan email lengkap
         $resEmail = $this->post('/login', [
-            'login' => 'dewan@simbim.ac.id',
+            'login' => 'dewan@gmail.com',
             'password' => 'password',
         ]);
         $resEmail->assertRedirect(route('dewan-skripsi.beranda'));
@@ -246,7 +247,7 @@ class AdminTest extends TestCase
     {
         // 1. Login dengan email lengkap
         $resEmail = $this->post('/login', [
-            'login' => 'gkm@simbim.ac.id',
+            'login' => 'gkm@gmail.com',
             'password' => 'password',
         ]);
         $resEmail->assertRedirect(route('gkm.beranda'));
@@ -305,5 +306,119 @@ class AdminTest extends TestCase
             ->assertSee('UNIVERSITAS PENDIDIKAN INDONESIA (UPI)')
             ->assertDontSee('UNIVERSITAS SYIAH KUALA')
             ->assertDontSee('Banda Aceh');
+    }
+
+    public function test_admin_sidebar_hapus_edit_profile_dan_memiliki_dropdown_data_mahasiswa(): void
+    {
+        $admin = $this->createMockUser('admin');
+
+        $response = $this->actingAs($admin)->get('/admin/beranda');
+        $response->assertStatus(200);
+
+        // Sidebar tidak boleh memuat Edit Profil Saya
+        $response->assertDontSee('Edit Profil Saya');
+
+        // Sidebar memuat dropdown Data Mahasiswa dengan Bimbingan Akademik dan Bimbingan Skripsi
+        $response->assertSee('Data Mahasiswa');
+        $response->assertSee('Bimbingan Akademik');
+        $response->assertSee('Bimbingan Skripsi');
+        $response->assertSee(route('admin.monitoring.mahasiswa.akademik'));
+        $response->assertSee(route('admin.monitoring.mahasiswa.skripsi'));
+    }
+
+    public function test_admin_dapat_mengakses_monitoring_mahasiswa_akademik_dan_skripsi(): void
+    {
+        $admin = $this->createMockUser('admin');
+
+        $resAkademik = $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa.akademik'));
+        $resAkademik->assertStatus(200);
+        $resAkademik->assertSee('Data Mahasiswa');
+        $resAkademik->assertSee('Bimbingan Akademik');
+        $resAkademik->assertSee('Dosen Wali');
+        $resAkademik->assertSee('Status KRS');
+        $resAkademik->assertSee('Status Perwalian');
+        $resAkademik->assertDontSee('Semua Data');
+        $resAkademik->assertDontSee('symbol-35px');
+
+        $resSkripsi = $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa.skripsi'));
+        $resSkripsi->assertStatus(200);
+        $resSkripsi->assertSee('Data Mahasiswa');
+        $resSkripsi->assertSee('Bimbingan Skripsi');
+        $resSkripsi->assertSee('Dosen Pembimbing');
+        $resSkripsi->assertSee('Progres Skripsi');
+        $resSkripsi->assertSee('Status Kelayakan Sidang');
+        $resSkripsi->assertSee('Layak Sidang (Sudah ACC)');
+        $resSkripsi->assertSee('Belum Layak (Proses Bimbingan)');
+        $resSkripsi->assertDontSee('Semua Data');
+        $resSkripsi->assertDontSee('symbol-35px');
+        $resSkripsi->assertDontSee('Rian Mahendra');
+    }
+
+    public function test_admin_dapat_mengakses_kebutuhan_akreditasi_bimbingan_akademik_dengan_kategori_periode(): void
+    {
+        $admin = $this->createMockUser('admin');
+
+        $response = $this->actingAs($admin)->get(route('admin.akreditasi.akademik'));
+        $response->assertStatus(200);
+        $response->assertSee('Kebutuhan Akreditasi');
+        $response->assertSee('Riwayat Bimbingan Akademik');
+        $response->assertSee('Mingguan');
+        $response->assertSee('Bulanan');
+        $response->assertSee('Tahunan');
+        $response->assertSee('Total Bimbingan Selesai');
+
+        // Filter periode mingguan
+        $resMingguan = $this->actingAs($admin)->get(route('admin.akreditasi.akademik', ['periode' => 'mingguan']));
+        $resMingguan->assertStatus(200);
+
+        // Filter periode bulanan
+        $resBulanan = $this->actingAs($admin)->get(route('admin.akreditasi.akademik', ['periode' => 'bulanan']));
+        $resBulanan->assertStatus(200);
+
+        // Filter periode tahunan
+        $resTahunan = $this->actingAs($admin)->get(route('admin.akreditasi.akademik', ['periode' => 'tahunan']));
+        $resTahunan->assertStatus(200);
+    }
+
+    public function test_admin_dapat_mengakses_kebutuhan_akreditasi_bimbingan_skripsi_dengan_filter_tahun(): void
+    {
+        $admin = $this->createMockUser('admin');
+
+        $response = $this->actingAs($admin)->get(route('admin.akreditasi.skripsi'));
+        $response->assertStatus(200);
+        $response->assertSee('Kebutuhan Akreditasi');
+        $response->assertSee('Riwayat Bimbingan Skripsi');
+        $response->assertSee('Pilih Tahun:');
+        $response->assertSee('Tahun 2018');
+        $response->assertSee('Tahun 2026');
+        $response->assertSee('Layak Sidang (Sudah ACC)');
+
+        // Filter tahun 2024
+        $res2024 = $this->actingAs($admin)->get(route('admin.akreditasi.skripsi', ['tahun' => '2024']));
+        $res2024->assertStatus(200);
+        $res2024->assertSee('Menampilkan Tahun: 2024');
+    }
+
+    public function test_admin_dapat_mengakses_kebutuhan_akreditasi_dokumen_skripsi(): void
+    {
+        $admin = $this->createMockUser('admin');
+
+        $response = $this->actingAs($admin)->get(route('admin.akreditasi.dokumen-skripsi'));
+        $response->assertStatus(200);
+        $response->assertSee('Kebutuhan Akreditasi');
+        $response->assertSee('Dokumen Skripsi');
+        $response->assertSee('Repositori Tugas Akhir');
+        $response->assertSee('Total Dokumen Terarsip');
+        $response->assertSee('Naskah Disetujui (ACC)');
+
+        // Kolom Bab / Naskah dan Status Draf telah dihapus
+        $response->assertDontSee('Bab / Naskah');
+        $response->assertDontSee('Status Draf');
+
+        // Hanya dokumen skripsi yang sudah selesai/ACC yang muncul
+        $response->assertDontSee('Dalam Proses Revisi');
+        $response->assertDontSee('Dalam Proses Bimbingan');
+        $response->assertSee('Muhammad Rifqi Ramadhan');
+        $response->assertSee('Selesai Disetujui (ACC)');
     }
 }
