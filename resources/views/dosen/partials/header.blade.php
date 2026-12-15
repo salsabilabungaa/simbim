@@ -58,9 +58,7 @@
                 <!-- User Profile Dropdown (Popout sesuai desain) -->
                 <div class="d-flex align-items-center ms-1 ms-lg-3" id="kt_header_user_menu_toggle">
                     <div class="cursor-pointer d-flex align-items-center px-2 py-1 text-hover-primary" data-kt-menu-trigger="click" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end">
-                        <div class="symbol symbol-30px symbol-circle me-2 bg-light-success text-success fw-bolder d-flex align-items-center justify-content-center">
-                            {{ strtoupper(substr(auth()->user()->name ?? ($dosen['nama'] ?? 'D'), 0, 1)) }}
-                        </div>
+                        @include('partials.user_avatar', ['avatarUser' => auth()->user(), 'fallbackName' => $dosen['nama'] ?? 'Dosen'])
                         <span class="text-gray-700 fw-bold fs-7 text-uppercase ls-1">{{ auth()->user()->name ?? ($dosen['nama'] ?? 'Dosen') }}</span>
                     </div>
 
@@ -68,7 +66,8 @@
                     <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg menu-state-primary fw-bold py-4 fs-6 w-275px w-md-300px" data-kt-menu="true">
                         <!-- 1. Header Informasi Dosen (Center-aligned) -->
                         <div class="menu-item px-3">
-                            <div class="menu-content d-flex flex-column text-center px-3 py-2">
+                            <div class="menu-content d-flex flex-column align-items-center text-center px-3 py-2">
+                                @include('partials.user_avatar', ['avatarUser' => auth()->user(), 'fallbackName' => $dosen['nama'] ?? 'Dosen', 'size' => '45px', 'extraClass' => 'mb-2'])
                                 <div class="fw-bolder text-gray-800 fs-6 text-uppercase mb-1" style="letter-spacing: 0.5px;">
                                     {{ auth()->user()->name ?? ($dosen['nama'] ?? 'DR. SITI RAHMAWATI, M.KOM.') }}
                                 </div>
@@ -118,46 +117,46 @@
                 </div>
             </div>
             <div class="modal-body px-8 py-6">
-                <form id="form_edit_profil_dosen" onsubmit="simpanProfilDosen(event)">
-                    <div class="text-center mb-6">
-                        <div class="symbol symbol-70px symbol-circle bg-light-primary text-primary fw-bolder fs-1 mb-2 mx-auto d-flex align-items-center justify-content-center">
-                            {{ strtoupper(substr(auth()->user()->name ?? ($dosen['nama'] ?? 'D'), 0, 1)) }}
-                        </div>
+                <form id="form_edit_profil_dosen" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+                    <div class="text-center mb-6 d-flex flex-column align-items-center">
+                        @include('partials.user_avatar', ['avatarUser' => auth()->user(), 'fallbackName' => $dosen['nama'] ?? 'Dosen', 'bgClass' => 'bg-light-primary text-primary fs-1', 'size' => '70px', 'extraClass' => 'mb-2'])
                         <div class="fw-bolder fs-6 text-gray-800">{{ auth()->user()->name ?? ($dosen['nama'] ?? 'Dosen Pembimbing') }}</div>
                         <div class="text-muted fs-7">NIP: {{ auth()->user()->nomor_induk ?? ($dosen['nip'] ?? '-') }}</div>
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bolder text-gray-700 fs-7 required">Nama Lengkap & Gelar</label>
-                        <input type="text" class="form-control form-control-solid" id="edit_nama_dosen" value="{{ auth()->user()->name ?? ($dosen['nama'] ?? 'Dr. Siti Rahmawati, M.Kom.') }}" required />
+                        <label class="form-label fw-bolder text-gray-700 fs-7 required">Nama Lengkap &amp; Gelar</label>
+                        <input type="text" name="name" class="form-control form-control-solid" id="edit_nama_dosen" value="{{ auth()->user()->name ?? ($dosen['nama'] ?? 'Dr. Siti Rahmawati, M.Kom.') }}" required />
                     </div>
 
                     <div class="row g-3 mb-4">
                         <div class="col-sm-6">
                             <label class="form-label fw-bolder text-gray-700 fs-7 required">NIP / Nomor Induk</label>
-                            <input type="text" class="form-control form-control-solid" id="edit_nip_dosen" value="{{ auth()->user()->nomor_induk ?? ($dosen['nip'] ?? '198503152010122001') }}" required />
+                            <input type="text" name="nip" class="form-control form-control-solid" id="edit_nip_dosen" value="{{ auth()->user()->nomor_induk ?? ($dosen['nip'] ?? '198503152010122001') }}" required />
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label fw-bolder text-gray-700 fs-7 required">Program Studi</label>
-                            <input type="text" class="form-control form-control-solid" id="edit_prodi_dosen" value="{{ auth()->user()?->program_studi ?: ($dosen['program_studi'] ?? config('simbim.prodi')) }}" required />
+                            <input type="text" name="program_studi" class="form-control form-control-solid" id="edit_prodi_dosen" value="{{ auth()->user()?->program_studi ?: ($dosen['program_studi'] ?? config('simbim.prodi')) }}" required />
                         </div>
                     </div>
 
                     <div class="row g-3 mb-4">
                         <div class="col-sm-6">
-                            <label class="form-label fw-bolder text-gray-700 fs-7">Email</label>
-                            <input type="email" class="form-control form-control-solid" id="edit_email_dosen" value="{{ auth()->user()?->email ?? ($dosen['email'] ?? 'dosen@'.config('simbim.email_domain')) }}" />
+                            <label class="form-label fw-bolder text-gray-700 fs-7 required">Email</label>
+                            <input type="email" name="email" class="form-control form-control-solid" id="edit_email_dosen" value="{{ auth()->user()?->email ?? ($dosen['email'] ?? 'dosen@'.config('simbim.email_domain')) }}" required />
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-bolder text-gray-700 fs-7">Nomor Telepon / WhatsApp</label>
-                            <input type="text" class="form-control form-control-solid" id="edit_telepon_dosen" value="{{ $dosen['telepon'] ?? '+62 812-6900-8821' }}" />
+                            <label class="form-label fw-bolder text-gray-700 fs-7">Bidang Kepakaran</label>
+                            <input type="text" name="bidang_kepakaran" class="form-control form-control-solid" id="edit_bidang_dosen" value="{{ auth()->user()?->bidang_kepakaran ?: ($dosen['bidang'] ?? '') }}" />
                         </div>
                     </div>
 
                     <div class="row g-3 mb-5">
                         <div class="col-sm-6">
                             <label class="form-label fw-bolder text-gray-700 fs-7">Ruangan Dosen</label>
-                            <input type="text" class="form-control form-control-solid" id="edit_ruangan_dosen" value="{{ $dosen['ruangan'] ?? config('simbim.ruang_prodi') }}" />
+                            <input type="text" class="form-control form-control-solid" id="edit_ruangan_dosen" value="{{ $dosen['ruangan'] ?? config('simbim.ruang_prodi') }}" readonly />
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label fw-bolder text-gray-700 fs-7">Status Kehadiran</label>
@@ -189,24 +188,5 @@
             const modal = new bootstrap.Modal(modalEl);
             modal.show();
         }
-    }
-
-    function simpanProfilDosen(e) {
-        e.preventDefault();
-        const modalEl = document.getElementById('modal_edit_profil_dosen');
-        if (modalEl) {
-            const modal = bootstrap.Modal.getInstance(modalEl);
-            if (modal) {
-                modal.hide();
-            }
-        }
-
-        Swal.fire({
-            icon: 'success',
-            title: 'Profil Berhasil Disimpan',
-            text: 'Informasi data diri dan ketersediaan bimbingan dosen telah diperbarui.',
-            confirmButtonText: 'Selesai',
-            customClass: { confirmButton: 'btn btn-primary' }
-        });
     }
 </script>

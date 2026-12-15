@@ -32,15 +32,14 @@
             <div class="d-flex align-items-stretch flex-shrink-0">
                 <div class="d-flex align-items-center ms-1 ms-lg-3" id="kt_header_user_menu_toggle">
                     <div class="cursor-pointer d-flex align-items-center px-2 py-1 text-hover-primary" data-kt-menu-trigger="click" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end">
-                        <div class="symbol symbol-30px symbol-circle me-2 bg-light-primary text-primary fw-bolder d-flex align-items-center justify-content-center">
-                            {{ strtoupper(substr(auth()->user()->name ?? 'K', 0, 1)) }}
-                        </div>
+                        @include('partials.user_avatar', ['avatarUser' => auth()->user(), 'fallbackName' => 'Kepala Prodi', 'bgClass' => 'bg-light-primary text-primary'])
                         <span class="text-gray-700 fw-bold fs-7 text-uppercase ls-1">{{ auth()->user()->name ?? 'Kepala Prodi' }}</span>
                     </div>
 
                     <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg menu-state-primary fw-bold py-4 fs-6 w-275px w-md-300px" data-kt-menu="true">
                         <div class="menu-item px-3">
-                            <div class="menu-content d-flex flex-column text-center px-3 py-2">
+                            <div class="menu-content d-flex flex-column align-items-center text-center px-3 py-2">
+                                @include('partials.user_avatar', ['avatarUser' => auth()->user(), 'fallbackName' => 'Kepala Prodi', 'bgClass' => 'bg-light-primary text-primary', 'size' => '45px', 'extraClass' => 'mb-2'])
                                 <div class="fw-bolder text-gray-800 fs-6 text-uppercase mb-1" style="letter-spacing: 0.5px;">
                                     {{ auth()->user()->name ?? 'Kepala Prodi' }}
                                 </div>

@@ -205,6 +205,30 @@
                     @enderror
                 </div>
 
+                @if ($user->isMahasiswa())
+                <!-- Field Tambahan Mahasiswa: Angkatan -->
+                <div class="mb-5">
+                    <label for="angkatan" class="form-label fs-7 fw-bold text-gray-800">
+                        Angkatan
+                    </label>
+                    <input type="text" name="angkatan" id="angkatan" class="form-control form-control-solid @error('angkatan') is-invalid @enderror" placeholder="Contoh: 2022" value="{{ old('angkatan', $user->angkatan) }}" />
+                    @error('angkatan')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
+                </div>
+                @elseif ($user->isDosen() || $user->isDewanSkripsi())
+                <!-- Field Tambahan Dosen/Dewan: Bidang Kepakaran -->
+                <div class="mb-5">
+                    <label for="bidang_kepakaran" class="form-label fs-7 fw-bold text-gray-800">
+                        Bidang Kepakaran / Keahlian
+                    </label>
+                    <input type="text" name="bidang_kepakaran" id="bidang_kepakaran" class="form-control form-control-solid @error('bidang_kepakaran') is-invalid @enderror" placeholder="Contoh: Software Engineering & Intelligence Systems" value="{{ old('bidang_kepakaran', $user->bidang_kepakaran) }}" />
+                    @error('bidang_kepakaran')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
+                </div>
+                @endif
+
                 <!-- Field 5: Upload Foto Profil Kustom -->
                 <div class="mb-7">
                     <label class="form-label fs-7 fw-bold text-gray-800 d-flex align-items-center justify-content-between">

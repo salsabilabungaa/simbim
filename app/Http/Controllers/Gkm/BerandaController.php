@@ -36,7 +36,7 @@ class BerandaController extends Controller
             'nama' => $user?->name ?? 'Dr. Ratna Wijaya, S.T., M.T.',
             'nip' => $user?->nomor_induk ?? '198204122008122003',
             'jabatan' => 'Ketua Gugus Kendali Mutu (GKM)',
-            'program_studi' => config('simbim.prodi', 'Pendidikan Sistem dan Teknologi Informasi (PSTI)'),
+            'program_studi' => $user?->program_studi ?: config('simbim.prodi', 'Pendidikan Sistem dan Teknologi Informasi (PSTI)'),
             'universitas' => config('simbim.universitas', 'Universitas Pendidikan Indonesia (UPI)'),
         ];
 

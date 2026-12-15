@@ -8,17 +8,32 @@
 <div class="card card-flush shadow-sm mb-6 border-0" style="background: linear-gradient(135deg, #0E2046 0%, #162C5C 100%) !important;">
     <div class="card-body py-6 px-8 text-white">
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
-            <div>
-                <div class="d-flex align-items-center mb-2">
-                    <span class="badge badge-primary fw-bolder fs-8 px-3 py-1 me-2 text-uppercase ls-1">
-                        Dewan Skripsi
-                    </span>
-                    <span class="text-white-50 fs-7">Sistem Informasi Bimbingan Mahasiswa (BIMASTI)</span>
+            <div class="d-flex align-items-center gap-4">
+                @include('partials.user_avatar', [
+                    'avatarUser' => auth()->user() ?? $dewanUser,
+                    'fallbackName' => $dewanUser->name ?? 'Dewan Skripsi',
+                    'size' => '60px',
+                    'bgClass' => 'bg-light-primary text-primary fs-2',
+                    'extraClass' => 'border border-2 border-white border-opacity-50 shadow-sm',
+                ])
+                <div>
+                    <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                        <span class="badge badge-primary fw-bolder fs-8 px-3 py-1 text-uppercase ls-1">
+                            Dewan Skripsi
+                        </span>
+                        <span class="text-white-50 fs-7">Sistem Informasi Bimbingan Mahasiswa (BIMASTI)</span>
+                    </div>
+                    <h2 class="text-white fw-bolder mb-1">Dasbor Pemantauan Progres Skripsi Mahasiswa</h2>
+                    <p class="text-gray-300 fs-7 mb-1">
+                        Kelola alur penyelesaian tugas akhir secara end-to-end: penetapan dosen pembimbing & penguji, approval pendaftaran sidang, hingga verifikasi berkas pasca-sidang dan kelulusan yudisium.
+                    </p>
+                    <div class="text-gray-400 fs-8">
+                        Pengguna Aktif: <strong class="text-white">{{ auth()->user()->name ?? ($dewanUser->name ?? 'Dewan Skripsi') }}</strong>
+                        @if (auth()->user()?->nomor_induk || ! empty($dewanUser->nomor_induk) || ! empty($dewanUser->nip))
+                            &bull; NIP: {{ auth()->user()?->nomor_induk ?: ($dewanUser->nomor_induk ?? $dewanUser->nip) }}
+                        @endif
+                    </div>
                 </div>
-                <h2 class="text-white fw-bolder mb-1">Dasbor Pemantauan Progres Skripsi Mahasiswa</h2>
-                <p class="text-gray-300 fs-7 mb-0">
-                    Kelola alur penyelesaian tugas akhir secara end-to-end: penetapan dosen pembimbing & penguji, approval pendaftaran sidang, hingga verifikasi berkas pasca-sidang dan kelulusan yudisium.
-                </p>
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <a href="{{ route('dewan-skripsi.kualifikasi.index') }}" class="btn btn-sm btn-primary fw-bolder">
@@ -29,6 +44,9 @@
                 </a>
                 <a href="{{ route('dewan-skripsi.pusat-cetak.index') }}" class="btn btn-sm btn-light-primary fw-bolder">
                     Pusat Cetak
+                </a>
+                <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-light fw-bolder">
+                    Edit Profil
                 </a>
             </div>
         </div>

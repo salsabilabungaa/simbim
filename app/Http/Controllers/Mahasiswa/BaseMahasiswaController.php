@@ -67,13 +67,13 @@ abstract class BaseMahasiswaController extends Controller
                 default => 'Belum Mengisi KRS',
             };
             $semesterLabel = 'Semester '.$perwalian->semester_berjalan;
-            $angkatanLabel = (string) $perwalian->angkatan;
+            $angkatanLabel = (string) ($user?->angkatan ?: $perwalian->angkatan);
             $ipkVal = $perwalian->ipk !== null ? (float) $perwalian->ipk : 0.0;
             $totalSks = (int) $perwalian->sks_diambil;
         } elseif ($isPersistedStudent) {
             $statusKrsText = 'Belum Mengisi KRS';
             $semesterLabel = 'Belum Perwalian';
-            $angkatanLabel = (string) now()->year;
+            $angkatanLabel = (string) ($user?->angkatan ?: now()->year);
             $ipkVal = 0.0;
             $totalSks = 0;
         } else {
@@ -92,7 +92,7 @@ abstract class BaseMahasiswaController extends Controller
                 'nama' => $user?->name ?? 'Andi Pratama',
                 'nim' => $user?->nomor_induk ?: ($isPersistedStudent ? '-' : '2108107010001'),
                 'status' => 'Mahasiswa Aktif',
-                'program_studi' => $perwalian?->program_studi ?: ($user?->program_studi ?: (string) config('simbim.prodi')),
+                'program_studi' => $user?->program_studi ?: ($perwalian?->program_studi ?: (string) config('simbim.prodi')),
                 'semester' => $semesterLabel,
                 'angkatan' => $angkatanLabel,
                 'ipk' => $ipkVal,

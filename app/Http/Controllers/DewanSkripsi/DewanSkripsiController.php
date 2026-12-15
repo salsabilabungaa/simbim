@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class DewanSkripsiController extends Controller
@@ -100,13 +101,7 @@ class DewanSkripsiController extends Controller
 
         $filters = $this->dewanService->getFilterOptions();
 
-        // Ambil data user dewan skripsi untuk header
-        $dewanUser = User::where('role', 'dewan_skripsi')->first() ?? (object) [
-            'name' => 'Dr. Ir. Taufik Hidayat, M.Kom.',
-            'nip' => '197803152005011002',
-            'role' => 'dewan_skripsi',
-            'avatar_url' => asset('assets/media/avatars/300-1.jpg'),
-        ];
+        $dewanUser = $this->resolveDewanUser();
 
         return view('dewan-skripsi.dashboard', [
             'skripsis' => $skripsis,
@@ -168,12 +163,7 @@ class DewanSkripsiController extends Controller
             ->orderBy('name')
             ->get();
 
-        $dewanUser = User::where('role', 'dewan_skripsi')->first() ?? (object) [
-            'name' => 'Dr. Ir. Taufik Hidayat, M.Kom.',
-            'nip' => '197803152005011002',
-            'role' => 'dewan_skripsi',
-            'avatar_url' => asset('assets/media/avatars/300-1.jpg'),
-        ];
+        $dewanUser = $this->resolveDewanUser();
 
         return view('dewan-skripsi.plotting', [
             'skripsis' => $skripsis,
@@ -286,12 +276,7 @@ class DewanSkripsiController extends Controller
             ->orderBy('name')
             ->get();
 
-        $dewanUser = User::where('role', 'dewan_skripsi')->first() ?? (object) [
-            'name' => 'Dr. Ir. Taufik Hidayat, M.Kom.',
-            'nip' => '197803152005011002',
-            'role' => 'dewan_skripsi',
-            'avatar_url' => asset('assets/media/avatars/300-1.jpg'),
-        ];
+        $dewanUser = $this->resolveDewanUser();
 
         return view('dewan-skripsi.validasi-sidang', [
             'skripsis' => $skripsis,
@@ -390,12 +375,7 @@ class DewanSkripsiController extends Controller
 
         $skripsis = $query->paginate(6)->withQueryString();
 
-        $dewanUser = User::where('role', 'dewan_skripsi')->first() ?? (object) [
-            'name' => 'Dr. Ir. Taufik Hidayat, M.Kom.',
-            'nip' => '197803152005011002',
-            'role' => 'dewan_skripsi',
-            'avatar_url' => asset('assets/media/avatars/300-1.jpg'),
-        ];
+        $dewanUser = $this->resolveDewanUser();
 
         return view('dewan-skripsi.verifikasi-pasca-sidang', [
             'skripsis' => $skripsis,
@@ -471,15 +451,31 @@ class DewanSkripsiController extends Controller
     {
         $skripsi->load(['mahasiswa', 'pembimbing1', 'pembimbing2', 'penguji1', 'penguji2']);
 
-        $dewanUser = User::where('role', 'dewan_skripsi')->first() ?? (object) [
-            'name' => 'Dr. Ir. Taufik Hidayat, M.Kom.',
-            'nip' => '197803152005011002',
-            'role' => 'dewan_skripsi',
-        ];
+        $dewanUser = $this->resolveDewanUser();
 
         return view('dewan-skripsi.surat-keterangan', [
             'skripsi' => $skripsi,
             'dewanUser' => $dewanUser,
         ]);
+    }
+
+    /**
+     * Resolve active Dewan Skripsi user profile (prioritizes currently logged-in Dewan Skripsi).
+     */
+    protected function resolveDewanUser(): object
+    {
+        $authUser = Auth::user();
+        if ($authUser instanceof User && $authUser->isDewanSkripsi()) {
+            return $authUser;
+        }
+
+        return User::where('role', 'dewan_skripsi')->first() ?? (object) [
+            'name' => 'Dr. Ir. Taufik Hidayat, M.Kom.',
+            'nip' => '197803152005011002',
+            'nomor_induk' => '197803152005011002',
+            'program_studi' => config('simbim.prodi'),
+            'role' => 'dewan_skripsi',
+            'avatar_url' => asset('assets/media/avatars/300-1.jpg'),
+        ];
     }
 }

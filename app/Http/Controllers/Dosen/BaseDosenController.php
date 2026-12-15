@@ -23,7 +23,7 @@ abstract class BaseDosenController extends Controller
             'nip' => $user?->nomor_induk ?? '198503152010122001',
             'jabatan' => 'Lektor Kepala — Pembimbing Utama',
             'program_studi' => $user?->program_studi ?: (string) config('simbim.prodi'),
-            'bidang' => 'Software Engineering & Intelligence Systems',
+            'bidang' => $user?->bidang_kepakaran ?: 'Software Engineering & Intelligence Systems',
             'email' => $user?->email ?? 'siti.rahmawati@'.config('simbim.email_domain'),
             'telepon' => '+62 812-6900-8821',
             'ruangan' => (string) config('simbim.ruang_prodi'),

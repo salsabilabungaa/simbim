@@ -7,35 +7,44 @@
 <!-- 1. Hero Greeting Banner Dosen -->
 <div class="card mb-7 shadow-sm border-0 overflow-hidden" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body p-7 p-lg-9 position-relative">
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between position-relative z-index-1">
-            <div class="mb-4 mb-lg-0">
-                <div class="d-flex align-items-center mb-2 flex-wrap gap-2">
-                    <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        {{ $dosen['jabatan'] }}
-                    </span>
-                    <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        Program Studi {{ $dosen['program_studi'] }}
-                    </span>
-                    <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        {{ $dosen['ruangan'] }}
-                    </span>
-                    <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        {{ $dosen['status_hadir'] }}
-                    </span>
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between position-relative z-index-1 gap-4">
+            <div class="d-flex align-items-center gap-4 mb-4 mb-lg-0">
+                @include('partials.user_avatar', [
+                    'avatarUser' => auth()->user(),
+                    'fallbackName' => $dosen['nama'],
+                    'size' => '65px',
+                    'bgClass' => 'bg-light-primary text-primary fs-2',
+                    'extraClass' => 'border border-2 border-white border-opacity-50 shadow-sm',
+                ])
+                <div>
+                    <div class="d-flex align-items-center mb-2 flex-wrap gap-2">
+                        <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
+                            {{ $dosen['jabatan'] }}
+                        </span>
+                        <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
+                            Program Studi {{ $dosen['program_studi'] }}
+                        </span>
+                        <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
+                            {{ $dosen['ruangan'] }}
+                        </span>
+                        <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
+                            {{ $dosen['status_hadir'] }}
+                        </span>
+                    </div>
+                    <h1 class="text-white fw-bolder fs-2x mb-1">
+                        {{ $dosen['nama'] }}
+                    </h1>
+                    <p class="text-gray-400 fs-6 fw-semibold mb-0">
+                        NIP: <span class="text-white fw-bold me-4">{{ $dosen['nip'] }}</span>
+                        Bidang Keahlian: <span class="text-primary fw-bold">{{ $dosen['bidang'] }}</span>
+                    </p>
                 </div>
-                <h1 class="text-white fw-bolder fs-2x mb-1">
-                    {{ $dosen['nama'] }}
-                </h1>
-                <p class="text-gray-400 fs-6 fw-semibold mb-0">
-                    NIP: <span class="text-white fw-bold me-4">{{ $dosen['nip'] }}</span>
-                    Bidang Keahlian: <span class="text-primary fw-bold">{{ $dosen['bidang'] }}</span>
-                </p>
             </div>
-            <!-- <div class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-sm btn-primary fw-bolder shadow-sm px-4 py-3" onclick="#">
-                    Atur Jadwal Konsultasi
-                </button>
-            </div> -->
+            <div class="d-flex align-items-center gap-3">
+                <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-light-primary fw-bolder py-2.5 px-4 shadow-sm">
+                    Edit Profil
+                </a>
+            </div>
         </div>
     </div>
 </div>
