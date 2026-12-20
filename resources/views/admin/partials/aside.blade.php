@@ -27,7 +27,10 @@
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('admin.beranda*') ? 'active' : '' }}" href="{{ route('admin.beranda') }}">
+                    <a class="menu-link {{ request()->routeIs('admin.beranda*') ? 'active' : '' }}" href="{{ route('admin.beranda') }}" title="Dashboard Admin">
+                        <span class="menu-icon">
+                            <i class="fas fa-th-large fs-4"></i>
+                        </span>
                         <span class="menu-title">Dashboard Admin</span>
                     </a>
                 </div>
@@ -40,7 +43,10 @@
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
+                    <a class="menu-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}" title="Kelola Akun">
+                        <span class="menu-icon">
+                            <i class="fas fa-users-cog fs-4"></i>
+                        </span>
                         <span class="menu-title">Kelola Akun</span>
                     </a>
                 </div>
@@ -54,7 +60,10 @@
 
                 <!-- Data Mahasiswa (Dropdown: Bimbingan Akademik & Bimbingan Skripsi) -->
                 <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('admin.monitoring.mahasiswa*') ? 'here show' : '' }}">
-                    <span class="menu-link">
+                    <span class="menu-link" title="Data Mahasiswa">
+                        <span class="menu-icon">
+                            <i class="fas fa-user-graduate fs-4"></i>
+                        </span>
                         <span class="menu-title">Data Mahasiswa</span>
                         <span class="menu-arrow"></span>
                     </span>
@@ -79,26 +88,38 @@
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('admin.monitoring.dosen*') ? 'active' : '' }}" href="{{ route('admin.monitoring.dosen') }}">
+                    <a class="menu-link {{ request()->routeIs('admin.monitoring.dosen*') ? 'active' : '' }}" href="{{ route('admin.monitoring.dosen') }}" title="Data Dosen">
+                        <span class="menu-icon">
+                            <i class="fas fa-chalkboard-teacher fs-4"></i>
+                        </span>
                         <span class="menu-title">Data Dosen</span>
                     </a>
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('admin.monitoring.dewan-skripsi*') ? 'active' : '' }}" href="{{ route('admin.monitoring.dewan-skripsi') }}">
+                    <a class="menu-link {{ request()->routeIs('admin.monitoring.dewan-skripsi*') ? 'active' : '' }}" href="{{ route('admin.monitoring.dewan-skripsi') }}" title="Data Dewan Skripsi">
+                        <span class="menu-icon">
+                            <i class="fas fa-user-tie fs-4"></i>
+                        </span>
                         <span class="menu-title">Data Dewan Skripsi</span>
                     </a>
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('admin.monitoring.gkm*') ? 'active' : '' }}" href="{{ route('admin.monitoring.gkm') }}">
+                    <a class="menu-link {{ request()->routeIs('admin.monitoring.gkm*') ? 'active' : '' }}" href="{{ route('admin.monitoring.gkm') }}" title="Data GKM (Kendali Mutu)">
+                        <span class="menu-icon">
+                            <i class="fas fa-shield-alt fs-4"></i>
+                        </span>
                         <span class="menu-title">Data GKM (Kendali Mutu)</span>
                     </a>
                 </div>
 
                 <!-- Kebutuhan Akreditasi (Dropdown 3 Button: Riwayat Bimbingan Akademik, Riwayat Bimbingan Skripsi, Dokumen Skripsi) -->
                 <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('admin.akreditasi*') ? 'here show' : '' }}">
-                    <span class="menu-link">
+                    <span class="menu-link" title="Kebutuhan Akreditasi">
+                        <span class="menu-icon">
+                            <i class="fas fa-folder-open fs-4"></i>
+                        </span>
                         <span class="menu-title">Kebutuhan Akreditasi</span>
                         <span class="menu-arrow"></span>
                     </span>
@@ -138,7 +159,10 @@
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('admin.api-keys*') ? 'active' : '' }}" href="{{ route('admin.api-keys.index') }}">
+                    <a class="menu-link {{ request()->routeIs('admin.api-keys*') ? 'active' : '' }}" href="{{ route('admin.api-keys.index') }}" title="API Key">
+                        <span class="menu-icon">
+                            <i class="fas fa-key fs-4"></i>
+                        </span>
                         <span class="menu-title">API Key</span>
                     </a>
                 </div>
@@ -151,7 +175,10 @@
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('admin.laporan-bimbingan*') ? 'active' : '' }}" href="{{ route('admin.laporan-bimbingan.index') }}">
+                    <a class="menu-link {{ request()->routeIs('admin.laporan-bimbingan*') ? 'active' : '' }}" href="{{ route('admin.laporan-bimbingan.index') }}" title="Laporan Kendala (Help)">
+                        <span class="menu-icon">
+                            <i class="fas fa-headset fs-4"></i>
+                        </span>
                         <span class="menu-title">Laporan Kendala (Help)</span>
                         @if (($openHelpReportCount ?? 0) > 0)
                             <span class="badge badge-primary badge-circle fw-bolder fs-8 ms-2">{{ $openHelpReportCount }}</span>

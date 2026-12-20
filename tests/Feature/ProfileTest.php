@@ -178,4 +178,104 @@ class ProfileTest extends TestCase
 
         $response->assertRedirect('/login');
     }
+
+    public function test_updated_profile_and_avatar_are_reflected_on_all_role_dashboards(): void
+    {
+        Storage::fake('public');
+
+        $roles = [
+            [
+                'factory' => fn () => User::factory()->create(['email' => 'sync_mhs@gmail.com']),
+                'payload' => [
+                    'name' => 'Mahasiswa Sinkron Baru',
+                    'email' => 'sync_mhs@gmail.com',
+                    'nim' => '2208107010999',
+                    'program_studi' => 'Teknik Informatika PSTI',
+                    'angkatan' => '2022',
+                ],
+                'dashboard' => 'mahasiswa.beranda',
+                'extra_assert' => 'Teknik Informatika PSTI',
+            ],
+            [
+                'factory' => fn () => User::factory()->dosen()->create(['email' => 'sync_dosen@gmail.com']),
+                'payload' => [
+                    'name' => 'Dr. Dosen Sinkron Baru',
+                    'email' => 'sync_dosen@gmail.com',
+                    'nip' => '198501012010121999',
+                    'program_studi' => 'PSTI Kampus Cibiru',
+                    'bidang_kepakaran' => 'Machine Learning & Cloud',
+                ],
+                'dashboard' => 'dosen.beranda',
+                'extra_assert' => 'Machine Learning & Cloud',
+            ],
+            [
+                'factory' => fn () => User::factory()->dewanSkripsi()->create(['email' => 'sync_dewan@gmail.com']),
+                'payload' => [
+                    'name' => 'Dewan Sinkron Baru',
+                    'email' => 'sync_dewan@gmail.com',
+                    'nip' => '197801012005011999',
+                    'program_studi' => 'PSTI UPI Terpadu',
+                    'bidang_kepakaran' => 'Data Engineering',
+                ],
+                'dashboard' => 'dewan-skripsi.beranda',
+                'extra_assert' => 'PSTI UPI Terpadu',
+            ],
+            [
+                'factory' => fn () => User::factory()->gkm()->create(['email' => 'sync_gkm@gmail.com']),
+                'payload' => [
+                    'name' => 'GKM Sinkron Baru',
+                    'email' => 'sync_gkm@gmail.com',
+                    'nip' => '198201012008121999',
+                    'program_studi' => 'Penjaminan Mutu PSTI',
+                ],
+                'dashboard' => 'gkm.beranda',
+                'extra_assert' => 'Penjaminan Mutu PSTI',
+            ],
+            [
+                'factory' => fn () => User::factory()->admin()->create(['email' => 'sync_admin@gmail.com']),
+                'payload' => [
+                    'name' => 'Admin Sinkron Baru',
+                    'email' => 'sync_admin@gmail.com',
+                    'nomor_induk' => 'ADM999',
+                    'program_studi' => 'Administrasi PSTI',
+                ],
+                'dashboard' => 'admin.beranda',
+                'extra_assert' => 'Administrasi PSTI',
+            ],
+            [
+                'factory' => fn () => User::factory()->superAdmin()->create(['email' => 'sync_kaprodi@gmail.com']),
+                'payload' => [
+                    'name' => 'Kaprodi Sinkron Baru',
+                    'email' => 'sync_kaprodi@gmail.com',
+                    'nip' => 'KAPRODI999',
+                    'program_studi' => 'Program Studi PSTI UPI',
+                ],
+                'dashboard' => 'super-admin.beranda',
+                'extra_assert' => 'Program Studi PSTI UPI',
+            ],
+        ];
+
+        foreach ($roles as $case) {
+            $user = ($case['factory'])();
+            $file = UploadedFile::fake()->image("avatar_{$user->role}.jpg", 200, 200);
+
+            $updateResponse = $this->actingAs($user)
+                ->followingRedirects()
+                ->put(route('profile.update'), array_merge($case['payload'], [
+                    'foto_profil' => $file,
+                ]));
+
+            $updateResponse->assertStatus(200);
+            $updateResponse->assertSee('Data profil Anda berhasil diperbarui!');
+
+            $user->refresh();
+            $this->assertNotNull($user->foto_profil);
+
+            $dashResponse = $this->actingAs($user)->get(route($case['dashboard']));
+            $dashResponse->assertStatus(200);
+            $dashResponse->assertSee($case['payload']['name']);
+            $dashResponse->assertSee($case['extra_assert']);
+            $dashResponse->assertSee($user->foto_profil);
+        }
+    }
 }

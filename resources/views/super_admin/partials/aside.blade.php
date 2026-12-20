@@ -26,7 +26,10 @@
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('super-admin.beranda*') ? 'active' : '' }}" href="{{ route('super-admin.beranda') }}">
+                    <a class="menu-link {{ request()->routeIs('super-admin.beranda*') ? 'active' : '' }}" href="{{ route('super-admin.beranda') }}" title="Dasbor Kepala Prodi">
+                        <span class="menu-icon">
+                            <i class="fas fa-th-large fs-4"></i>
+                        </span>
                         <span class="menu-title">Dasbor Kepala Prodi</span>
                     </a>
                 </div>
@@ -38,7 +41,10 @@
                 </div>
 
                 <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('super-admin.monitoring.mahasiswa*') ? 'here show' : '' }}">
-                    <span class="menu-link">
+                    <span class="menu-link" title="Data Mahasiswa">
+                        <span class="menu-icon">
+                            <i class="fas fa-user-graduate fs-4"></i>
+                        </span>
                         <span class="menu-title">Data Mahasiswa</span>
                         <span class="menu-arrow"></span>
                     </span>
@@ -59,31 +65,46 @@
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('super-admin.monitoring.dosen*') ? 'active' : '' }}" href="{{ route('super-admin.monitoring.dosen') }}">
+                    <a class="menu-link {{ request()->routeIs('super-admin.monitoring.dosen*') ? 'active' : '' }}" href="{{ route('super-admin.monitoring.dosen') }}" title="Data Dosen">
+                        <span class="menu-icon">
+                            <i class="fas fa-chalkboard-teacher fs-4"></i>
+                        </span>
                         <span class="menu-title">Data Dosen</span>
                     </a>
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('super-admin.monitoring.dewan-skripsi*') ? 'active' : '' }}" href="{{ route('super-admin.monitoring.dewan-skripsi') }}">
+                    <a class="menu-link {{ request()->routeIs('super-admin.monitoring.dewan-skripsi*') ? 'active' : '' }}" href="{{ route('super-admin.monitoring.dewan-skripsi') }}" title="Data Dewan Skripsi">
+                        <span class="menu-icon">
+                            <i class="fas fa-user-tie fs-4"></i>
+                        </span>
                         <span class="menu-title">Data Dewan Skripsi</span>
                     </a>
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('super-admin.monitoring.gkm*') ? 'active' : '' }}" href="{{ route('super-admin.monitoring.gkm') }}">
+                    <a class="menu-link {{ request()->routeIs('super-admin.monitoring.gkm*') ? 'active' : '' }}" href="{{ route('super-admin.monitoring.gkm') }}" title="Data GKM (Kendali Mutu)">
+                        <span class="menu-icon">
+                            <i class="fas fa-shield-alt fs-4"></i>
+                        </span>
                         <span class="menu-title">Data GKM (Kendali Mutu)</span>
                     </a>
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('super-admin.monitoring.admin*') ? 'active' : '' }}" href="{{ route('super-admin.monitoring.admin') }}">
+                    <a class="menu-link {{ request()->routeIs('super-admin.monitoring.admin*') ? 'active' : '' }}" href="{{ route('super-admin.monitoring.admin') }}" title="Data Administrator">
+                        <span class="menu-icon">
+                            <i class="fas fa-users-cog fs-4"></i>
+                        </span>
                         <span class="menu-title">Data Administrator</span>
                     </a>
                 </div>
 
                 <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('super-admin.akreditasi*') ? 'here show' : '' }}">
-                    <span class="menu-link">
+                    <span class="menu-link" title="Kebutuhan Akreditasi">
+                        <span class="menu-icon">
+                            <i class="fas fa-folder-open fs-4"></i>
+                        </span>
                         <span class="menu-title">Kebutuhan Akreditasi</span>
                         <span class="menu-arrow"></span>
                     </span>
@@ -116,7 +137,10 @@
                 </div>
 
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('super-admin.laporan-bimbingan*') ? 'active' : '' }}" href="{{ route('super-admin.laporan-bimbingan.index') }}">
+                    <a class="menu-link {{ request()->routeIs('super-admin.laporan-bimbingan*') ? 'active' : '' }}" href="{{ route('super-admin.laporan-bimbingan.index') }}" title="Laporan Kendala (Help)">
+                        <span class="menu-icon">
+                            <i class="fas fa-headset fs-4"></i>
+                        </span>
                         <span class="menu-title">Laporan Kendala (Help)</span>
                         @if (($openHelpReportCount ?? 0) > 0)
                             <span class="badge badge-primary badge-circle fw-bolder fs-8 ms-2">{{ $openHelpReportCount }}</span>

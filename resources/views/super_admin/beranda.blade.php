@@ -7,15 +7,24 @@
 <div class="card card-flush pb-0 bgi-position-y-center bgi-no-repeat mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body pt-9 pb-8">
         <div class="d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between gap-4">
-            <div class="me-7">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">SUPER ADMIN &bull; KEPALA PROGRAM STUDI</span>
-                    <span class="text-gray-300 fs-7">{{ config('simbim.prodi') }} &mdash; {{ config('simbim.universitas') }}</span>
+            <div class="d-flex align-items-center gap-4 me-7">
+                @include('partials.user_avatar', [
+                    'avatarUser' => auth()->user(),
+                    'fallbackName' => 'Kepala Prodi',
+                    'size' => '65px',
+                    'bgClass' => 'bg-light-primary text-primary fs-2',
+                    'extraClass' => 'border border-2 border-white border-opacity-50 shadow-sm',
+                ])
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">SUPER ADMIN &bull; KEPALA PROGRAM STUDI</span>
+                        <span class="text-gray-300 fs-7">{{ auth()->user()?->program_studi ?: config('simbim.prodi') }} &mdash; {{ config('simbim.universitas') }}</span>
+                    </div>
+                    <h1 class="text-white fw-bolder fs-2x mb-2">Dasbor Pemantauan Terpadu Seluruh Role</h1>
+                    <p class="text-gray-300 fs-6 mb-0 mw-700px">
+                        Selamat datang, <strong>{{ auth()->user()->name }}</strong>. Sebagai Kepala Prodi (Super Admin), Anda berwenang memantau aktivitas, data, dan capaian seluruh role (Mahasiswa, Dosen, Dewan Skripsi, GKM, dan Administrator) serta menindaklanjuti laporan kendala bimbingan.
+                    </p>
                 </div>
-                <h1 class="text-white fw-bolder fs-2x mb-2">Dasbor Pemantauan Terpadu Seluruh Role</h1>
-                <p class="text-gray-300 fs-6 mb-0 mw-700px">
-                    Selamat datang, <strong>{{ auth()->user()->name }}</strong>. Sebagai Kepala Prodi (Super Admin), Anda berwenang memantau aktivitas, data, dan capaian seluruh role (Mahasiswa, Dosen, Dewan Skripsi, GKM, dan Administrator) serta menindaklanjuti laporan kendala bimbingan.
-                </p>
             </div>
             <div class="d-flex flex-wrap gap-3">
                 <a href="{{ route('super-admin.laporan-bimbingan.index') }}" class="btn btn-primary fw-bolder py-3 px-5">

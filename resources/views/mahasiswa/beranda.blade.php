@@ -14,27 +14,36 @@
 <!-- 1. Banner Greeting Hero (Sapaan Awal Mahasiswa) -->
 <div class="card mb-7 shadow-sm border-0 overflow-hidden" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body p-7 p-lg-9 position-relative">
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between position-relative z-index-1">
-            <div>
-                <div class="d-flex align-items-center mb-2 flex-wrap gap-2">
-                    <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
-                        Program Studi {{ $mahasiswa['program_studi'] }}
-                    </span>
-                    <span class="badge badge-light-info fw-bolder px-3 py-2 fs-8">
-                        {{ $mahasiswa['semester'] }}
-                    </span>
-                    <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
-                        {{ $mahasiswa['status'] }}
-                    </span>
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between position-relative z-index-1 gap-4">
+            <div class="d-flex align-items-center gap-4">
+                @include('partials.user_avatar', [
+                    'avatarUser' => auth()->user(),
+                    'fallbackName' => $mahasiswa['nama'],
+                    'size' => '65px',
+                    'bgClass' => 'bg-light-primary text-primary fs-2',
+                    'extraClass' => 'border border-2 border-white border-opacity-50 shadow-sm',
+                ])
+                <div>
+                    <div class="d-flex align-items-center mb-2 flex-wrap gap-2">
+                        <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
+                            Program Studi {{ $mahasiswa['program_studi'] }}
+                        </span>
+                        <span class="badge badge-light-info fw-bolder px-3 py-2 fs-8">
+                            {{ $mahasiswa['semester'] }}
+                        </span>
+                        <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
+                            {{ $mahasiswa['status'] }}
+                        </span>
+                    </div>
+                    <h1 class="text-white fw-bolder fs-2x mb-1">
+                        {{ $mahasiswa['nama'] }}
+                    </h1>
+                    <p class="text-gray-400 fs-6 fw-semibold mb-0">
+                        NIM: <span class="text-white fw-bold me-4">{{ $mahasiswa['nim'] }}</span>
+                        <!-- Pembimbing: <span class="text-info fw-bold me-4">{{ $dosen_pembimbing['nama'] }}</span>
+                        Dosen Wali: <span class="text-success fw-bold">{{ $dosen_wali['nama'] }}</span> -->
+                    </p>
                 </div>
-                <h1 class="text-white fw-bolder fs-2x mb-1">
-                    {{ $mahasiswa['nama'] }}
-                </h1>
-                <p class="text-gray-400 fs-6 fw-semibold mb-0">
-                    NIM: <span class="text-white fw-bold me-4">{{ $mahasiswa['nim'] }}</span>
-                    <!-- Pembimbing: <span class="text-info fw-bold me-4">{{ $dosen_pembimbing['nama'] }}</span>
-                    Dosen Wali: <span class="text-success fw-bold">{{ $dosen_wali['nama'] }}</span> -->
-                </p>
             </div>
             <div class="mt-4 mt-lg-0">
                 <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-light-primary fw-bolder py-2.5 px-4 shadow-sm">

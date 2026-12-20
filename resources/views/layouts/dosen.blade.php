@@ -45,6 +45,30 @@
                 <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
                     <div class="post d-flex flex-column-fluid pt-5" id="kt_post">
                         <div id="kt_content_container" class="container-xxl">
+                            @if (session('success'))
+                                <div class="alert alert-dismissible bg-light-success d-flex flex-column flex-sm-row p-5 mb-7 border border-success border-dashed">
+                                    <div class="d-flex flex-column pe-0 pe-sm-10 justify-content-center">
+                                        <h5 class="mb-1 text-success fw-bolder">Berhasil!</h5>
+                                        <span class="text-gray-800 fs-6">{{ session('success') }}</span>
+                                    </div>
+                                    <button type="button" class="position-absolute position-sm-relative m-2 m-sm-0 top-0 end-0 btn btn-icon ms-sm-auto" data-bs-dismiss="alert">
+                                        <i class="fas fa-times fs-4 text-success"></i>
+                                    </button>
+                                </div>
+                            @endif
+
+                            @if (session('error'))
+                                <div class="alert alert-dismissible bg-light-danger d-flex flex-column flex-sm-row p-5 mb-7 border border-danger border-dashed">
+                                    <div class="d-flex flex-column pe-0 pe-sm-10 justify-content-center">
+                                        <h5 class="mb-1 text-danger fw-bolder">Perhatian / Gagal!</h5>
+                                        <span class="text-gray-800 fs-6">{{ session('error') }}</span>
+                                    </div>
+                                    <button type="button" class="position-absolute position-sm-relative m-2 m-sm-0 top-0 end-0 btn btn-icon ms-sm-auto" data-bs-dismiss="alert">
+                                        <i class="fas fa-times fs-4 text-danger"></i>
+                                    </button>
+                                </div>
+                            @endif
+
                             @yield('content')
                         </div>
                     </div>

@@ -7,19 +7,28 @@
 <div class="card card-flush pb-0 bgi-position-y-center bgi-no-repeat mb-7 shadow-sm border-0" style="background: linear-gradient(135deg, #0E2046 0%, #0A1837 55%, #007CA8 100%);">
     <div class="card-body pt-8 pb-8">
         <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-5">
-            <div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">GUGUS KENDALI MUTU (GKM)</span>
-                    <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">
-                        {{ $gkm['program_studi'] }} &mdash; {{ $gkm['universitas'] }}
-                    </span>
-                </div>
-                <h1 class="text-white fw-bolder fs-2x mb-2">Dasbor Rekap Perwalian Akademik (KRS/IRS)</h1>
-                <div class="text-gray-300 fs-7 mb-2 mw-700px">
-                    Pemantauan dan pengarsipan bimbingan akademik/perwalian mahasiswa bersama dosen wali pada Program Studi Pendidikan Sistem dan Teknologi Informasi (PSTI) UPI sebagai bukti fisik akreditasi.
-                </div>
-                <div class="text-gray-400 fs-8">
-                    Petugas Audit: <strong class="text-white">{{ $gkm['nama'] }}</strong> &bull; NIP: {{ $gkm['nip'] }} &bull; {{ $gkm['jabatan'] }}
+            <div class="d-flex align-items-center gap-4">
+                @include('partials.user_avatar', [
+                    'avatarUser' => auth()->user(),
+                    'fallbackName' => $gkm['nama'],
+                    'size' => '65px',
+                    'bgClass' => 'bg-light-primary text-primary fs-2',
+                    'extraClass' => 'border border-2 border-white border-opacity-50 shadow-sm',
+                ])
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">GUGUS KENDALI MUTU (GKM)</span>
+                        <span class="badge badge-light-primary fw-bolder px-3 py-1 fs-8">
+                            {{ $gkm['program_studi'] }} &mdash; {{ $gkm['universitas'] }}
+                        </span>
+                    </div>
+                    <h1 class="text-white fw-bolder fs-2x mb-2">Dasbor Rekap Perwalian Akademik (KRS/IRS)</h1>
+                    <div class="text-gray-300 fs-7 mb-2 mw-700px">
+                        Pemantauan dan pengarsipan bimbingan akademik/perwalian mahasiswa bersama dosen wali pada Program Studi Pendidikan Sistem dan Teknologi Informasi (PSTI) UPI sebagai bukti fisik akreditasi.
+                    </div>
+                    <div class="text-gray-400 fs-8">
+                        Petugas Audit: <strong class="text-white">{{ $gkm['nama'] }}</strong> &bull; NIP: {{ $gkm['nip'] }} &bull; {{ $gkm['jabatan'] }}
+                    </div>
                 </div>
             </div>
 

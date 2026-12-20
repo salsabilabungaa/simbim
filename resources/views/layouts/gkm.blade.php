@@ -66,13 +66,19 @@
                             </div>
 
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('gkm.beranda*') ? 'active' : '' }}" href="{{ route('gkm.beranda') }}">
+                                <a class="menu-link {{ request()->routeIs('gkm.beranda*') ? 'active' : '' }}" href="{{ route('gkm.beranda') }}" title="Dasbor Rekap Perwalian">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-th-large fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Dasbor Rekap Perwalian</span>
                                 </a>
                             </div>
 
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('gkm.riwayat-konsultasi*') ? 'active' : '' }}" href="{{ route('gkm.riwayat-konsultasi') }}">
+                                <a class="menu-link {{ request()->routeIs('gkm.riwayat-konsultasi*') ? 'active' : '' }}" href="{{ route('gkm.riwayat-konsultasi') }}" title="Riwayat & Log Konsultasi">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-clipboard-list fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Riwayat &amp; Log Konsultasi</span>
                                     <span class="badge badge-light-secondary fs-9 fw-bold ms-1">View</span>
                                 </a>
@@ -118,9 +124,7 @@
                             <div class="d-flex align-items-stretch flex-shrink-0">
                                 <div class="d-flex align-items-center ms-1 ms-lg-3" id="kt_header_user_menu_toggle">
                                     <div class="cursor-pointer d-flex align-items-center px-2 py-1 text-hover-primary" data-kt-menu-trigger="click" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end">
-                                        <div class="symbol symbol-30px symbol-circle me-2 bg-light-success text-success fw-bolder d-flex align-items-center justify-content-center">
-                                            {{ strtoupper(substr(auth()->user()->name ?? 'G', 0, 1)) }}
-                                        </div>
+                                        @include('partials.user_avatar', ['avatarUser' => auth()->user(), 'fallbackName' => 'Tim GKM'])
                                         <span class="text-gray-700 fw-bold fs-7 text-uppercase ls-1">{{ auth()->user()->name ?? 'Tim GKM' }}</span>
                                     </div>
 
@@ -128,7 +132,8 @@
                                     <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg menu-state-primary fw-bold py-4 fs-6 w-275px w-md-300px" data-kt-menu="true">
                                         <!-- 1. Header Informasi GKM (Center-aligned) -->
                                         <div class="menu-item px-3">
-                                            <div class="menu-content d-flex flex-column text-center px-3 py-2">
+                                            <div class="menu-content d-flex flex-column align-items-center text-center px-3 py-2">
+                                                @include('partials.user_avatar', ['avatarUser' => auth()->user(), 'fallbackName' => 'Tim GKM', 'size' => '45px', 'extraClass' => 'mb-2'])
                                                 <div class="fw-bolder text-gray-800 fs-6 text-uppercase mb-1" style="letter-spacing: 0.5px;">
                                                     {{ auth()->user()->name ?? 'Tim Gugus Kendali Mutu' }}
                                                 </div>
@@ -170,6 +175,30 @@
                 <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
                     <div class="post d-flex flex-column-fluid pt-5" id="kt_post">
                         <div id="kt_content_container" class="container-xxl">
+                            @if (session('success'))
+                                <div class="alert alert-dismissible bg-light-success d-flex flex-column flex-sm-row p-5 mb-7 border border-success border-dashed">
+                                    <div class="d-flex flex-column pe-0 pe-sm-10 justify-content-center">
+                                        <h5 class="mb-1 text-success fw-bolder">Berhasil!</h5>
+                                        <span class="text-gray-800 fs-6">{{ session('success') }}</span>
+                                    </div>
+                                    <button type="button" class="position-absolute position-sm-relative m-2 m-sm-0 top-0 end-0 btn btn-icon ms-sm-auto" data-bs-dismiss="alert">
+                                        <i class="fas fa-times fs-4 text-success"></i>
+                                    </button>
+                                </div>
+                            @endif
+
+                            @if (session('error'))
+                                <div class="alert alert-dismissible bg-light-danger d-flex flex-column flex-sm-row p-5 mb-7 border border-danger border-dashed">
+                                    <div class="d-flex flex-column pe-0 pe-sm-10 justify-content-center">
+                                        <h5 class="mb-1 text-danger fw-bolder">Perhatian / Gagal!</h5>
+                                        <span class="text-gray-800 fs-6">{{ session('error') }}</span>
+                                    </div>
+                                    <button type="button" class="position-absolute position-sm-relative m-2 m-sm-0 top-0 end-0 btn btn-icon ms-sm-auto" data-bs-dismiss="alert">
+                                        <i class="fas fa-times fs-4 text-danger"></i>
+                                    </button>
+                                </div>
+                            @endif
+
                             @yield('content')
                         </div>
                     </div>

@@ -24,27 +24,42 @@
                     </div>
                 </div>
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('mahasiswa.beranda') ? 'active' : '' }}" href="{{ route('mahasiswa.beranda') }}">
+                    <a class="menu-link {{ request()->routeIs('mahasiswa.beranda') ? 'active' : '' }}" href="{{ route('mahasiswa.beranda') }}" title="Dashboard">
+                        <span class="menu-icon">
+                            <i class="fas fa-th-large fs-4"></i>
+                        </span>
                         <span class="menu-title">Dashboard</span>
                     </a>
                 </div>
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('mahasiswa.bimbingan-skripsi*') ? 'active' : '' }}" href="{{ route('mahasiswa.bimbingan-skripsi') }}">
+                    <a class="menu-link {{ request()->routeIs('mahasiswa.bimbingan-skripsi*') ? 'active' : '' }}" href="{{ route('mahasiswa.bimbingan-skripsi') }}" title="Bimbingan Skripsi">
+                        <span class="menu-icon">
+                            <i class="fas fa-book-open fs-4"></i>
+                        </span>
                         <span class="menu-title">Bimbingan Skripsi</span>
                     </a>
                 </div>
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('mahasiswa.bimbingan-akademik*') ? 'active' : '' }}" href="{{ route('mahasiswa.bimbingan-akademik') }}">
+                    <a class="menu-link {{ request()->routeIs('mahasiswa.bimbingan-akademik*') ? 'active' : '' }}" href="{{ route('mahasiswa.bimbingan-akademik') }}" title="Bimbingan Akademik">
+                        <span class="menu-icon">
+                            <i class="fas fa-user-graduate fs-4"></i>
+                        </span>
                         <span class="menu-title">Bimbingan Akademik</span>
                     </a>
                 </div>
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('mahasiswa.riwayat-bimbingan*') ? 'active' : '' }}" href="{{ route('mahasiswa.riwayat-bimbingan') }}">
+                    <a class="menu-link {{ request()->routeIs('mahasiswa.riwayat-bimbingan*') ? 'active' : '' }}" href="{{ route('mahasiswa.riwayat-bimbingan') }}" title="Riwayat Bimbingan">
+                        <span class="menu-icon">
+                            <i class="fas fa-history fs-4"></i>
+                        </span>
                         <span class="menu-title">Riwayat Bimbingan</span>
                     </a>
                 </div>
                 <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('mahasiswa.help*') ? 'active' : '' }}" href="javascript:void(0)" role="button" data-bs-toggle="modal" data-bs-target="#modal_help_center" title="Laporkan kendala dosen pembimbing">
+                        <span class="menu-icon">
+                            <i class="fas fa-headset fs-4"></i>
+                        </span>
                         <span class="menu-title">Laporkan</span>
                     </a>
                 </div>

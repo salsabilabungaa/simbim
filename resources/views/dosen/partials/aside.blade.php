@@ -26,14 +26,20 @@
 
                 <!-- 1. Beranda -->
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('dosen.beranda*') ? 'active' : '' }}" href="{{ route('dosen.beranda') }}">
+                    <a class="menu-link {{ request()->routeIs('dosen.beranda*') ? 'active' : '' }}" href="{{ route('dosen.beranda') }}" title="Beranda">
+                        <span class="menu-icon">
+                            <i class="fas fa-th-large fs-4"></i>
+                        </span>
                         <span class="menu-title">Beranda</span>
                     </a>
                 </div>
 
                 <!-- 2. Bimbingan (Dropdown: Mahasiswa Bimbingan & Pengajuan Bimbingan) -->
                 <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('dosen.bimbingan*') ? 'here show' : '' }}">
-                    <span class="menu-link">
+                    <span class="menu-link" title="Bimbingan">
+                        <span class="menu-icon">
+                            <i class="fas fa-chalkboard-teacher fs-4"></i>
+                        </span>
                         <span class="menu-title">Bimbingan</span>
                         <span class="menu-arrow"></span>
                     </span>
@@ -59,7 +65,10 @@
 
                 <!-- 3. Riwayat Bimbingan -->
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('dosen.riwayat-bimbingan*') ? 'active' : '' }}" href="{{ route('dosen.riwayat-bimbingan') }}">
+                    <a class="menu-link {{ request()->routeIs('dosen.riwayat-bimbingan*') ? 'active' : '' }}" href="{{ route('dosen.riwayat-bimbingan') }}" title="Riwayat Bimbingan">
+                        <span class="menu-icon">
+                            <i class="fas fa-history fs-4"></i>
+                        </span>
                         <span class="menu-title">Riwayat Bimbingan</span>
                     </a>
                 </div>
@@ -67,6 +76,9 @@
                 <!-- 4. Laporkan -->
                 <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('dosen.help*') ? 'active' : '' }}" href="javascript:void(0)" role="button" data-bs-toggle="modal" data-bs-target="#modal_help_center" title="Laporkan mahasiswa bermasalah bimbingan">
+                        <span class="menu-icon">
+                            <i class="fas fa-headset fs-4"></i>
+                        </span>
                         <span class="menu-title">Laporkan</span>
                     </a>
                 </div>

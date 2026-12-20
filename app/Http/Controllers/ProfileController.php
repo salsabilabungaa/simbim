@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PerwalianMahasiswa;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -88,6 +89,8 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'program_studi' => ['required', 'string', 'max:100'],
+            'bidang_kepakaran' => ['nullable', 'string', 'max:120'],
+            'angkatan' => ['nullable', 'string', 'max:10'],
             'foto_profil' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ];
 
@@ -121,6 +124,18 @@ class ProfileController extends Controller
         $user->email = $validated['email'];
         $user->program_studi = $validated['program_studi'];
 
+        if ($request->has('bidang_kepakaran')) {
+            $user->bidang_kepakaran = $request->filled('bidang_kepakaran')
+                ? trim((string) $request->input('bidang_kepakaran'))
+                : null;
+        }
+
+        if ($request->has('angkatan')) {
+            $user->angkatan = $request->filled('angkatan')
+                ? trim((string) $request->input('angkatan'))
+                : null;
+        }
+
         // 2. Update nomor identitas
         if ($request->filled('nim')) {
             $user->nim = $request->input('nim');
@@ -152,8 +167,18 @@ class ProfileController extends Controller
             $user->foto_profil = null;
         }
 
-        // 4. Simpan ke database
+        // 4. Simpan ke database & sinkronkan entitas terkait
         $user->save();
+
+        if ($user->isMahasiswa()) {
+            $perwalianUpdates = ['program_studi' => $user->program_studi];
+            if (! empty($user->angkatan)) {
+                $perwalianUpdates['angkatan'] = $user->angkatan;
+            }
+            PerwalianMahasiswa::where('mahasiswa_id', $user->id)->update($perwalianUpdates);
+        }
+
+        Auth::setUser($user->fresh());
 
         // 5. Redirect sesuai role pengguna
         if ($user->isMahasiswa() && Route::has('berandaMahasiswa')) {
