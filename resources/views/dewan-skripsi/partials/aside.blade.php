@@ -27,21 +27,30 @@
 
                 <!-- 1. Dasbor Progres Skripsi -->
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('dewan-skripsi.dashboard*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.dashboard') }}">
+                    <a class="menu-link {{ request()->routeIs('dewan-skripsi.dashboard*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.dashboard') }}" title="Dasbor Progres Skripsi">
+                        <span class="menu-icon">
+                            <i class="fas fa-th-large fs-4"></i>
+                        </span>
                         <span class="menu-title">Dasbor Progres Skripsi</span>
                     </a>
                 </div>
 
                 <!-- 2. Plotting Dosen & Jadwal -->
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('dewan-skripsi.plotting*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.plotting') }}">
+                    <a class="menu-link {{ request()->routeIs('dewan-skripsi.plotting*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.plotting') }}" title="Plotting Dosen & Jadwal">
+                        <span class="menu-icon">
+                            <i class="fas fa-user-tie fs-4"></i>
+                        </span>
                         <span class="menu-title">Plotting Dosen & Jadwal</span>
                     </a>
                 </div>
 
                 <!-- 3. Validasi Pendaftaran Sidang -->
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('dewan-skripsi.validasi-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.validasi-sidang') }}">
+                    <a class="menu-link {{ request()->routeIs('dewan-skripsi.validasi-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.validasi-sidang') }}" title="Validasi Sidang (Approval)">
+                        <span class="menu-icon">
+                            <i class="fas fa-check-circle fs-4"></i>
+                        </span>
                         <span class="menu-title">Validasi Sidang (Approval)</span>
                         @php
                             $pendingApprovalCount = \App\Models\Skripsi::where('status_pendaftaran_sidang', 'Menunggu Persetujuan')->count();
@@ -54,7 +63,10 @@
 
                 <!-- 4. Verifikasi Berkas Pasca-Sidang -->
                 <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('dewan-skripsi.verifikasi-pasca-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.verifikasi-pasca-sidang') }}">
+                    <a class="menu-link {{ request()->routeIs('dewan-skripsi.verifikasi-pasca-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.verifikasi-pasca-sidang') }}" title="Verifikasi Pasca-Sidang">
+                        <span class="menu-icon">
+                            <i class="fas fa-award fs-4"></i>
+                        </span>
                         <span class="menu-title">Verifikasi Pasca-Sidang</span>
                         @php
                             $pendingRevisiCount = \App\Models\Skripsi::where('tahap', 'Revisi Final')->where('status_kelulusan', '!=', 'Lulus/Selesai')->count();

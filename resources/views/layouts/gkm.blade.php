@@ -66,13 +66,19 @@
                             </div>
 
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('gkm.beranda*') ? 'active' : '' }}" href="{{ route('gkm.beranda') }}">
+                                <a class="menu-link {{ request()->routeIs('gkm.beranda*') ? 'active' : '' }}" href="{{ route('gkm.beranda') }}" title="Dasbor Rekap Perwalian">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-th-large fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Dasbor Rekap Perwalian</span>
                                 </a>
                             </div>
 
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('gkm.riwayat-konsultasi*') ? 'active' : '' }}" href="{{ route('gkm.riwayat-konsultasi') }}">
+                                <a class="menu-link {{ request()->routeIs('gkm.riwayat-konsultasi*') ? 'active' : '' }}" href="{{ route('gkm.riwayat-konsultasi') }}" title="Riwayat & Log Konsultasi">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-clipboard-list fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Riwayat &amp; Log Konsultasi</span>
                                     <span class="badge badge-light-secondary fs-9 fw-bold ms-1">View</span>
                                 </a>

@@ -521,8 +521,70 @@
     display: none !important;
 }
 
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-logo {
+    padding: 0 !important;
+    justify-content: center !important;
+}
+
 [data-kt-aside-minimize="on"] .aside:not(:hover) .aside-logo .logo-minimize {
     display: inline-block !important;
+    height: 36px !important;
+    width: 36px !important;
+    padding: 6px !important;
+    margin: 0 !important;
+}
+
+[data-kt-aside-minimize="on"] .aside:not(:hover) .aside-logo #kt_aside_toggle {
+    display: none !important;
+}
+
+[data-kt-aside-minimize="on"] .aside:not(:hover) .aside-menu,
+[data-kt-aside-minimize="on"] .aside:not(:hover) #kt_aside_menu_wrapper,
+[data-kt-aside-minimize="on"] .aside:not(:hover) #kt_aside_menu {
+    width: 100% !important;
+}
+
+[data-kt-aside-minimize="on"] .aside:not(:hover) .aside-menu .menu-content,
+[data-kt-aside-minimize="on"] .aside:not(:hover) .aside-menu .menu-title,
+[data-kt-aside-minimize="on"] .aside:not(:hover) .aside-menu .menu-arrow,
+[data-kt-aside-minimize="on"] .aside:not(:hover) .aside-menu .badge,
+[data-kt-aside-minimize="on"] .aside:not(:hover) .aside-menu .menu-sub {
+    display: none !important;
+}
+
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item .menu-link {
+    width: 100% !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 0.75rem 0 !important;
+    margin: 0.15rem 0 !important;
+    min-height: 42px;
+    background: transparent !important;
+    background-color: transparent !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+}
+
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item .menu-link .menu-icon {
+    margin: 0 !important;
+    width: auto !important;
+    justify-content: center !important;
+}
+
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item.here > .menu-link,
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item .menu-link.active,
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item:not(.here):not(.show) > .menu-link:hover {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+}
+
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item.here > .menu-link .menu-icon,
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item.here > .menu-link .menu-icon i,
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item .menu-link.active .menu-icon,
+[data-kt-aside-minimize="on"] .aside.aside-dark:not(:hover) .aside-menu .menu .menu-item .menu-link.active .menu-icon i {
+    color: #7B93B8 !important;
 }
 
 [data-kt-aside-minimize="on"] .aside:hover .aside-logo .logo-default {
@@ -531,6 +593,10 @@
 
 [data-kt-aside-minimize="on"] .aside:hover .aside-logo .logo-minimize {
     display: none !important;
+}
+
+[data-kt-aside-minimize="on"] .aside:hover .aside-logo #kt_aside_toggle {
+    display: inline-flex !important;
 }
 
 /* Scrolltop button */

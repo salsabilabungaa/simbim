@@ -67,14 +67,20 @@
 
                             <!-- 1. Dashboard -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.beranda*') || request()->routeIs('dewan-skripsi.dashboard*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.beranda') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.beranda*') || request()->routeIs('dewan-skripsi.dashboard*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.beranda') }}" title="Dashboard">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-th-large fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Dashboard</span>
                                 </a>
                             </div>
 
                             <!-- 2. Uji Kualifikasi -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.kualifikasi*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.kualifikasi.index') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.kualifikasi*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.kualifikasi.index') }}" title="Uji Kualifikasi">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-tasks fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Uji Kualifikasi</span>
                                     @php $pendingKual = \App\Models\Skripsi::where('status_kualifikasi', 'Menunggu Plotting')->count(); @endphp
                                     @if ($pendingKual > 0)
@@ -85,28 +91,40 @@
 
                             <!-- 3. Penetapan Pembimbing & SK -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.pembimbing*') || request()->routeIs('dewan-skripsi.plotting*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.pembimbing.index') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.pembimbing*') || request()->routeIs('dewan-skripsi.plotting*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.pembimbing.index') }}" title="Penetapan Pembimbing & SK">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-user-tie fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Penetapan Pembimbing &amp; SK</span>
                                 </a>
                             </div>
 
                             <!-- 4. Seminar Proposal (Sempro) -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.sempro*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.sempro.index') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.sempro*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.sempro.index') }}" title="Seminar Proposal (Sempro)">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-file-signature fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Seminar Proposal (Sempro)</span>
                                 </a>
                             </div>
 
                             <!-- 5. Monitoring Bimbingan & Progres -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.monitoring-bimbingan*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.monitoring-bimbingan.index') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.monitoring-bimbingan*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.monitoring-bimbingan.index') }}" title="Monitoring Bimbingan & Progres">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-chart-line fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Monitoring Bimbingan &amp; Progres</span>
                                 </a>
                             </div>
 
                             <!-- 6. Kelayakan & Ujian Sidang -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.kelayakan-sidang*') || request()->routeIs('dewan-skripsi.validasi-sidang*') || request()->routeIs('dewan-skripsi.verifikasi-pasca-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.kelayakan-sidang.index') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.kelayakan-sidang*') || request()->routeIs('dewan-skripsi.validasi-sidang*') || request()->routeIs('dewan-skripsi.verifikasi-pasca-sidang*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.kelayakan-sidang.index') }}" title="Kelayakan & Ujian Sidang">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-award fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Kelayakan &amp; Ujian Sidang</span>
                                     @php $pendingSidang = \App\Models\Skripsi::where('status_pendaftaran_sidang', 'Menunggu Persetujuan')->count(); @endphp
                                     @if ($pendingSidang > 0)
@@ -117,21 +135,30 @@
 
                             <!-- 7. Jadwal Ujian -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.jadwal-ujian*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.jadwal-ujian.index') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.jadwal-ujian*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.jadwal-ujian.index') }}" title="Jadwal Ujian">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-calendar-alt fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Jadwal Ujian</span>
                                 </a>
                             </div>
 
                             <!-- 8. Logbook Bimbingan -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.logbook*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.logbook.index') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.logbook*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.logbook.index') }}" title="Logbook Bimbingan">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-book fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Logbook Bimbingan</span>
                                 </a>
                             </div>
 
                             <!-- 9. Pusat Cetak & Arsip Evidence -->
                             <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.pusat-cetak*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.pusat-cetak.index') }}">
+                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.pusat-cetak*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.pusat-cetak.index') }}" title="Pusat Cetak & Arsip Evidence">
+                                    <span class="menu-icon">
+                                        <i class="fas fa-print fs-4"></i>
+                                    </span>
                                     <span class="menu-title">Pusat Cetak &amp; Arsip Evidence</span>
                                 </a>
                             </div>
