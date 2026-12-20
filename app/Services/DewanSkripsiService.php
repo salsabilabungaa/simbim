@@ -327,7 +327,9 @@ class DewanSkripsiService
                     ];
                 }
 
-                $photos[] = 'Dokumentasi_Sesi_'.($skripsi->mahasiswa?->nomor_induk ?? $skripsi->id).'_'.$dok->versi.'.jpg';
+                $photos[] = $dok->foto_dokumentasi
+                    ? basename($dok->foto_dokumentasi)
+                    : 'Dokumentasi_Sesi_'.($skripsi->mahasiswa?->nomor_induk ?? $skripsi->id).'_'.$dok->versi.'.jpg';
             }
 
             if (empty($logs)) {

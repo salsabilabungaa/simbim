@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'jumlah_sesi',
     'konten_naskah',
     'catatan_akhir_dosen',
+    'foto_dokumentasi',
 ])]
 class SkripsiDokumen extends Model
 {

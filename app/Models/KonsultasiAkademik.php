@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'catatan_dosen_wali',
     'status_sesi',
     'lampiran_krs',
+    'foto_dokumentasi',
 ])]
 class KonsultasiAkademik extends Model
 {

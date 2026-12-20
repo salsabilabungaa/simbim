@@ -7,7 +7,11 @@ use App\Models\KonsultasiAkademik;
 use App\Models\PerwalianMahasiswa;
 use App\Models\SkripsiDokumen;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 abstract class BaseMahasiswaController extends Controller
 {
@@ -274,5 +278,59 @@ abstract class BaseMahasiswaController extends Controller
         } catch (\Throwable) {
             return collect();
         }
+    }
+
+    /**
+     * Simpan foto dokumentasi sesi bimbingan (data URL base64 dari webcam atau file upload) ke Storage.
+     */
+    protected function storeWebcamDokumentasi(Request $request, string $folder, int $recordId, ?string $previousPath = null): string
+    {
+        $request->validate([
+            'foto_data' => ['nullable', 'string', 'max:7000000'],
+            'foto_file' => ['nullable', 'image', 'max:5120'],
+        ]);
+
+        if ($request->hasFile('foto_file')) {
+            $path = $request->file('foto_file')->store("dokumentasi/{$folder}", 'local');
+            if ($previousPath && Storage::disk('local')->exists($previousPath)) {
+                Storage::disk('local')->delete($previousPath);
+            }
+
+            return $path;
+        }
+
+        $dataUrl = (string) $request->input('foto_data', '');
+        if (! preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)$/', $dataUrl, $matches)) {
+            throw ValidationException::withMessages([
+                'foto_data' => 'Format foto dokumentasi webcam tidak valid.',
+            ]);
+        }
+
+        $binary = base64_decode($matches[2], true);
+        if ($binary === false || $binary === '') {
+            throw ValidationException::withMessages([
+                'foto_data' => 'Data gambar dokumentasi webcam rusak atau kosong.',
+            ]);
+        }
+
+        $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+        $path = "dokumentasi/{$folder}/sesi_{$recordId}_".now()->format('YmdHis').'_'.bin2hex(random_bytes(3)).".{$ext}";
+        Storage::disk('local')->put($path, $binary);
+
+        if ($previousPath && Storage::disk('local')->exists($previousPath)) {
+            Storage::disk('local')->delete($previousPath);
+        }
+
+        return $path;
+    }
+
+    /**
+     * Kirimkan berkas foto dokumentasi tersimpan sebagai respons HTTP gambar.
+     */
+    protected function serveWebcamDokumentasi(?string $path): Response
+    {
+        abort_if(empty($path) || ! Storage::disk('local')->exists($path), 404, 'Foto dokumentasi tidak ditemukan.');
+
+        return response()->file(Storage::disk('local')->path($path));
     }
 }

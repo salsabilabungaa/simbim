@@ -138,11 +138,17 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasi
     Route::get('/beranda', [BerandaController::class, 'index'])->name('beranda');
     Route::get('/bimbingan-akademik', [BimbinganAkademikController::class, 'index'])->name('bimbingan-akademik');
     Route::post('/bimbingan-akademik/pengajuan', [BimbinganAkademikController::class, 'storePengajuan'])->name('bimbingan-akademik.pengajuan');
+    Route::post('/bimbingan-akademik/{konsultasi}/dokumentasi', [BimbinganAkademikController::class, 'storeDokumentasi'])->name('bimbingan-akademik.dokumentasi');
+    Route::get('/bimbingan-akademik/{konsultasi}/foto', [BimbinganAkademikController::class, 'showDokumentasiFoto'])->name('bimbingan-akademik.foto');
+    Route::post('/bimbingan-akademik/remind', [BimbinganAkademikController::class, 'remindDosen'])->name('bimbingan-akademik.remind');
     Route::get('/bimbingan-skripsi', [BimbinganSkripsiController::class, 'index'])->name('bimbingan-skripsi');
     Route::post('/bimbingan-skripsi/dokumen', [BimbinganSkripsiController::class, 'storeInitialDraft'])->name('bimbingan-skripsi.store-awal');
     Route::post('/bimbingan-skripsi/dokumen/{dokumen}/komentar', [BimbinganSkripsiController::class, 'storeKomentar'])->name('bimbingan-skripsi.komentar.store');
     Route::post('/bimbingan-skripsi/dokumen/{dokumen}/diskusi', [BimbinganSkripsiController::class, 'storeDiskusi'])->name('bimbingan-skripsi.diskusi.store');
     Route::post('/bimbingan-skripsi/dokumen/{dokumen}/upload', [BimbinganSkripsiController::class, 'uploadRevision'])->name('bimbingan-skripsi.upload');
+    Route::post('/bimbingan-skripsi/dokumen/{dokumen}/dokumentasi', [BimbinganSkripsiController::class, 'storeDokumentasi'])->name('bimbingan-skripsi.dokumentasi');
+    Route::get('/bimbingan-skripsi/dokumen/{dokumen}/foto', [BimbinganSkripsiController::class, 'showDokumentasiFoto'])->name('bimbingan-skripsi.foto');
+    Route::post('/bimbingan-skripsi/remind', [BimbinganSkripsiController::class, 'remindDosen'])->name('bimbingan-skripsi.remind');
     Route::get('/bimbingan-skripsi/dokumen/{dokumen}/download', [BimbinganSkripsiController::class, 'downloadFile'])->name('bimbingan-skripsi.download');
     Route::get('/bimbingan-skripsi/dokumen/{dokumen}/preview', [BimbinganSkripsiController::class, 'previewFile'])->name('bimbingan-skripsi.preview');
     Route::get('/riwayat-bimbingan', [RiwayatBimbinganController::class, 'index'])->name('riwayat-bimbingan');
@@ -178,6 +184,7 @@ Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->grou
 
     // Riwayat Bimbingan
     Route::get('/riwayat-bimbingan', [DosenRiwayatBimbinganController::class, 'index'])->name('riwayat-bimbingan');
+    Route::get('/bimbingan/akademik/{konsultasi}/foto', [BimbinganAkademikController::class, 'showDokumentasiFoto'])->name('bimbingan.akademik.foto');
 
     // Pusat Bantuan (Help): Lapor Mahasiswa Bermasalah Bimbingan + Chat
     Route::prefix('help')->name('help.')->group(function () {

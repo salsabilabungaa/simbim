@@ -239,8 +239,9 @@
                                 <td class="text-center">
                                     <div class="d-flex align-items-center justify-content-center gap-2" id="doc_preview_container_skripsi_{{ $item['id'] }}">
                                         @if (!empty($item['foto']))
-                                            <div class="symbol symbol-40px symbol-2px cursor-pointer" onclick="viewDokumentasi('{{ asset($item['foto']) }}', '{{ addslashes($item['topik']) }}')">
-                                                <img src="{{ asset($item['foto']) }}" alt="Foto Webcam" class="rounded border border-2 border-primary" style="object-fit: cover;" />
+                                            @php $fotoSrc = str_starts_with($item['foto'], 'http') ? $item['foto'] : asset($item['foto']); @endphp
+                                            <div class="symbol symbol-40px symbol-2px cursor-pointer" onclick="viewDokumentasi('{{ $fotoSrc }}', '{{ addslashes($item['topik']) }}')">
+                                                <img src="{{ $fotoSrc }}" alt="Foto Webcam" class="rounded border border-2 border-primary" style="object-fit: cover;" />
                                             </div>
                                             <span class="badge badge-light-success fs-9 fw-bolder">Ada Foto</span>
                                         @else
@@ -255,7 +256,8 @@
                                                 Ambil Foto
                                             </button>
                                         @elseif (!empty($item['foto']))
-                                            <button type="button" class="btn btn-sm btn-light-success fw-bolder px-3 py-1.5" onclick="viewDokumentasi('{{ asset($item['foto']) }}', '{{ addslashes($item['topik']) }}')">
+                                            @php $fotoActionSrc = str_starts_with($item['foto'], 'http') ? $item['foto'] : asset($item['foto']); @endphp
+                                            <button type="button" class="btn btn-sm btn-light-success fw-bolder px-3 py-1.5" onclick="viewDokumentasi('{{ $fotoActionSrc }}', '{{ addslashes($item['topik']) }}')">
                                                 Terkirim
                                             </button>
                                         @else
@@ -622,12 +624,26 @@
         return false;
     }
 
-    function remindDosenPembimbing(btn) {
+    async function remindDosenPembimbing(btn) {
         if (!btn) return;
         btn.disabled = true;
-        btn.className = "btn btn-success btn-sm fw-bolder px-2.5 py-1 fs-9";
-        btn.innerHTML = 'TERKIRIM';
-        alert("Notifikasi pengingat bimbingan skripsi H-1 telah dikirimkan kepada {{ addslashes($dosen_pembimbing['nama']) }}!");
+        try {
+            const res = await fetch("{{ route('mahasiswa.bimbingan-skripsi.remind') }}", {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                }
+            });
+            const data = await res.json();
+            btn.className = "btn btn-success btn-sm fw-bolder px-2.5 py-1 fs-9";
+            btn.innerHTML = 'TERKIRIM';
+            alert(data.message || "Notifikasi pengingat bimbingan skripsi H-1 telah dikirimkan kepada {{ addslashes($dosen_pembimbing['nama']) }}!");
+        } catch (err) {
+            btn.disabled = false;
+            alert("Gagal mengirim pengingat bimbingan skripsi.");
+        }
     }
 
     function openWebcamModal(id, topik) {
@@ -730,14 +746,49 @@
         }
     }
 
-    function saveDokumentasiPhoto() {
+    async function saveDokumentasiPhoto() {
         if (!capturedDataUrl || !activeBimbinganId) return;
+
+        let savedUrl = capturedDataUrl;
+        const saveBtn = document.getElementById('btn_save_photo');
+        if (saveBtn) saveBtn.disabled = true;
+
+        @if (! empty($active_dokumen_id))
+        try {
+            const url = "{{ route('mahasiswa.bimbingan-skripsi.dokumentasi', ['dokumen' => $active_dokumen_id]) }}";
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                },
+                body: JSON.stringify({ foto_data: capturedDataUrl })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.message || 'Gagal menyimpan foto dokumentasi ke database.');
+                if (saveBtn) saveBtn.disabled = false;
+                return;
+            }
+            if (data.foto_url) {
+                savedUrl = data.foto_url + '?t=' + Date.now();
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan koneksi saat menyimpan dokumentasi ke database.');
+            if (saveBtn) saveBtn.disabled = false;
+            return;
+        }
+        @endif
+
+        if (saveBtn) saveBtn.disabled = false;
 
         const targetContainer = document.getElementById('doc_preview_container_skripsi_' + activeBimbinganId);
         if (targetContainer) {
             targetContainer.innerHTML = `
-                <div class="symbol symbol-40px symbol-2px cursor-pointer" onclick="viewDokumentasi('${capturedDataUrl}', 'Foto Dokumentasi Terbaru')">
-                    <img src="${capturedDataUrl}" alt="Foto Webcam" class="rounded border border-2 border-success" style="object-fit: cover;" />
+                <div class="symbol symbol-40px symbol-2px cursor-pointer" onclick="viewDokumentasi('${savedUrl}', 'Foto Dokumentasi Terbaru')">
+                    <img src="${savedUrl}" alt="Foto Webcam" class="rounded border border-2 border-success" style="object-fit: cover;" />
                 </div>
                 <span class="badge badge-light-success fs-9 fw-bolder">Ada Foto</span>
             `;
@@ -746,14 +797,14 @@
         const actionContainer = document.getElementById('doc_action_container_skripsi_' + activeBimbinganId);
         if (actionContainer) {
             actionContainer.innerHTML = `
-                <button type="button" class="btn btn-sm btn-light-success fw-bolder px-3 py-1.5" onclick="viewDokumentasi('${capturedDataUrl}', 'Foto Dokumentasi Terbaru')">
+                <button type="button" class="btn btn-sm btn-light-success fw-bolder px-3 py-1.5" onclick="viewDokumentasi('${savedUrl}', 'Foto Dokumentasi Terbaru')">
                     Dokumentasi Terkirim
                 </button>
             `;
         }
 
         closeWebcamModal();
-        alert("Dokumentasi foto webcam bimbingan skripsi berhasil disimpan & terkirim!");
+        alert("Dokumentasi foto webcam bimbingan skripsi berhasil disimpan ke database & terkirim!");
     }
 
     function viewDokumentasi(imgSrc, title) {

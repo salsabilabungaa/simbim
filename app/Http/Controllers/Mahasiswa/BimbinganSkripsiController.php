@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Models\NotifikasiSistem;
 use App\Models\PerwalianMahasiswa;
+use App\Models\Skripsi;
 use App\Models\SkripsiDokumen;
 use App\Models\User;
 use App\Services\SkripsiRevisiService;
@@ -222,7 +224,7 @@ class BimbinganSkripsiController extends BaseMahasiswaController
 
                 $riwayatBimbingan = [
                     [
-                        'id' => 1,
+                        'id' => $dokumenModel->id,
                         'tanggal' => $dokumenModel->updated_at?->translatedFormat('d M Y'),
                         'waktu' => ($dokumenModel->updated_at?->translatedFormat('H.i') ?? '-').' WIB',
                         'topik' => $dokumenModel->bab_aktif,
@@ -230,7 +232,7 @@ class BimbinganSkripsiController extends BaseMahasiswaController
                         'status' => $rowStatus,
                         'badge' => $rowBadge,
                         'catatan' => $dokumenModel->catatan_akhir_dosen ?: ('Status draf: '.$dokumenModel->status_draf),
-                        'foto' => null,
+                        'foto' => $dokumenModel->foto_dokumentasi ? route('mahasiswa.bimbingan-skripsi.foto', $dokumenModel->id) : null,
                     ],
                 ];
 
@@ -668,5 +670,74 @@ class BimbinganSkripsiController extends BaseMahasiswaController
             403,
             'Anda tidak memiliki akses ke dokumen skripsi mahasiswa lain.'
         );
+    }
+
+    /**
+     * Simpan dokumentasi foto webcam sesi bimbingan skripsi ke database & storage.
+     */
+    public function storeDokumentasi(Request $request, SkripsiDokumen $dokumen): JsonResponse
+    {
+        $this->authorizeMahasiswaAccess(Auth::user(), $dokumen);
+
+        $path = $this->storeWebcamDokumentasi($request, 'skripsi', $dokumen->id, $dokumen->foto_dokumentasi);
+        $dokumen->update(['foto_dokumentasi' => $path]);
+
+        NotifikasiSistem::notifyUser(
+            $dokumen->dosen_pembimbing_id,
+            'Dokumentasi Bimbingan Skripsi Diunggah',
+            (Auth::user()?->name ?: 'Mahasiswa').' mengunggah foto dokumentasi sesi bimbingan '.$dokumen->bab_aktif.'.',
+            'bimbingan_skripsi',
+            route('dosen.bimbingan.skripsi.show', $dokumen->id)
+        );
+
+        return response()->json([
+            'message' => 'Dokumentasi foto bimbingan skripsi berhasil disimpan ke database.',
+            'foto_url' => route('mahasiswa.bimbingan-skripsi.foto', $dokumen->id),
+        ]);
+    }
+
+    /**
+     * Tampilkan foto dokumentasi bimbingan skripsi yang tersimpan.
+     */
+    public function showDokumentasiFoto(SkripsiDokumen $dokumen): Response
+    {
+        $user = Auth::user();
+        $isAllowed = $user && (
+            (int) $dokumen->mahasiswa_id === (int) $user->id
+            || (int) $dokumen->dosen_pembimbing_id === (int) $user->id
+            || $user->isDewanSkripsi()
+            || $user->hasGlobalMonitoringAccess()
+        );
+        abort_if(! $isAllowed, 403);
+
+        return $this->serveWebcamDokumentasi($dokumen->foto_dokumentasi);
+    }
+
+    /**
+     * Simpan pengingat bimbingan skripsi H-1 ke tabel notifikasi sistem untuk Dosen Pembimbing.
+     */
+    public function remindDosen(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+        abort_if(! $user || ! $user->exists, 403);
+
+        $dokumen = SkripsiDokumen::where('mahasiswa_id', $user->id)->latest('updated_at')->first();
+        $skripsi = Skripsi::where('mahasiswa_id', $user->id)->latest('updated_at')->first();
+        $dosenId = $dokumen?->dosen_pembimbing_id ?? $skripsi?->pembimbing_1_id;
+
+        if ($dosenId) {
+            NotifikasiSistem::notifyUser(
+                (int) $dosenId,
+                'Pengingat Bimbingan Skripsi H-1',
+                $user->name.' mengirimkan pengingat jadwal bimbingan skripsi bersama Anda.',
+                'bimbingan_skripsi',
+                $dokumen ? route('dosen.bimbingan.skripsi.show', $dokumen->id) : route('dosen.bimbingan.mahasiswa')
+            );
+        }
+
+        return response()->json([
+            'message' => 'Notifikasi pengingat bimbingan skripsi telah disimpan dan dikirimkan ke Dosen Pembimbing.',
+            'notified' => (bool) $dosenId,
+        ]);
     }
 }

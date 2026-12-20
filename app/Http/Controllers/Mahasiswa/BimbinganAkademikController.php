@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Models\KonsultasiAkademik;
+use App\Models\NotifikasiSistem;
 use App\Models\PerwalianMahasiswa;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 class BimbinganAkademikController extends BaseMahasiswaController
 {
@@ -32,7 +35,7 @@ class BimbinganAkademikController extends BaseMahasiswaController
                 };
 
                 return [
-                    'id' => $idx + 1,
+                    'id' => $log->id,
                     'tanggal' => $log->tanggal_konsultasi?->translatedFormat('d M Y'),
                     'waktu' => $log->waktu_konsultasi ?: '09.30 - 10.30 WIB',
                     'topik' => $log->topik,
@@ -42,7 +45,7 @@ class BimbinganAkademikController extends BaseMahasiswaController
                     'catatan' => $log->catatan_dosen_wali ?: ($log->catatan_mahasiswa ?? '-'),
                     'catatan_dosen_wali' => $log->catatan_dosen_wali ?: 'Belum ada catatan bimbingan dari Dosen Wali.',
                     'catatan_mahasiswa' => $log->catatan_mahasiswa,
-                    'foto' => null,
+                    'foto' => $log->foto_dokumentasi ? route('mahasiswa.bimbingan-akademik.foto', $log->id) : null,
                 ];
             })->all();
 
@@ -115,7 +118,7 @@ class BimbinganAkademikController extends BaseMahasiswaController
                     };
 
                     return [
-                        'id' => $idx + 1,
+                        'id' => $log->id,
                         'tanggal' => $log->tanggal_konsultasi?->translatedFormat('d M Y'),
                         'waktu' => $log->waktu_konsultasi ?: '09.30 - 10.30 WIB',
                         'topik' => $log->topik,
@@ -125,7 +128,7 @@ class BimbinganAkademikController extends BaseMahasiswaController
                         'catatan' => $log->catatan_dosen_wali ?: ($log->catatan_mahasiswa ?? '-'),
                         'catatan_dosen_wali' => $log->catatan_dosen_wali ?: 'Belum ada catatan bimbingan dari Dosen Wali.',
                         'catatan_mahasiswa' => $log->catatan_mahasiswa,
-                        'foto' => null,
+                        'foto' => $log->foto_dokumentasi ? route('mahasiswa.bimbingan-akademik.foto', $log->id) : null,
                     ];
                 })->all()
                 : [
@@ -362,5 +365,80 @@ class BimbinganAkademikController extends BaseMahasiswaController
         ]);
 
         return back()->with('success', 'Pengajuan bimbingan akademik berhasil dikirim dan disinkronkan ke Dosen Wali.');
+    }
+
+    /**
+     * Simpan dokumentasi foto webcam sesi bimbingan akademik ke database & storage.
+     */
+    public function storeDokumentasi(Request $request, KonsultasiAkademik $konsultasi): JsonResponse
+    {
+        $user = Auth::user();
+        abort_if(
+            ! $user || ((int) $konsultasi->mahasiswa_id !== (int) $user->id && ! $user->hasGlobalMonitoringAccess()),
+            403,
+            'Anda tidak berwenang mengunggah dokumentasi untuk sesi ini.'
+        );
+
+        $path = $this->storeWebcamDokumentasi($request, 'akademik', $konsultasi->id, $konsultasi->foto_dokumentasi);
+        $konsultasi->update(['foto_dokumentasi' => $path]);
+
+        NotifikasiSistem::notifyUser(
+            $konsultasi->dosen_wali_id,
+            'Dokumentasi Bimbingan Akademik Diunggah',
+            ($user->name ?: 'Mahasiswa').' mengunggah foto dokumentasi sesi: '.$konsultasi->topik,
+            'bimbingan_akademik',
+            route('dosen.riwayat-bimbingan')
+        );
+
+        return response()->json([
+            'message' => 'Dokumentasi foto bimbingan akademik berhasil disimpan ke database.',
+            'foto_url' => route('mahasiswa.bimbingan-akademik.foto', $konsultasi->id),
+        ]);
+    }
+
+    /**
+     * Tampilkan file foto dokumentasi bimbingan akademik yang tersimpan.
+     */
+    public function showDokumentasiFoto(KonsultasiAkademik $konsultasi): Response
+    {
+        $user = Auth::user();
+        $isAllowed = $user && (
+            (int) $konsultasi->mahasiswa_id === (int) $user->id
+            || (int) $konsultasi->dosen_wali_id === (int) $user->id
+            || $user->isGkm()
+            || $user->hasGlobalMonitoringAccess()
+        );
+        abort_if(! $isAllowed, 403);
+
+        return $this->serveWebcamDokumentasi($konsultasi->foto_dokumentasi);
+    }
+
+    /**
+     * Simpan pengingat bimbingan akademik H-1 ke tabel notifikasi sistem untuk Dosen Wali.
+     */
+    public function remindDosen(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+        abort_if(! $user || ! $user->exists, 403);
+
+        $perwalian = PerwalianMahasiswa::where('mahasiswa_id', $user->id)
+            ->latest('updated_at')
+            ->first();
+        $dosenWaliId = $perwalian?->dosen_wali_id ?? $user->dosen_wali_id;
+
+        if ($dosenWaliId) {
+            NotifikasiSistem::notifyUser(
+                (int) $dosenWaliId,
+                'Pengingat Bimbingan Akademik H-1',
+                $user->name.' mengirimkan pengingat jadwal konsultasi perwalian akademik bersama Anda.',
+                'bimbingan_akademik',
+                route('dosen.bimbingan.pengajuan')
+            );
+        }
+
+        return response()->json([
+            'message' => 'Notifikasi pengingat bimbingan akademik telah disimpan dan dikirimkan ke Dosen Wali.',
+            'notified' => (bool) $dosenWaliId,
+        ]);
     }
 }

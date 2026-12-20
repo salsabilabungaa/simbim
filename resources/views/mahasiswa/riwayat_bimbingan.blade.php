@@ -122,7 +122,8 @@
                                         </td>
                                         <td class="text-center">
                                             @if ($item['foto'])
-                                                <button type="button" class="btn btn-light-success btn-sm px-2.5 py-1 fs-8 fw-bold" onclick="previewFotoRiwayat('{{ asset($item['foto']) }}', '{{ $item['topik'] }}')">
+                                                @php $fotoRiwayatSrc = str_starts_with($item['foto'], 'http') ? $item['foto'] : asset($item['foto']); @endphp
+                                                <button type="button" class="btn btn-light-success btn-sm px-2.5 py-1 fs-8 fw-bold" onclick="previewFotoRiwayat('{{ $fotoRiwayatSrc }}', '{{ addslashes($item['topik']) }}')">
                                                     Lihat Foto
                                                 </button>
                                             @else
@@ -410,12 +411,13 @@
         // Foto
         const fotoWrapper = document.getElementById('mdl_foto_wrapper');
         if (data.foto) {
+            const fotoFullUrl = data.foto.startsWith('http') ? data.foto : `${window.location.origin}/${data.foto}`;
             fotoWrapper.innerHTML = `
                 <div class="d-flex align-items-center">
                     
                     <span class="fw-bold text-dark fs-7">Foto Sesi Bimbingan</span>
                 </div>
-                <button type="button" class="btn btn-light-success btn-sm fw-bold fs-8" onclick="previewFotoRiwayat('${window.location.origin}/${data.foto}', '${data.topik}')">
+                <button type="button" class="btn btn-light-success btn-sm fw-bold fs-8" onclick="previewFotoRiwayat('${fotoFullUrl}', '${data.topik.replace(/'/g, "\\'")}')">
                     Lihat Foto
                 </button>
             `;

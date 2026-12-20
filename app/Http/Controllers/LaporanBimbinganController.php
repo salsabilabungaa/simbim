@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LaporanBimbingan;
 use App\Models\LaporanBimbinganPesan;
+use App\Models\NotifikasiSistem;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -133,6 +134,15 @@ class LaporanBimbinganController extends Controller
 
             return $pesan->load('user:id,name,role');
         });
+
+        $pelaporRoute = $laporan->peran_pelapor === 'dosen' ? 'dosen.help.index' : 'mahasiswa.help.index';
+        NotifikasiSistem::notifyUser(
+            $laporan->pelapor_id,
+            'Balasan Laporan Kendala Bimbingan',
+            ($user->name ?: 'Admin / Kaprodi').' membalas laporan "'.$laporan->judul.'".',
+            'laporan_bimbingan',
+            route($pelaporRoute, ['laporan' => $laporan->id])
+        );
 
         if ($request->expectsJson()) {
             return response()->json([

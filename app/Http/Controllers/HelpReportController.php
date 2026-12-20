@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LaporanBimbingan;
 use App\Models\LaporanBimbinganPesan;
+use App\Models\NotifikasiSistem;
 use App\Models\PerwalianMahasiswa;
 use App\Models\Skripsi;
 use App\Models\SkripsiDokumen;
@@ -122,6 +123,18 @@ class HelpReportController extends Controller
                 'pesans.user:id,name,role',
             ]);
         });
+
+        User::whereIn('role', ['admin', 'super_admin'])
+            ->pluck('id')
+            ->each(function (int $adminId) use ($laporan, $user): void {
+                NotifikasiSistem::notifyUser(
+                    $adminId,
+                    'Laporan Kendala Baru (Laporkan)',
+                    $user->name.': '.$laporan->judul,
+                    'laporan_bimbingan',
+                    route('admin.laporan-bimbingan.index', ['laporan' => $laporan->id])
+                );
+            });
 
         if ($request->expectsJson()) {
             return response()->json([

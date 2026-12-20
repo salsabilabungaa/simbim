@@ -151,7 +151,7 @@ abstract class BaseDosenController extends Controller
                     'status' => $statusText,
                     'badge_status' => $badgeStatus,
                     'dokumen' => $log->lampiran_krs ?: 'Log_Perwalian_'.$log->id.'.pdf',
-                    'foto' => 'konsultasi_perwalian.jpg',
+                    'foto' => $log->foto_dokumentasi ? route('dosen.bimbingan.akademik.foto', $log->id) : null,
                 ];
             })->all();
         } catch (\Throwable) {

@@ -268,6 +268,11 @@ class SuperAdminAndHelpTest extends TestCase
             'pesan' => 'Terima kasih Admin, jadwal sudah mulai dikonfirmasi.',
         ])->assertRedirect();
 
+        $this->assertDatabaseHas('notifikasi_sistems', [
+            'user_id' => $mahasiswa->id,
+            'kategori' => 'laporan_bimbingan',
+        ]);
+
         // Mahasiswa lain tidak berhak mengirim pesan ke thread milik Pelapor Mhs
         $mahasiswaLain = User::factory()->mahasiswa()->create();
         $this->actingAs($mahasiswaLain)->post(route('mahasiswa.help.pesan', $laporanMhs), [

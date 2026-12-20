@@ -258,12 +258,26 @@
 
 @push('scripts')
 <script>
-    function remindDosen(btn) {
+    async function remindDosen(btn) {
         if (!btn) return;
         btn.disabled = true;
-        btn.className = "btn btn-success btn-sm fw-bolder px-3 py-1.5 fs-8";
-        btn.innerHTML = 'PENGINGAT TERKIRIM';
-        alert("Notifikasi pengingat bimbingan H-1 berhasil dikirimkan kepada dosen pembimbing!");
+        try {
+            const res = await fetch("{{ route('mahasiswa.bimbingan-skripsi.remind') }}", {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                }
+            });
+            const data = await res.json();
+            btn.className = "btn btn-success btn-sm fw-bolder px-3 py-1.5 fs-8";
+            btn.innerHTML = 'PENGINGAT TERKIRIM';
+            alert(data.message || "Notifikasi pengingat bimbingan H-1 berhasil dikirimkan kepada dosen pembimbing!");
+        } catch (err) {
+            btn.disabled = false;
+            alert("Gagal mengirim pengingat bimbingan.");
+        }
     }
 </script>
 @endpush

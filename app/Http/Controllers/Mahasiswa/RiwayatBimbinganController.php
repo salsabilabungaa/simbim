@@ -93,7 +93,7 @@ class RiwayatBimbinganController extends BaseMahasiswaController
                     'status' => $skripsiStatus,
                     'badge_status' => $skripsiBadge,
                     'catatan' => $dokumen->catatan_akhir_dosen ?: ('Draf versi '.$dokumen->versi.' ('.$dokumen->status_draf.')'),
-                    'foto' => null,
+                    'foto' => $dokumen->foto_dokumentasi ? route('mahasiswa.bimbingan-skripsi.foto', $dokumen->id) : null,
                     'ruangan' => $ruangProdi,
                 ];
             }
@@ -119,7 +119,7 @@ class RiwayatBimbinganController extends BaseMahasiswaController
                     'status' => $statusLabel,
                     'badge_status' => $badge,
                     'catatan' => $log->catatan_dosen_wali ?: ($log->catatan_mahasiswa ?? '-'),
-                    'foto' => null,
+                    'foto' => $log->foto_dokumentasi ? route('mahasiswa.bimbingan-akademik.foto', $log->id) : null,
                     'ruangan' => $log->metode ? $ruangWali.' ('.$log->metode.')' : $ruangWali,
                 ];
             })->all();
@@ -264,7 +264,7 @@ class RiwayatBimbinganController extends BaseMahasiswaController
                         'status' => $statusLabel,
                         'badge_status' => $badge,
                         'catatan' => $log->catatan_dosen_wali ?: ($log->catatan_mahasiswa ?? '-'),
-                        'foto' => null,
+                        'foto' => $log->foto_dokumentasi ? route('mahasiswa.bimbingan-akademik.foto', $log->id) : null,
                         'ruangan' => $log->metode ? $ruangWali.' ('.$log->metode.')' : $ruangWali,
                     ];
                 })->all()
