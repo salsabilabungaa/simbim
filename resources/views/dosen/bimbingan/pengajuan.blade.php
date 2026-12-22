@@ -1,6 +1,6 @@
 @extends('layouts.dosen')
 
-@section('title', 'Pengajuan Bimbingan — SIMBIM Dosen')
+@section('title', 'Pengajuan Bimbingan — BIMASTI Dosen')
 @section('page-title', 'Pengajuan Bimbingan')
 
 @section('content')
@@ -21,11 +21,6 @@
                 <p class="text-gray-400 fs-6 fw-semibold mb-0">
                     Tinjau, setujui, jadwalkan ulang, atau beri arahan pada permohonan bimbingan skripsi dan perwalian akademik.
                 </p>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-sm btn-primary fw-bolder px-4 py-3 shadow-sm" onclick="#">
-                    Atur Kuota & Jadwal Luang
-                </button>
             </div>
         </div>
     </div>
@@ -120,17 +115,10 @@
         </div>
         <div class="card-toolbar">
             <div class="d-flex justify-content-end align-items-center gap-2 flex-wrap">
-                <div class="w-180px">
-                    <select id="filter_status_select" class="form-select form-select-sm form-select-solid" data-control="select2" data-hide-search="true">
-                        <option value="all">Semua ({{ count($daftar_pengajuan) }})</option>
-                        <option value="menunggu">Menunggu ({{ $statistik['menunggu_konfirmasi'] }})</option>
-                        <option value="disetujui">Terkonfirmasi ({{ $statistik['terkonfirmasi'] }})</option>
-                    </select>
-                </div>
-                <div class="btn-group d-none d-md-inline-flex" role="group" aria-label="Filter Status Pengajuan">
-                    <button type="button" class="btn btn-sm btn-outline-primary active filter-status-btn" data-status="all">Semua</button>
-                    <button type="button" class="btn btn-sm btn-outline-primary filter-status-btn" data-status="menunggu">Menunggu</button>
-                    <button type="button" class="btn btn-sm btn-outline-primary filter-status-btn" data-status="disetujui">Terkonfirmasi</button>
+                <div class="btn-group d-inline-flex" role="group" aria-label="Filter Status Pengajuan">
+                    <button type="button" class="btn btn-sm btn-outline-primary active filter-status-btn" data-status="all">Semua ({{ count($daftar_pengajuan) }})</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary filter-status-btn" data-status="menunggu">Menunggu ({{ $statistik['menunggu_konfirmasi'] }})</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary filter-status-btn" data-status="disetujui">Terkonfirmasi ({{ $statistik['terkonfirmasi'] }})</button>
                 </div>
             </div>
         </div>
@@ -208,14 +196,8 @@
                             <td class="text-end">
                                 <div class="d-flex justify-content-end align-items-center gap-1">
                                     @if ($item['status'] === 'menunggu')
-                                        <!-- <button type="button" class="btn btn-icon btn-light-success btn-sm" title="Setujui Jadwal" onclick="setujuiJadwal({{ json_encode($item) }})">
-                                            <i class="fas fa-check fs-6"></i>
-                                        </button> -->
                                         <button type="button" class="btn btn-icon btn-light-warning btn-sm" title="Jadwalkan Ulang / Reschedule" onclick="bukaModalReschedule({{ json_encode($item) }})">
                                             <i class="fas fa-calendar-alt fs-6"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-icon btn-light-danger btn-sm" title="Tolak Pengajuan" onclick="tolakPengajuan({{ json_encode($item) }})">
-                                            <i class="fas fa-times fs-6"></i>
                                         </button>
                                     @else
                                         <button type="button" class="btn btn-sm btn-light-primary fw-bolder py-1 px-3" onclick="showDetailPengajuan({{ json_encode($item) }})">
@@ -227,7 +209,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center py-10 text-muted">
+                            <td colspan="4" class="text-center py-10 text-muted">
                                 Tidak ada pengajuan bimbingan yang sesuai.
                             </td>
                         </tr>
@@ -369,28 +351,14 @@
         btn.addEventListener('click', function() {
             document.querySelectorAll('.filter-status-btn').forEach(b => b.classList.remove('active'));
             this.classList.add('active');
-            const statusVal = this.getAttribute('data-status');
-            const selectEl = $('#filter_status_select');
-            if (selectEl.length && selectEl.val() !== statusVal) {
-                selectEl.val(statusVal).trigger('change.select2');
-            }
             filterPengajuanTable();
         });
     });
 
-    $('#filter_status_select').on('change', function() {
-        const val = $(this).val();
-        document.querySelectorAll('.filter-status-btn').forEach(b => {
-            b.classList.toggle('active', b.getAttribute('data-status') === val);
-        });
-        filterPengajuanTable();
-    });
-
     function filterPengajuanTable() {
         const query = document.getElementById('search_pengajuan').value.toLowerCase().trim();
-        const selectVal = $('#filter_status_select').val();
         const activeBtn = document.querySelector('.filter-status-btn.active');
-        const status = selectVal || (activeBtn ? activeBtn.getAttribute('data-status') : 'all');
+        const status = activeBtn ? activeBtn.getAttribute('data-status') : 'all';
 
         const rows = document.querySelectorAll('#table_pengajuan tbody tr.pengajuan-row');
         rows.forEach(row => {
@@ -406,29 +374,29 @@
         window.SimbimUI?.refreshPagination('table_pengajuan', true);
     }
 
-    function setujuiJadwal(item) {
-        Swal.fire({
-            title: 'Setujui Jadwal Bimbingan?',
-            html: 'Konfirmasi jadwal bimbingan untuk <b>' + item.nama + '</b> pada hari <b>' + item.jadwal_usulan + '</b> (' + item.jam_usulan + ').',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, Setujui',
-            cancelButtonText: 'Batal',
-            customClass: {
-                confirmButton: 'btn btn-success',
-                cancelButton: 'btn btn-light'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Jadwal Dikonfirmasi',
-                    text: 'Notifikasi dan tiket jadwal bimbingan telah dikirimkan ke mahasiswa ' + item.nama + '.',
-                    confirmButtonText: 'OK',
-                    customClass: { confirmButton: 'btn btn-primary' }
-                });
-            }
+    async function kirimResponPengajuan(item, action, extraPayload = {}) {
+        if (!item?.record_type || !item?.record_id) {
+            return true;
+        }
+        const res = await fetch("{{ route('dosen.bimbingan.pengajuan.respon') }}", {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+            },
+            body: JSON.stringify({
+                record_type: item.record_type,
+                record_id: item.record_id,
+                action: action,
+                ...extraPayload
+            })
         });
+        if (!res.ok) {
+            throw new Error('Gagal menyimpan perubahan pengajuan bimbingan.');
+        }
+        return true;
     }
 
     function bukaModalReschedule(item) {
@@ -441,57 +409,34 @@
         modal.show();
     }
 
-    function submitReschedule(e) {
+    async function submitReschedule(e) {
         e.preventDefault();
         const tgl = document.getElementById('reschedule_tanggal').value;
         const mulai = document.getElementById('reschedule_jam_mulai').value;
         const selesai = document.getElementById('reschedule_jam_selesai').value;
         const tempat = document.getElementById('reschedule_tempat').value;
+        const catatan = document.getElementById('reschedule_catatan').value;
 
-        bootstrap.Modal.getInstance(document.getElementById('modal_reschedule')).hide();
+        try {
+            await kirimResponPengajuan(activePengajuanItem, 'reschedule', {
+                tanggal: tgl,
+                jam_mulai: mulai,
+                jam_selesai: selesai,
+                tempat: tempat,
+                catatan: catatan
+            });
+            bootstrap.Modal.getInstance(document.getElementById('modal_reschedule')).hide();
 
-        Swal.fire({
-            icon: 'success',
-            title: 'Jadwal Berhasil Diubah',
-            html: 'Permintaan reschedule untuk tanggal <b>' + tgl + ' (' + mulai + ' - ' + selesai + ' WIB)</b> di ' + tempat + ' telah diteruskan ke mahasiswa.',
-            confirmButtonText: 'Selesai',
-            customClass: { confirmButton: 'btn btn-primary' }
-        });
-    }
-
-    function tolakPengajuan(item) {
-        Swal.fire({
-            title: 'Tolak / Batalkan Permohonan?',
-            input: 'textarea',
-            inputLabel: 'Alasan penolakan / instruksi arahan untuk mahasiswa:',
-            inputPlaceholder: 'Tuliskan catatan kenapa jadwal ini belum dapat disetujui...',
-            inputAttributes: {
-                autocapitalize: 'off'
-            },
-            showCancelButton: true,
-            confirmButtonText: 'Kirim Penolakan',
-            cancelButtonText: 'Batal',
-            customClass: {
-                confirmButton: 'btn btn-danger',
-                cancelButton: 'btn btn-light'
-            },
-            preConfirm: (catatan) => {
-                if (!catatan) {
-                    Swal.showValidationMessage('Harap sertakan alasan untuk mahasiswa!');
-                }
-                return catatan;
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire({
-                    icon: 'info',
-                    title: 'Pengajuan Ditolak',
-                    text: 'Catatan penolakan telah dikirimkan ke akun mahasiswa ' + item.nama + '.',
-                    confirmButtonText: 'Selesai',
-                    customClass: { confirmButton: 'btn btn-primary' }
-                });
-            }
-        });
+            Swal.fire({
+                icon: 'success',
+                title: 'Jadwal Berhasil Disimpan',
+                html: 'Jadwal bimbingan untuk tanggal <b>' + tgl + ' (' + mulai + ' - ' + selesai + ' WIB)</b> di ' + tempat + ' telah disimpan & diteruskan ke mahasiswa.',
+                confirmButtonText: 'Selesai',
+                customClass: { confirmButton: 'btn btn-primary' }
+            }).then(() => window.location.reload());
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Gagal', text: err.message });
+        }
     }
 
     function showDetailPengajuan(item) {
@@ -504,16 +449,6 @@
 
         const modal = new bootstrap.Modal(document.getElementById('modal_detail_pengajuan'));
         modal.show();
-    }
-
-    function aturSlotWaktu() {
-        Swal.fire({
-            icon: 'info',
-            title: 'Atur Ketersediaan Waktu',
-            text: 'Pengaturan kuota bimbingan mingguan dan jam konsultasi dosen akan tersinkronisasi dengan kalender Google Workspace.',
-            confirmButtonText: 'Tutup',
-            customClass: { confirmButton: 'btn btn-primary' }
-        });
     }
 </script>
 @endpush

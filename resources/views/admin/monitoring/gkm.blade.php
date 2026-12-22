@@ -17,11 +17,6 @@
                     Memantau rekap perwalian akademik (KRS/IRS), jejak log konsultasi view-only, dan kesiapan dokumen akreditasi Prodi PSTI &mdash; {{ config('simbim.universitas') }}.
                 </span>
             </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{{ route('gkm.riwayat-konsultasi') }}" target="_blank" class="btn btn-light-primary fw-bolder">
-                    Log Konsultasi (View Only)
-                </a>
-            </div>
         </div>
     </div>
 </div>
@@ -42,7 +37,7 @@
             <div class="card-body py-5">
                 <div class="text-gray-500 fw-bold fs-7 mb-1 text-uppercase">Arsip Log Konsultasi</div>
                 <div class="text-dark fw-bolder fs-2x mb-1">{{ $rekapAudit['total_sesi_teraudit'] }}</div>
-                <span class="text-muted fs-8">Tercatat View-Only pada SIMBIM</span>
+                <span class="text-muted fs-8">Tercatat View-Only pada BIMASTI</span>
             </div>
         </div>
     </div>

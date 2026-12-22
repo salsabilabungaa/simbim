@@ -16,4 +16,9 @@ return [
     'api' => [
         'token' => env('SIMBIM_API_TOKEN'),
     ],
+    'whatsapp' => [
+        'test_number' => env('SIMBIM_WHATSAPP_TEST_NUMBER', '083820870585'),
+        'api_url' => env('SIMBIM_WHATSAPP_API_URL'),
+        'api_token' => env('SIMBIM_WHATSAPP_API_TOKEN'),
+    ],
 ];

@@ -182,13 +182,17 @@ class User extends Authenticatable
 
     public function getHasCustomAvatarAttribute(): bool
     {
-        return ! empty($this->foto_profil) && Storage::disk('public')->exists($this->foto_profil);
+        return ! empty($this->foto_profil)
+            && (Storage::disk('public')->exists($this->foto_profil) || Storage::disk('local')->exists($this->foto_profil));
     }
 
     public function getAvatarUrlAttribute(): string
     {
         if ($this->has_custom_avatar) {
-            return asset('storage/'.$this->foto_profil);
+            return route('profile.avatar', [
+                'user' => $this->id,
+                'path' => ltrim((string) $this->foto_profil, '/'),
+            ]);
         }
 
         return asset('assets/media/avatars/300-1.jpg');

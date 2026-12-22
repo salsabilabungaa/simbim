@@ -100,7 +100,7 @@ class ProfileTest extends TestCase
             'program_studi' => 'Pendidikan Sistem dan Teknologi Informasi',
         ]);
 
-        $response->assertRedirect(route('berandaMahasiswa'));
+        $response->assertRedirect(route('profile.edit'));
         $response->assertSessionHas('success');
 
         $user->refresh();
@@ -126,7 +126,7 @@ class ProfileTest extends TestCase
             'program_studi' => 'PSTI UPI',
         ]);
 
-        $response->assertRedirect(route('dewan-skripsi.beranda'));
+        $response->assertRedirect(route('profile.edit'));
         $response->assertSessionHas('success');
 
         $dewan->refresh();
@@ -140,7 +140,8 @@ class ProfileTest extends TestCase
 
         $user = User::factory()->create();
 
-        $file = UploadedFile::fake()->image('profil.jpg', 300, 300);
+        $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $file = UploadedFile::fake()->createWithContent('profil.png', $tinyPng);
 
         $response = $this->actingAs($user)->put('/profile/update', [
             'name' => $user->name,
@@ -150,12 +151,16 @@ class ProfileTest extends TestCase
             'foto_profil' => $file,
         ]);
 
-        $response->assertRedirect(route('berandaMahasiswa'));
+        $response->assertRedirect(route('profile.edit'));
         $response->assertSessionHas('success');
 
         $user->refresh();
         $this->assertNotNull($user->foto_profil);
         Storage::disk('public')->assertExists($user->foto_profil);
+
+        $this->actingAs($user)
+            ->get($user->avatar_url)
+            ->assertStatus(200);
     }
 
     public function test_profile_update_requires_valid_data(): void
@@ -257,7 +262,8 @@ class ProfileTest extends TestCase
 
         foreach ($roles as $case) {
             $user = ($case['factory'])();
-            $file = UploadedFile::fake()->image("avatar_{$user->role}.jpg", 200, 200);
+            $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+            $file = UploadedFile::fake()->createWithContent("avatar_{$user->role}.png", $tinyPng);
 
             $updateResponse = $this->actingAs($user)
                 ->followingRedirects()

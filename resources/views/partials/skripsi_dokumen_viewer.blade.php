@@ -61,6 +61,64 @@
     .doc-render-target {
         white-space: pre-line;
     }
+    .skripsi-doc-paper p.doc-render-target {
+        text-align: justify;
+    }
+    .skripsi-doc-paper h4.doc-h2 {
+        text-align: center;
+    }
+    .doc-table {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 0.92rem;
+        border-color: #cbd5e1;
+        background: #ffffff;
+    }
+    .doc-table thead th {
+        background: #f8fafc;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    .doc-pdf-host {
+        max-height: 700px;
+        overflow-y: auto;
+        padding-right: 0.25rem;
+    }
+    .doc-pdf-page {
+        position: relative;
+        margin: 0 auto 1.25rem auto;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+    }
+    .doc-pdf-page canvas {
+        display: block;
+    }
+    .doc-pdf-textlayer {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        line-height: 1;
+        user-select: text;
+    }
+    .doc-pdf-textlayer span {
+        position: absolute;
+        color: transparent;
+        white-space: pre;
+        transform-origin: 0% 0%;
+        cursor: text;
+    }
+    .doc-pdf-textlayer span::selection {
+        background: rgba(54, 153, 255, 0.35);
+    }
+    .doc-pdf-textlayer span.pdf-quote-highlight {
+        background: rgba(250, 204, 21, 0.42);
+        border-bottom: 2px solid #f59e0b;
+    }
+    .doc-pdf-textlayer span.pdf-quote-highlight.resolved {
+        background: rgba(34, 197, 94, 0.28);
+        border-bottom-color: #22c55e;
+    }
     .doc-block-row:hover {
         background-color: rgba(248, 250, 252, 0.9);
     }
@@ -135,16 +193,6 @@
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                @if ($hasPdfPreview)
-                    <div class="btn-group btn-group-sm" role="group">
-                        <button type="button" class="btn btn-primary fw-bold active" id="btn_mode_naskah" onclick="switchDocViewerMode('naskah')">
-                            Naskah Komentar
-                        </button>
-                        <button type="button" class="btn btn-light-primary fw-bold" id="btn_mode_pdf" onclick="switchDocViewerMode('pdf')">
-                            File PDF
-                        </button>
-                    </div>
-                @endif
                 @if (! empty($downloadUrl))
                     <a href="{{ $downloadUrl }}" class="btn btn-sm btn-primary fw-bolder">
                         Unduh Draf
@@ -167,8 +215,11 @@
             </div>
         @endif
 
-        <!-- Container Dokumen Gaya Google Docs -->
+        <!-- Container Dokumen Gaya Google Docs / Format Dokumen Asli -->
         <div id="doc_mode_naskah_panel" class="skripsi-doc-wrapper">
+            @if ($hasPdfPreview)
+                <div id="doc_pdf_canvas_host" class="doc-pdf-host" style="display: none;"></div>
+            @endif
             <div class="skripsi-doc-paper" id="doc_paper_surface">
                 @forelse ($sections as $sec)
                     <div class="doc-block-row mb-3"
@@ -180,6 +231,56 @@
                             <h4 class="doc-h2 doc-render-target">{{ $sec['text'] }}</h4>
                         @elseif ($sec['type'] === 'h3')
                             <h5 class="doc-h3 doc-render-target">{{ $sec['text'] }}</h5>
+                        @elseif ($sec['type'] === 'table' && ! empty($sec['rows']))
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-sm doc-table mb-2">
+                                    @foreach ($sec['rows'] as $rowIdx => $cells)
+                                        @if ($rowIdx === 0)
+                                            <thead>
+                                                <tr>
+                                                    @foreach ($cells as $cell)
+                                                        <th>{{ $cell }}</th>
+                                                    @endforeach
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                        @else
+                                            <tr>
+                                                @foreach ($cells as $cell)
+                                                    <td>{{ $cell }}</td>
+                                                @endforeach
+                                            </tr>
+                                        @endif
+                                    @endforeach
+                                    @if (count($sec['rows']) > 0)
+                                        </tbody>
+                                    @endif
+                                </table>
+                            </div>
+                            <span class="d-none doc-render-target">{{ $sec['text'] }}</span>
+                            @if ($canInlineSelectComment)
+                                <button type="button"
+                                        class="btn btn-icon btn-sm btn-light-primary doc-paragraph-comment-btn"
+                                        title="Beri komentar pada tabel ini"
+                                        onclick="openParagraphCommentBox(this)">
+                                    <i class="fas fa-comment-medical fs-7"></i>
+                                </button>
+                            @endif
+                        @elseif ($sec['type'] === 'list' && ! empty($sec['items']))
+                            <ul class="mb-2 ps-5">
+                                @foreach ($sec['items'] as $liText)
+                                    <li>{{ $liText }}</li>
+                                @endforeach
+                            </ul>
+                            <span class="d-none doc-render-target">{{ $sec['text'] }}</span>
+                            @if ($canInlineSelectComment)
+                                <button type="button"
+                                        class="btn btn-icon btn-sm btn-light-primary doc-paragraph-comment-btn"
+                                        title="Beri komentar pada daftar ini"
+                                        onclick="openParagraphCommentBox(this)">
+                                    <i class="fas fa-comment-medical fs-7"></i>
+                                </button>
+                            @endif
                         @else
                             <p class="mb-2 doc-render-target">{{ $sec['text'] }}</p>
                             @if ($canInlineSelectComment)
@@ -198,9 +299,6 @@
                             <div class="fw-bold text-gray-800 mb-2">
                                 Naskah teks tidak dapat diekstrak otomatis dari berkas <strong>{{ $dokumen['nama_file'] }}</strong> (kemungkinan PDF hasil pindaian/gambar).
                             </div>
-                            <button type="button" class="btn btn-sm btn-primary fw-bolder mt-2" onclick="switchDocViewerMode('pdf')">
-                                Buka File PDF Asli
-                            </button>
                         @else
                             Konten naskah dokumen belum tersedia untuk pratinjau teks interaktif.
                         @endif
@@ -255,12 +353,6 @@
                 </div>
             @endif
         </div>
-
-        @if ($hasPdfPreview)
-            <div id="doc_mode_pdf_panel" style="display: none;">
-                <iframe src="{{ $previewUrl }}" class="w-100 rounded border border-gray-300" style="height: 680px;" title="Pratinjau Dokumen PDF"></iframe>
-            </div>
-        @endif
     </div>
 
     <!-- Kolom Kanan: Daftar Komentar Langsung Dokumen & Formulir Manual -->
@@ -444,6 +536,8 @@
         storeKomentarUrl: @json($storeKomentarUrl),
         resolveUrlPattern: @json($resolveUrlPattern),
         isDosenMode: @json($isDosenMode),
+        hasPdfPreview: @json($hasPdfPreview),
+        previewUrl: @json($previewUrl),
         csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
         komentars: @json($komentars),
     };
@@ -457,27 +551,82 @@
             .replace(/'/g, '&#039;');
     }
 
-    function switchDocViewerMode(mode) {
-        const naskahPanel = document.getElementById('doc_mode_naskah_panel');
-        const pdfPanel = document.getElementById('doc_mode_pdf_panel');
-        const btnNaskah = document.getElementById('btn_mode_naskah');
-        const btnPdf = document.getElementById('btn_mode_pdf');
-        if (!naskahPanel || !pdfPanel) return;
+    async function initInlinePdfRenderer() {
+        if (!window.__skripsiState?.hasPdfPreview || !window.__skripsiState?.previewUrl) return;
+        const host = document.getElementById('doc_pdf_canvas_host');
+        const paper = document.getElementById('doc_paper_surface');
+        if (!host) return;
 
-        if (mode === 'pdf') {
-            naskahPanel.style.display = 'none';
-            pdfPanel.style.display = 'block';
-            btnPdf?.classList.add('btn-primary', 'active');
-            btnPdf?.classList.remove('btn-light-primary');
-            btnNaskah?.classList.remove('btn-primary', 'active');
-            btnNaskah?.classList.add('btn-light-primary');
-        } else {
-            pdfPanel.style.display = 'none';
-            naskahPanel.style.display = 'block';
-            btnNaskah?.classList.add('btn-primary', 'active');
-            btnNaskah?.classList.remove('btn-light-primary');
-            btnPdf?.classList.remove('btn-primary', 'active');
-            btnPdf?.classList.add('btn-light-primary');
+        try {
+            if (!window.pdfjsLib) {
+                await new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+                    s.onload = resolve;
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                });
+            }
+            if (!window.pdfjsLib) throw new Error('PDF.js unavailable');
+
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const pdf = await window.pdfjsLib.getDocument(window.__skripsiState.previewUrl).promise;
+            const hostWidth = Math.max(480, (host.parentElement?.clientWidth || 660) - 48);
+
+            host.innerHTML = '';
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const baseViewport = page.getViewport({ scale: 1 });
+                const scale = Math.min(1.8, hostWidth / baseViewport.width);
+                const viewport = page.getViewport({ scale });
+
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'doc-pdf-page';
+                pageDiv.style.width = viewport.width + 'px';
+                pageDiv.style.height = viewport.height + 'px';
+                pageDiv.setAttribute('data-page-number', String(pageNum));
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = Math.floor(viewport.width * dpr);
+                canvas.height = Math.floor(viewport.height * dpr);
+                canvas.style.width = viewport.width + 'px';
+                canvas.style.height = viewport.height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const textLayerDiv = document.createElement('div');
+                textLayerDiv.className = 'doc-pdf-textlayer';
+
+                pageDiv.appendChild(canvas);
+                pageDiv.appendChild(textLayerDiv);
+                host.appendChild(pageDiv);
+
+                await page.render({ canvasContext: ctx, viewport }).promise;
+                const textContent = await page.getTextContent();
+                textContent.items.forEach(item => {
+                    if (!item.str || !item.str.trim()) return;
+                    const tx = window.pdfjsLib.Util.transform(viewport.transform, item.transform);
+                    const fontHeight = Math.hypot(tx[2], tx[3]) || (12 * scale);
+                    const span = document.createElement('span');
+                    span.textContent = item.str;
+                    span.style.left = tx[4] + 'px';
+                    span.style.top = (tx[5] - fontHeight * 0.85) + 'px';
+                    span.style.fontSize = fontHeight + 'px';
+                    if (item.width > 0) {
+                        span.style.minWidth = (item.width * scale) + 'px';
+                    }
+                    textLayerDiv.appendChild(span);
+                });
+            }
+
+            host.style.display = 'block';
+            if (paper) paper.style.display = 'none';
+            renderDocumentHighlights();
+        } catch (err) {
+            // Jika offline / PDF.js gagal dimuat, tetap tampilkan #doc_paper_surface
+            if (host) host.style.display = 'none';
+            if (paper) paper.style.display = 'block';
         }
     }
 
@@ -533,6 +682,28 @@
             }
             target.innerHTML = html;
         });
+
+        // Sorot juga pada PDF textLayer apabila PDF.js aktif
+        const pdfHost = document.getElementById('doc_pdf_canvas_host');
+        if (pdfHost && pdfHost.style.display !== 'none') {
+            const spans = pdfHost.querySelectorAll('.doc-pdf-textlayer span');
+            spans.forEach(s => {
+                s.classList.remove('pdf-quote-highlight', 'resolved');
+                s.removeAttribute('data-comment-id');
+            });
+            comments.forEach(c => {
+                const quote = (c.kutipan_teks || c.kutipan || '').trim().toLowerCase();
+                if (!quote || quote.length < 3) return;
+                spans.forEach(s => {
+                    const txt = (s.textContent || '').trim().toLowerCase();
+                    if (txt.length >= 3 && (quote.includes(txt) || txt.includes(quote))) {
+                        s.classList.add('pdf-quote-highlight');
+                        if (c.is_resolved) s.classList.add('resolved');
+                        s.setAttribute('data-comment-id', String(c.id));
+                    }
+                });
+            });
+        }
     }
 
     function focusCommentCard(commentId) {
@@ -550,6 +721,11 @@
         if (marks.length > 0) {
             marks.forEach(m => m.classList.add('doc-highlight-active'));
             marks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            const pdfMarks = document.querySelectorAll('.doc-pdf-textlayer span[data-comment-id="' + commentId + '"]');
+            if (pdfMarks.length > 0) {
+                pdfMarks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
         }
         focusCommentCard(commentId);
     }
@@ -596,8 +772,10 @@
 
     document.addEventListener('DOMContentLoaded', function() {
         renderDocumentHighlights();
+        initInlinePdfRenderer();
 
         const paper = document.getElementById('doc_paper_surface');
+        const pdfHost = document.getElementById('doc_pdf_canvas_host');
         const floatingBox = document.getElementById('floating_doc_comment_box');
         if (paper && floatingBox) {
             paper.addEventListener('mouseup', function(e) {
@@ -619,6 +797,27 @@
                 const heading = row.getAttribute('data-heading') || 'Bagian Terpilih';
 
                 openFloatingCommentBoxAt(rect.right, rect.bottom, selectedText, heading);
+            });
+        }
+
+        if (pdfHost && floatingBox) {
+            pdfHost.addEventListener('mouseup', function() {
+                const selection = window.getSelection();
+                if (!selection || selection.isCollapsed) return;
+
+                const selectedText = selection.toString().trim();
+                if (selectedText.length < 3) return;
+
+                const anchorNode = selection.anchorNode;
+                const parentEl = anchorNode?.nodeType === Node.TEXT_NODE ? anchorNode.parentElement : anchorNode;
+                const pageEl = parentEl?.closest?.('.doc-pdf-page');
+                if (!pageEl || !pdfHost.contains(pageEl)) return;
+
+                const range = selection.getRangeAt(0);
+                const rect = range.getBoundingClientRect();
+                const pageNum = pageEl.getAttribute('data-page-number') || '1';
+
+                openFloatingCommentBoxAt(rect.right, rect.bottom, selectedText, 'Halaman ' + pageNum);
             });
         }
     });

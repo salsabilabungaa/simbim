@@ -55,7 +55,7 @@ class BerandaController extends BaseDosenController
                 'mahasiswa' => 'Muhammad Fikri',
                 'nim' => '2208107010012',
                 'jenis' => 'Konsultasi Akademik',
-                'topik' => 'Perencanaan KRS Semester Genap & Evaluasi IPK',
+                'topik' => 'Persetujuan IRS Semester Genap & Evaluasi IPK',
                 'tanggal' => 'Senin, 27 Oktober 2026',
                 'waktu' => '10:00 - 11:00 WIB',
                 'tempat' => $ruangDosen,
@@ -119,7 +119,8 @@ class BerandaController extends BaseDosenController
                 'semester' => 'Semester 5',
                 'ipk' => '3.82',
                 'sks_lulus' => 88,
-                'status_krs' => 'KRS Disetujui',
+                'status_irs' => 'IRS Disetujui',
+                'status_krs' => 'IRS Disetujui',
                 'badge_status' => 'success',
             ],
             [
@@ -129,7 +130,8 @@ class BerandaController extends BaseDosenController
                 'semester' => 'Semester 5',
                 'ipk' => '3.65',
                 'sks_lulus' => 86,
-                'status_krs' => 'KRS Disetujui',
+                'status_irs' => 'IRS Disetujui',
+                'status_krs' => 'IRS Disetujui',
                 'badge_status' => 'success',
             ],
             [
@@ -139,7 +141,8 @@ class BerandaController extends BaseDosenController
                 'semester' => 'Semester 3',
                 'ipk' => '3.40',
                 'sks_lulus' => 44,
-                'status_krs' => 'Perlu Konsultasi SKS',
+                'status_irs' => 'Perlu Konsultasi IRS',
+                'status_krs' => 'Perlu Konsultasi IRS',
                 'badge_status' => 'warning',
             ],
             [
@@ -149,7 +152,8 @@ class BerandaController extends BaseDosenController
                 'semester' => 'Semester 1',
                 'ipk' => '-',
                 'sks_lulus' => 20,
-                'status_krs' => 'KRS Baru Diajukan',
+                'status_irs' => 'IRS Baru Diajukan',
+                'status_krs' => 'IRS Baru Diajukan',
                 'badge_status' => 'info',
             ],
         ];
@@ -205,7 +209,7 @@ class BerandaController extends BaseDosenController
                 'icon' => 'fas fa-calendar-alt',
             ],
             [
-                'judul' => 'Konsultasi KRS Mahasiswa Perwalian',
+                'judul' => 'Persetujuan IRS Mahasiswa Perwalian',
                 'deskripsi' => 'Rizky Kurniawan mengajukan konsultasi IPK',
                 'waktu' => 'Kemarin',
                 'badge' => 'success',

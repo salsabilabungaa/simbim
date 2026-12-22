@@ -37,8 +37,6 @@ class DewanSkripsiWorkflowTest extends TestCase
             route('dewan-skripsi.monitoring-bimbingan.index'),
             route('dewan-skripsi.kelayakan-sidang.index'),
             route('dewan-skripsi.jadwal-ujian.index'),
-            route('dewan-skripsi.logbook.index'),
-            route('dewan-skripsi.pusat-cetak.index'),
         ];
 
         foreach ($routes as $url) {
@@ -50,8 +48,8 @@ class DewanSkripsiWorkflowTest extends TestCase
             $res->assertSee('Monitoring Bimbingan');
             $res->assertSee('Kelayakan & Ujian Sidang');
             $res->assertSee('Jadwal Ujian');
-            $res->assertSee('Logbook Bimbingan');
-            $res->assertSee('Pusat Cetak & Arsip Evidence');
+            $res->assertDontSee('href="'.route('dewan-skripsi.logbook.index').'"', false);
+            $res->assertDontSee('href="'.route('dewan-skripsi.pusat-cetak.index').'"', false);
         }
     }
 

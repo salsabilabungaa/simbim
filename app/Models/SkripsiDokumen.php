@@ -75,6 +75,12 @@ class SkripsiDokumen extends Model
             ->orderBy('id');
     }
 
+    public function bimbinganSesis(): HasMany
+    {
+        return $this->hasMany(SkripsiBimbinganSesi::class, 'skripsi_dokumen_id')
+            ->orderByDesc('id');
+    }
+
     public static function badgeForStatus(string $status): string
     {
         return match ($status) {

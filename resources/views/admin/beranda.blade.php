@@ -26,14 +26,6 @@
                     </p>
                 </div>
             </div>
-            <div class="d-flex gap-3 my-2">
-                <a href="{{ route('admin.users.create') }}" class="btn btn-primary fw-bolder py-3 px-5">
-                    Tambah Akun Manual
-                </a>
-                <a href="{{ route('admin.users.import-form') }}" class="btn btn-success fw-bolder py-3 px-5">
-                    Import Excel / CSV
-                </a>
-            </div>
         </div>
     </div>
 </div>
@@ -44,7 +36,7 @@
         <div class="fw-semibold">
             <h4 class="text-gray-900 fw-bolder mb-1">Pemberitahuan Sistem Otentikasi & Registrasi</h4>
             <div class="fs-6 text-gray-700">
-                Sistem SIMBIM tidak menyediakan pendaftaran akun (register) secara publik. Administrator adalah satu-satunya otoritas yang bertugas membuat akun pengguna baik secara manual (formulir) maupun massal (import spreadsheet .xlsx/.csv).
+                Sistem BIMASTI tidak menyediakan pendaftaran akun (register) secara publik. Administrator adalah satu-satunya otoritas yang bertugas membuat akun pengguna baik secara manual (formulir) maupun massal (import spreadsheet .xlsx/.csv).
             </div>
         </div>
     </div>
@@ -59,7 +51,7 @@
                     <span class="text-gray-500 fw-bold fs-7 text-uppercase">Total Pengguna</span>
                 </div>
                 <div class="text-dark fw-bolder fs-2x mb-1">{{ $totalPengguna }}</div>
-                <div class="text-muted fs-7">Akun terdaftar di SIMBIM</div>
+                <div class="text-muted fs-7">Akun terdaftar di BIMASTI</div>
             </div>
         </div>
     </div>

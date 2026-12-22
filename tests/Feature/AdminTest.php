@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\PerwalianMahasiswa;
+use App\Models\SkripsiDokumen;
 use App\Models\User;
+use App\Services\UserImportService;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AdminTest extends TestCase
@@ -51,6 +55,23 @@ class AdminTest extends TestCase
         $response->assertSee('Selamat Datang');
         $response->assertSee('Pemantauan');
         $response->assertSee('Kebutuhan Akreditasi');
+        $response->assertDontSee('Tambah Akun Manual');
+        $response->assertDontSee('Import Excel / CSV');
+    }
+
+    public function test_kelola_akun_hapus_filter_admin_super_admin_dan_dropdown(): void
+    {
+        $admin = $this->createMockUser('admin');
+
+        $response = $this->actingAs($admin)->get(route('admin.users.index'));
+        $response->assertStatus(200);
+        $response->assertSee('Mahasiswa (', false);
+        $response->assertSee('Dosen (', false);
+        $response->assertSee('Dewan Skripsi (', false);
+        $response->assertSee('GKM (', false);
+        $response->assertDontSee('role=admin', false);
+        $response->assertDontSee('role=super_admin', false);
+        $response->assertDontSee('<select name="role"', false);
     }
 
     public function test_admin_dapat_mengakses_form_tambah_akun_manual(): void
@@ -80,6 +101,7 @@ class AdminTest extends TestCase
         $response->assertSee('Import Akun Pengguna Massal');
         $response->assertSee('Unduh Template Excel');
         $response->assertSee('Unduh Template CSV');
+        $response->assertDontSee('>program_studi<', false);
     }
 
     public function test_admin_dapat_mengunduh_template_csv_dan_excel(): void
@@ -89,10 +111,14 @@ class AdminTest extends TestCase
         $resCsv = $this->actingAs($admin)->get('/admin/users/template/csv');
         $resCsv->assertStatus(200);
         $resCsv->assertHeader('content-disposition');
+        $this->assertStringStartsWith('nama,email,nomor_induk,role,password', trim((string) $resCsv->getContent()));
+        $this->assertStringNotContainsString('program_studi', (string) $resCsv->getContent());
 
         $resXlsx = $this->actingAs($admin)->get('/admin/users/template/xlsx');
         $resXlsx->assertStatus(200);
         $resXlsx->assertHeader('content-disposition');
+        $parsedRows = (new UserImportService)->parseXlsx(public_path('templates/template_import_user.xlsx'));
+        $this->assertSame(['nama', 'email', 'nomor_induk', 'role', 'password'], $parsedRows[0] ?? []);
     }
 
     public function test_admin_memiliki_hak_akses_global_ke_portal_mahasiswa(): void
@@ -154,6 +180,7 @@ class AdminTest extends TestCase
         $resGkm->assertStatus(200);
         $resGkm->assertSee('Audit Kendali Mutu');
         $resGkm->assertDontSee('Buka Tampilan Portal GKM');
+        $resGkm->assertDontSee('Log Konsultasi (View Only)');
     }
 
     public function test_dewan_skripsi_dapat_mengakses_portal_dewan_skripsi(): void
@@ -352,6 +379,51 @@ class AdminTest extends TestCase
         $resSkripsi->assertDontSee('Semua Data');
         $resSkripsi->assertDontSee('symbol-35px');
         $resSkripsi->assertDontSee('Rian Mahendra');
+        $resSkripsi->assertDontSee('Belum Memenuhi Syarat (Min. Semester 7)');
+    }
+
+    public function test_monitoring_bimbingan_skripsi_hanya_memuat_mahasiswa_memenuhi_syarat(): void
+    {
+        DB::beginTransaction();
+
+        try {
+            $admin = User::factory()->admin()->create();
+            $dosen = User::factory()->dosen()->create();
+            $mhsBelumSyarat = User::factory()->mahasiswa()->create(['name' => 'Mahasiswa Sem Lima Skripsi']);
+
+            PerwalianMahasiswa::create([
+                'mahasiswa_id' => $mhsBelumSyarat->id,
+                'dosen_wali_id' => $dosen->id,
+                'program_studi' => config('simbim.prodi'),
+                'angkatan' => '2024',
+                'semester_berjalan' => 5,
+                'tahun_akademik' => 'Ganjil 2026/2027',
+                'ipk' => 3.50,
+                'sks_diambil' => 20,
+                'status_perwalian' => 'selesai',
+                'status_krs' => 'ACC',
+            ]);
+
+            SkripsiDokumen::create([
+                'mahasiswa_id' => $mhsBelumSyarat->id,
+                'dosen_pembimbing_id' => $dosen->id,
+                'judul_skripsi' => 'Topik Awal Mahasiswa Semester Lima',
+                'bab_aktif' => 'Bab I — Pendahuluan',
+                'nama_file' => 'draft_sem5.pdf',
+                'file_path' => 'skripsi/draft_sem5.pdf',
+                'progres_persen' => 15,
+                'jumlah_sesi' => 1,
+                'status_draf' => 'Menunggu Review Dosen',
+                'badge_status' => 'warning',
+            ]);
+
+            $response = $this->actingAs($admin)->get(route('admin.monitoring.mahasiswa.skripsi'));
+            $response->assertStatus(200);
+            $response->assertDontSee('Mahasiswa Sem Lima Skripsi');
+            $response->assertDontSee('Belum Memenuhi Syarat (Min. Semester 7)');
+        } finally {
+            DB::rollBack();
+        }
     }
 
     public function test_admin_dapat_mengakses_kebutuhan_akreditasi_bimbingan_akademik_dengan_kategori_periode(): void

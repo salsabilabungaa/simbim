@@ -15,6 +15,42 @@ class Skripsi extends Model
     public const int MINIMUM_PTESOL = 450;
 
     /**
+     * 15 Syarat Pendaftaran Ujian Sidang Skripsi/Artikel (Tabel Atas — BERKAS KE PRODI).
+     *
+     * @var array<string, string>
+     */
+    public const array SYARAT_SIDANG_PRODI_15 = [
+        'skripsi_3_rangkap' => 'Skripsi 3 rangkap (untuk penguji)',
+        'artikel_diunggah' => 'Artikel yang sudah diunggah',
+        'artikel_loa_ss' => 'Artikel (LOA)/SS File',
+        'transkrip_sementara' => 'Transkrip Nilai Sementara (belum ditandatangani) (copyan saja)',
+        'bukti_ukt' => 'Bukti Pembayaran UKT/SPP semester berjalan',
+        'sertifikat_toefl' => 'Sertifikat TOEFL',
+        'sertifikat_kompetensi' => 'Sertifikat Kompetensi (copy warna)',
+        'sertifikat_kewirausahaan' => 'Sertifikat Kewirausahaan (copy warna)',
+        'turnitin_bebas_plagiat' => 'Surat keterangan hasil Turnitin / Bebas Plagiat (hasilnya saja berapa persen)',
+        'pengajuan_sias' => 'Sudah mengajukan Ujian sidang pada SIAS (https://sias.upi.edu)',
+        'fc_ktp_kk' => 'Fotokopi KTP / Kartu Keluarga',
+        'fc_ijazah_slta' => 'Fotokopi Ijazah SLTA yang sudah dilegalisasi (stempel/cap warna)',
+        'kartu_bimbingan_asli' => 'Kartu Bimbingan (asli) (hanya untuk yg skripsi)',
+        'bebas_pinjam_perpus' => 'Membuat Surat Keterangan Bebas Pinjaman Perpustakaan',
+        'map_biola_cokelat' => 'Semua berkas di dalam map Biola warna cokelat (1 rangkap)',
+    ];
+
+    /**
+     * 5 Berkas yang diserahkan setelah ujian sidang (Tabel Bawah — AKADEMIK).
+     *
+     * @var array<string, string>
+     */
+    public const array BERKAS_PASCA_SIDANG_5 = [
+        'form_ijazah_skpi' => 'Form Pembuatan Ijazah dan SKPI (SIAS)',
+        'sk_unggah_mandiri' => 'Surat Keterangan Unggah Mandiri (Perpustakaan)',
+        'cover_pengesahan' => 'Cover Skripsi dan Lembar Pengesahan',
+        'sk_revisi' => 'Surat Keterangan Revisi',
+        'map_biola_merah' => 'Semua berkas di dalam map Biola warna Merah (1 rangkap)',
+    ];
+
+    /**
      * The table associated with the model.
      *
      * @var string
@@ -44,6 +80,12 @@ class Skripsi extends Model
         'penguji_3_id',
         'penguji_3_nama',
         'status_kualifikasi',
+        'kualifikasi_ptesol_file',
+        'kualifikasi_kewirausahaan_file',
+        'kualifikasi_kompetensi_file',
+        'jalur_tugas_akhir',
+        'status_berkas_kualifikasi',
+        'catatan_berkas_kualifikasi',
         'portofolio_kualifikasi',
         'penguji_kualifikasi_ids',
         'jadwal_kualifikasi',
@@ -52,10 +94,15 @@ class Skripsi extends Model
         'catatan_kualifikasi',
         'jalur_pembimbing',
         'usulan_pembimbing_1_id',
+        'rekomendasi_pembimbing_teks',
         'status_persetujuan_usulan',
         'nomor_sk_pembimbing',
+        'gelombang_sk',
         'tanggal_sk_pembimbing',
         'status_sempro',
+        'nomor_sk_sempro',
+        'tanggal_sk_sempro',
+        'gelombang_sempro',
         'file_proposal',
         'penguji_sempro_ids',
         'jadwal_sempro',
@@ -74,6 +121,8 @@ class Skripsi extends Model
         'bukti_publish_artikel',
         'wajib_revisi_pasca_sidang',
         'syarat_sidang_terverifikasi_admin',
+        'syarat_sidang_prodi_15',
+        'status_berkas_sidang_15',
         'status_pendaftaran_sidang',
         'catatan_validasi_sidang',
         'tanggal_validasi_sidang',
@@ -82,6 +131,10 @@ class Skripsi extends Model
         'ruangan_sidang',
         'metode_sidang',
         'status_sidang',
+        'ujian_sidang_terlaksana',
+        'tanggal_approve_sidang_terlaksana',
+        'berkas_pasca_sidang_5',
+        'status_berkas_pasca_5',
         'file_revisi_final',
         'catatan_revisi_final',
         'tanggal_unggah_revisi',
@@ -108,14 +161,19 @@ class Skripsi extends Model
             'portofolio_kualifikasi' => 'array',
             'penguji_kualifikasi_ids' => 'array',
             'penguji_sempro_ids' => 'array',
+            'syarat_sidang_prodi_15' => 'array',
+            'berkas_pasca_sidang_5' => 'array',
             'acc_pembimbing' => 'boolean',
             'siap_input_sias' => 'boolean',
             'wajib_revisi_pasca_sidang' => 'boolean',
             'syarat_sidang_terverifikasi_admin' => 'boolean',
+            'ujian_sidang_terlaksana' => 'boolean',
             'jadwal_kualifikasi' => 'datetime',
             'jadwal_sempro' => 'datetime',
             'jadwal_sidang' => 'datetime',
             'tanggal_sk_pembimbing' => 'date',
+            'tanggal_sk_sempro' => 'date',
+            'tanggal_approve_sidang_terlaksana' => 'datetime',
             'tanggal_validasi_sidang' => 'datetime',
             'tanggal_unggah_revisi' => 'datetime',
             'tanggal_lulus' => 'date',
@@ -285,5 +343,107 @@ class Skripsi extends Model
         };
 
         return ['nilai_akhir' => $avg, 'nilai_huruf' => $huruf];
+    }
+
+    /**
+     * Evaluasi kelengkapan 4 syarat Uji Kualifikasi yang diupload Admin.
+     *
+     * @return array{
+     *     ptesol: bool,
+     *     kewirausahaan: bool,
+     *     kompetensi: bool,
+     *     jalur: bool,
+     *     terpenuhi_count: int,
+     *     status_label: string,
+     *     lengkap: bool
+     * }
+     */
+    public function evaluasiEmpatSyaratKualifikasi(): array
+    {
+        $ptesol = filled($this->kualifikasi_ptesol_file) || (int) ($this->skor_ptesol ?? 0) >= self::MINIMUM_PTESOL;
+        $kewirausahaan = filled($this->kualifikasi_kewirausahaan_file) || filled($this->sertifikat_kewirausahaan);
+        $kompetensi = filled($this->kualifikasi_kompetensi_file) || filled($this->sertifikat_kompetensi);
+        $jalur = in_array($this->jalur_tugas_akhir ?: $this->jalur_kelulusan, ['skripsi', 'artikel'], true);
+
+        $count = ($ptesol ? 1 : 0) + ($kewirausahaan ? 1 : 0) + ($kompetensi ? 1 : 0) + ($jalur ? 1 : 0);
+        $lengkap = $count === 4 && blank($this->catatan_berkas_kualifikasi);
+
+        return [
+            'ptesol' => $ptesol,
+            'kewirausahaan' => $kewirausahaan,
+            'kompetensi' => $kompetensi,
+            'jalur' => $jalur,
+            'terpenuhi_count' => $count,
+            'status_label' => $lengkap ? 'Siap' : 'Ada Catatan',
+            'lengkap' => $lengkap,
+        ];
+    }
+
+    /**
+     * Evaluasi kelengkapan 15 berkas pendaftaran ujian sidang (BERKAS KE PRODI).
+     *
+     * @return array{items: array<string, array{label: string, terpenuhi: bool, keterangan: string}>, terpenuhi_count: int, total: int, lengkap: bool}
+     */
+    public function evaluasiSyaratSidangProdi15(): array
+    {
+        $stored = is_array($this->syarat_sidang_prodi_15) ? $this->syarat_sidang_prodi_15 : [];
+        $items = [];
+        $count = 0;
+
+        foreach (self::SYARAT_SIDANG_PRODI_15 as $key => $label) {
+            $entry = is_array($stored[$key] ?? null) ? $stored[$key] : [];
+            $terpenuhi = (bool) ($entry['terpenuhi'] ?? false);
+            if ($terpenuhi) {
+                $count++;
+            }
+            $items[$key] = [
+                'label' => $label,
+                'terpenuhi' => $terpenuhi,
+                'keterangan' => (string) ($entry['keterangan'] ?? ''),
+            ];
+        }
+
+        $total = count(self::SYARAT_SIDANG_PRODI_15);
+
+        return [
+            'items' => $items,
+            'terpenuhi_count' => $count,
+            'total' => $total,
+            'lengkap' => $count === $total,
+        ];
+    }
+
+    /**
+     * Evaluasi kelengkapan 5 berkas pasca ujian sidang (AKADEMIK).
+     *
+     * @return array{items: array<string, array{label: string, terpenuhi: bool, keterangan: string}>, terpenuhi_count: int, total: int, lengkap: bool}
+     */
+    public function evaluasiBerkasPascaSidang5(): array
+    {
+        $stored = is_array($this->berkas_pasca_sidang_5) ? $this->berkas_pasca_sidang_5 : [];
+        $items = [];
+        $count = 0;
+
+        foreach (self::BERKAS_PASCA_SIDANG_5 as $key => $label) {
+            $entry = is_array($stored[$key] ?? null) ? $stored[$key] : [];
+            $terpenuhi = (bool) ($entry['terpenuhi'] ?? false);
+            if ($terpenuhi) {
+                $count++;
+            }
+            $items[$key] = [
+                'label' => $label,
+                'terpenuhi' => $terpenuhi,
+                'keterangan' => (string) ($entry['keterangan'] ?? ''),
+            ];
+        }
+
+        $total = count(self::BERKAS_PASCA_SIDANG_5);
+
+        return [
+            'items' => $items,
+            'terpenuhi_count' => $count,
+            'total' => $total,
+            'lengkap' => $count === $total,
+        ];
     }
 }

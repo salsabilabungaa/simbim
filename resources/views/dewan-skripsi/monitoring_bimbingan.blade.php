@@ -16,9 +16,6 @@
                     Pemantauan real-time riwayat bimbingan, dokumentasi foto sesi, catatan revisi dosen (read-only), serta pemenuhan batas minimal 12 sesi bimbingan.
                 </p>
             </div>
-            <a href="{{ route('dewan-skripsi.pusat-cetak.index') }}" class="btn btn-sm btn-primary fw-bolder">
-                Cetak Logbook &amp; Evidence
-            </a>
         </div>
     </div>
 </div>

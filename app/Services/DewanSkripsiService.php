@@ -11,6 +11,7 @@ use App\Services\Exports\SimpleQrCodeGenerator;
 use App\Services\Exports\SimpleXlsxExporter;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 
 class DewanSkripsiService
@@ -19,6 +20,7 @@ class DewanSkripsiService
         protected SimplePdfExporter $pdfExporter,
         protected SimpleXlsxExporter $xlsxExporter,
         protected SimpleQrCodeGenerator $qrGenerator,
+        protected UserImportService $spreadsheetParser,
     ) {}
 
     /**
@@ -243,6 +245,342 @@ class DewanSkripsiService
     public function generateNomorSk(Skripsi $skripsi): string
     {
         return 'SK-PB/PSTI-PWK/'.date('Y').'/'.str_pad((string) $skripsi->id, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Parse berkas spreadsheet CSV atau XLSX menggunakan parser standar BIMASTI.
+     *
+     * @return array<int, array<int, string>>
+     */
+    public function parseSpreadsheetRows(UploadedFile $file): array
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+        $path = $file->getRealPath();
+
+        if ($ext === 'csv' || $file->getClientMimeType() === 'text/csv') {
+            return $this->spreadsheetParser->parseCsv($path);
+        }
+
+        if (in_array($ext, ['xlsx', 'xls'], true)) {
+            return $this->spreadsheetParser->parseXlsx($path);
+        }
+
+        return $this->spreadsheetParser->parseCsv($path);
+    }
+
+    /**
+     * Import massal data plotting pembimbing dari spreadsheet (nama_mahasiswa, jalur_dipilih, fokus_penelitian, rekomendasi_pembimbing).
+     *
+     * @return array{total_rows: int, imported_count: int, skipped_count: int, errors: array<int, array{row: int, message: string}>}
+     */
+    public function importPlottingPembimbing(UploadedFile $file, string $gelombang): array
+    {
+        $rows = $this->parseSpreadsheetRows($file);
+        if (count($rows) < 2) {
+            return [
+                'total_rows' => 0,
+                'imported_count' => 0,
+                'skipped_count' => 0,
+                'errors' => [['row' => 1, 'message' => 'File kosong atau tidak memiliki baris data.']],
+            ];
+        }
+
+        $header = array_shift($rows);
+        $colMap = [];
+        foreach ($header as $idx => $label) {
+            $clean = str_replace([' ', '-', '_', '.', '/'], '', strtolower(trim((string) $label)));
+            if (in_array($clean, ['namamahasiswa', 'nama', 'mahasiswa'], true) && ! isset($colMap['nama'])) {
+                $colMap['nama'] = $idx;
+            } elseif (in_array($clean, ['jaluryangdipilih', 'jalurdipilih', 'jalur', 'jalurtugasakhir'], true) && ! isset($colMap['jalur'])) {
+                $colMap['jalur'] = $idx;
+            } elseif (in_array($clean, ['fokusarahpenelitian', 'fokuspenelitian', 'arahpenelitian', 'tema', 'fokus', 'judul'], true) && ! isset($colMap['fokus'])) {
+                $colMap['fokus'] = $idx;
+            } elseif (in_array($clean, ['rekomendasidosenpembimbing', 'rekomendasipembimbing', 'dosenpembimbing', 'pembimbing', 'rekomendasi'], true) && ! isset($colMap['rekomendasi'])) {
+                $colMap['rekomendasi'] = $idx;
+            }
+        }
+
+        $imported = 0;
+        $skipped = 0;
+        $errors = [];
+
+        foreach ($rows as $i => $row) {
+            $rowNum = $i + 2;
+            $nama = trim((string) ($row[$colMap['nama'] ?? 0] ?? ''));
+            $jalurRaw = strtolower(trim((string) ($row[$colMap['jalur'] ?? 1] ?? 'skripsi')));
+            $fokus = trim((string) ($row[$colMap['fokus'] ?? 2] ?? ''));
+            $rekomRaw = trim((string) ($row[$colMap['rekomendasi'] ?? 3] ?? ''));
+
+            if ($nama === '') {
+                $skipped++;
+                $errors[] = ['row' => $rowNum, 'message' => 'Nama mahasiswa wajib diisi.'];
+
+                continue;
+            }
+
+            $mahasiswa = User::query()
+                ->where('role', 'mahasiswa')
+                ->where(function (Builder $q) use ($nama): void {
+                    $q->whereRaw('LOWER(name) = ?', [strtolower($nama)])
+                        ->orWhere('name', 'like', "%{$nama}%");
+                })
+                ->first();
+
+            if (! $mahasiswa) {
+                $skipped++;
+                $errors[] = ['row' => $rowNum, 'message' => "Mahasiswa '{$nama}' belum terdaftar di akun pengguna."];
+
+                continue;
+            }
+
+            $jalur = str_contains($jalurRaw, 'artikel') ? 'artikel' : 'skripsi';
+            $rekomDosen = null;
+            if ($rekomRaw !== '') {
+                $rekomDosen = User::query()
+                    ->whereIn('role', ['dosen', 'dewan_skripsi'])
+                    ->where(function (Builder $q) use ($rekomRaw): void {
+                        $q->whereRaw('LOWER(name) = ?', [strtolower($rekomRaw)])
+                            ->orWhere('name', 'like', "%{$rekomRaw}%");
+                    })
+                    ->first();
+            }
+
+            $skripsi = Skripsi::firstOrNew(['mahasiswa_id' => $mahasiswa->id]);
+            $skripsi->judul = $skripsi->judul ?: ($fokus !== '' ? $fokus : 'Rencana Penelitian '.$mahasiswa->name);
+            $skripsi->bidang_minat = $fokus !== '' ? $fokus : ($skripsi->bidang_minat ?: 'Umum PSTI');
+            $skripsi->jalur_tugas_akhir = $jalur;
+            $skripsi->jalur_kelulusan = $jalur;
+            $skripsi->wajib_revisi_pasca_sidang = $jalur !== 'artikel';
+            $skripsi->gelombang_sk = $gelombang;
+            $skripsi->tahun_akademik = $skripsi->tahun_akademik ?: '2026/2027';
+            $skripsi->angkatan = $skripsi->angkatan ?: '2022';
+
+            if ($rekomRaw !== '') {
+                $skripsi->rekomendasi_pembimbing_teks = $rekomRaw;
+                $skripsi->jalur_pembimbing = 'usulan_mahasiswa';
+                if ($rekomDosen) {
+                    $skripsi->usulan_pembimbing_1_id = $rekomDosen->id;
+                    $skripsi->pembimbing_1_id = $skripsi->pembimbing_1_id ?: $rekomDosen->id;
+                    $skripsi->pembimbing_1_nama = $skripsi->pembimbing_1_nama ?: $rekomDosen->name;
+                    $skripsi->status_persetujuan_usulan = 'Rekomendasi Tersedia';
+                } else {
+                    $skripsi->status_persetujuan_usulan = 'Menunggu Validasi Manual';
+                }
+            } else {
+                $skripsi->jalur_pembimbing = 'penunjukan_langsung';
+                $skripsi->status_persetujuan_usulan = 'Diisi Manual Dewan';
+            }
+
+            $skripsi->save();
+            $imported++;
+        }
+
+        return [
+            'total_rows' => count($rows),
+            'imported_count' => $imported,
+            'skipped_count' => $skipped,
+            'errors' => $errors,
+        ];
+    }
+
+    /**
+     * Terbitkan 1 PDF SK Massal Penetapan Pembimbing untuk seluruh mahasiswa pada gelombang yang sama.
+     */
+    public function generateSkMassalPembimbingPdf(string $gelombang, ?User $signer = null): string
+    {
+        $items = Skripsi::query()
+            ->with(['mahasiswa', 'pembimbing1', 'pembimbing2'])
+            ->where('gelombang_sk', $gelombang)
+            ->orderBy('id')
+            ->get();
+
+        $nomorSk = $items->first()?->nomor_sk_pembimbing
+            ?: 'SK-PB-MASSAL/PSTI-PWK/'.date('Y').'/'.strtoupper(substr(md5($gelombang), 0, 5));
+        $tanggalSk = now()->translatedFormat('d F Y');
+
+        $rows = [];
+        foreach ($items as $idx => $s) {
+            $rows[] = [
+                (string) ($idx + 1),
+                ($s->mahasiswa?->name ?? '-')."\nNIM: ".($s->mahasiswa?->nomor_induk ?? '-'),
+                strtoupper($s->jalur_tugas_akhir ?: ($s->jalur_kelulusan ?: 'skripsi')),
+                $s->bidang_minat ?: $s->judul,
+                $s->nama_pembimbing_1,
+                $s->pembimbing2?->name ?? ($s->pembimbing_2_nama ?: '-'),
+            ];
+        }
+
+        return $this->pdfExporter->generateSkMassalPdf([
+            'title' => 'SURAT KEPUTUSAN PENETAPAN DOSEN PEMBIMBING TUGAS AKHIR',
+            'subtitle' => 'UNIVERSITAS PENDIDIKAN INDONESIA KAMPUS PURWAKARTA — '.config('simbim.prodi'),
+            'nomor_sk' => $nomorSk,
+            'gelombang' => $gelombang,
+            'tanggal_sk' => $tanggalSk,
+            'printed_at' => now()->format('d/m/Y H:i').' WIB',
+            'penanda_tangan' => $signer?->name ?? 'Ketua Dewan Skripsi PSTI UPI',
+            'penanda_tangan_nip' => $signer?->nomor_induk ?? '197908202005011002',
+            'qr_payload' => url('/dewan-skripsi/pembimbing/sk-massal').'?gelombang='.urlencode($gelombang).'&sk='.urlencode($nomorSk),
+            'headers' => ['No', 'Nama Mahasiswa & NIM', 'Jalur', 'Fokus / Arah Penelitian', 'Pembimbing 1', 'Pembimbing 2'],
+            'widths' => [28.0, 150.0, 62.0, 213.89, 165.0, 155.0],
+            'alignments' => ['center', 'left', 'center', 'left', 'left', 'left'],
+            'rows' => $rows,
+        ]);
+    }
+
+    /**
+     * Terbitkan 1 PDF SK Massal Lulus Seminar Proposal untuk seluruh mahasiswa lulus sempro pada gelombang yang sama.
+     */
+    public function generateSkMassalSemproPdf(string $gelombang, ?User $signer = null): string
+    {
+        $items = Skripsi::query()
+            ->with(['mahasiswa', 'pembimbing1'])
+            ->where('gelombang_sempro', $gelombang)
+            ->where('status_sempro', 'Fix/Disetujui')
+            ->orderBy('id')
+            ->get();
+
+        $allDosens = User::whereIn('role', ['dosen', 'dewan_skripsi'])->get()->keyBy('id');
+        $nomorSk = $items->first()?->nomor_sk_sempro
+            ?: 'SK-SP-MASSAL/PSTI-PWK/'.date('Y').'/'.strtoupper(substr(md5($gelombang), 0, 5));
+        $tanggalSk = now()->translatedFormat('d F Y');
+
+        $rows = [];
+        foreach ($items as $idx => $s) {
+            $pengujiNames = collect($s->penguji_sempro_ids ?? [])
+                ->map(fn ($id) => $allDosens->get((int) $id)?->name)
+                ->filter()
+                ->implode(', ');
+
+            $rows[] = [
+                (string) ($idx + 1),
+                ($s->mahasiswa?->name ?? '-')."\nNIM: ".($s->mahasiswa?->nomor_induk ?? '-'),
+                $s->bidang_minat ?: $s->judul,
+                $s->nama_pembimbing_1,
+                $pengujiNames !== '' ? $pengujiNames : '-',
+                $s->jadwal_sempro?->translatedFormat('d M Y') ?? '-',
+            ];
+        }
+
+        return $this->pdfExporter->generateSkMassalPdf([
+            'title' => 'SURAT KEPUTUSAN KELULUSAN SEMINAR PROPOSAL (SEMPRO)',
+            'subtitle' => 'UNIVERSITAS PENDIDIKAN INDONESIA KAMPUS PURWAKARTA — '.config('simbim.prodi'),
+            'nomor_sk' => $nomorSk,
+            'gelombang' => $gelombang,
+            'tanggal_sk' => $tanggalSk,
+            'printed_at' => now()->format('d/m/Y H:i').' WIB',
+            'penanda_tangan' => $signer?->name ?? 'Ketua Dewan Skripsi PSTI UPI',
+            'penanda_tangan_nip' => $signer?->nomor_induk ?? '197908202005011002',
+            'qr_payload' => url('/dewan-skripsi/sempro/sk-massal').'?gelombang='.urlencode($gelombang).'&sk='.urlencode($nomorSk),
+            'headers' => ['No', 'Nama Mahasiswa & NIM', 'Tema Penelitian', 'Pembimbing', 'Tim Penguji Sempro', 'Tanggal Sempro'],
+            'widths' => [28.0, 145.0, 195.89, 130.0, 185.0, 90.0],
+            'alignments' => ['center', 'left', 'left', 'left', 'left', 'center'],
+            'rows' => $rows,
+        ]);
+    }
+
+    /**
+     * Import massal checklist 15 syarat sidang (BERKAS KE PRODI) atau 5 berkas pasca sidang (AKADEMIK) oleh Admin.
+     *
+     * @param  array<string, string>  $definitions
+     * @return array{total_rows: int, imported_count: int, skipped_count: int, errors: array<int, array{row: int, message: string}>}
+     */
+    public function importChecklistBerkas(UploadedFile $file, array $definitions, string $jsonColumn, string $statusColumn, bool $isSidang15): array
+    {
+        $rows = $this->parseSpreadsheetRows($file);
+        if (count($rows) < 2) {
+            return [
+                'total_rows' => 0,
+                'imported_count' => 0,
+                'skipped_count' => 0,
+                'errors' => [['row' => 1, 'message' => 'File kosong atau tidak memiliki baris data.']],
+            ];
+        }
+
+        $header = array_shift($rows);
+        $colMap = [];
+        foreach ($header as $idx => $label) {
+            $clean = strtolower(trim((string) $label));
+            $colMap[$clean] = $idx;
+        }
+
+        $imported = 0;
+        $skipped = 0;
+        $errors = [];
+        $defKeys = array_keys($definitions);
+
+        foreach ($rows as $i => $row) {
+            $rowNum = $i + 2;
+            $nimIdx = $colMap['nim'] ?? null;
+            $namaIdx = $colMap['nama_mahasiswa'] ?? ($colMap['nama'] ?? 0);
+
+            $nim = $nimIdx !== null ? trim((string) ($row[$nimIdx] ?? '')) : '';
+            $nama = trim((string) ($row[$namaIdx] ?? ''));
+
+            $mahasiswa = null;
+            if ($nim !== '') {
+                $mahasiswa = User::where('role', 'mahasiswa')->where('nomor_induk', $nim)->first();
+            }
+            if (! $mahasiswa && $nama !== '') {
+                $mahasiswa = User::where('role', 'mahasiswa')
+                    ->where(function (Builder $q) use ($nama): void {
+                        $q->whereRaw('LOWER(name) = ?', [strtolower($nama)])
+                            ->orWhere('name', 'like', "%{$nama}%");
+                    })
+                    ->first();
+            }
+
+            if (! $mahasiswa) {
+                $skipped++;
+                $errors[] = ['row' => $rowNum, 'message' => 'Mahasiswa tidak ditemukan (NIM/Nama: '.($nim ?: $nama).').'];
+
+                continue;
+            }
+
+            $skripsi = Skripsi::firstOrCreate(
+                ['mahasiswa_id' => $mahasiswa->id],
+                [
+                    'judul' => 'Tugas Akhir '.$mahasiswa->name,
+                    'tahap' => $isSidang15 ? 'Siap Sidang' : 'Revisi Final',
+                ]
+            );
+
+            $existing = is_array($skripsi->{$jsonColumn}) ? $skripsi->{$jsonColumn} : [];
+            $checkedCount = 0;
+
+            foreach ($defKeys as $key) {
+                $cellIdx = $colMap[$key] ?? null;
+                if ($cellIdx !== null) {
+                    $rawVal = strtolower(trim((string) ($row[$cellIdx] ?? '')));
+                    $isOk = in_array($rawVal, ['1', 'ya', 'yes', 'ada', 'lengkap', 'ok', 'v', 'true', 'sudah', 'terpenuhi'], true);
+                    $existing[$key] = [
+                        'terpenuhi' => $isOk,
+                        'keterangan' => $isOk ? 'Terverifikasi (Upload Massal Admin)' : (trim((string) ($row[$cellIdx] ?? '')) ?: ''),
+                    ];
+                }
+                if (! empty($existing[$key]['terpenuhi'])) {
+                    $checkedCount++;
+                }
+            }
+
+            $isLengkap = $checkedCount === count($defKeys);
+            $updates = [
+                $jsonColumn => $existing,
+                $statusColumn => $isLengkap ? 'Lengkap' : 'Belum Lengkap',
+            ];
+            if ($isSidang15) {
+                $updates['syarat_sidang_terverifikasi_admin'] = $isLengkap;
+            }
+
+            $skripsi->update($updates);
+            $imported++;
+        }
+
+        return [
+            'total_rows' => count($rows),
+            'imported_count' => $imported,
+            'skipped_count' => $skipped,
+            'errors' => $errors,
+        ];
     }
 
     /**

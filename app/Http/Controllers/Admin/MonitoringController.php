@@ -293,6 +293,7 @@ class MonitoringController extends Controller
             $daftarMahasiswa[$idx]['sudah_mengajukan_skripsi'] = $hasSkripsi;
 
             $isEligible = ($semAngka >= 7);
+            $daftarMahasiswa[$idx]['memenuhi_syarat_skripsi'] = $isEligible;
             $babAktif = $item['bab_aktif'] ?? 'Bab I — Pendahuluan';
             $progres = (int) ($item['progres_persen'] ?? 0);
             $sesiSkripsi = (int) ($item['sesi_skripsi'] ?? 0);
@@ -315,22 +316,23 @@ class MonitoringController extends Controller
         }
 
         $totalMhs = count($daftarMahasiswa);
-        $totalMhsSkripsi = count(array_filter($daftarMahasiswa, fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi'])));
-        $aktifSkripsi = count(array_filter($daftarMahasiswa, fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi']) && ($m['progres_persen'] ?? 0) > 0));
+        $eligibleSkripsi = array_values(array_filter(
+            $daftarMahasiswa,
+            fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi']) && ! empty($m['memenuhi_syarat_skripsi'])
+        ));
+        $totalMhsSkripsi = count($eligibleSkripsi);
+        $aktifSkripsi = count(array_filter($eligibleSkripsi, fn (array $m): bool => ($m['progres_persen'] ?? 0) > 0));
         $rataProgres = $totalMhsSkripsi > 0
-            ? round(collect($daftarMahasiswa)->filter(fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi']))->avg('progres_persen'), 1)
+            ? round(collect($eligibleSkripsi)->avg('progres_persen'), 1)
             : 0.0;
-        $siapSidang = count(array_filter($daftarMahasiswa, fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi']) && str_contains($m['status_kelayakan_sidang'] ?? '', 'Layak Sidang')));
+        $siapSidang = count(array_filter($eligibleSkripsi, fn (array $m): bool => str_contains($m['status_kelayakan_sidang'] ?? '', 'Layak Sidang')));
 
         $krsAcc = count(array_filter($daftarMahasiswa, fn (array $m): bool => str_contains($m['status_akademik'] ?? '', 'ACC') || str_contains($m['status_perwalian'] ?? '', 'ACC')));
         $krsRevisi = count(array_filter($daftarMahasiswa, fn (array $m): bool => str_contains($m['status_akademik'] ?? '', 'Revisi') || str_contains($m['status_perwalian'] ?? '', 'Revisi')));
         $totalSesiAkademik = (int) collect($daftarMahasiswa)->sum('sesi_akademik');
 
         if ($kategori === 'skripsi') {
-            $daftarMahasiswa = array_values(array_filter(
-                $daftarMahasiswa,
-                fn (array $m): bool => ! empty($m['sudah_mengajukan_skripsi'])
-            ));
+            $daftarMahasiswa = $eligibleSkripsi;
         }
 
         $daftarMahasiswa = $this->paginateItems($daftarMahasiswa, 6);

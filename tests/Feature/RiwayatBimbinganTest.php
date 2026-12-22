@@ -186,4 +186,42 @@ class RiwayatBimbinganTest extends TestCase
             'kategori' => 'bimbingan_skripsi',
         ]);
     }
+
+    public function test_unduh_pdf_riwayat_bimbingan_menyesuaikan_filter_aktif(): void
+    {
+        $user = User::factory()->make([
+            'name' => 'Raka Filter PDF',
+            'nomor_induk' => '2309876',
+        ]);
+
+        // Filter kategori = Akademik
+        $resAkademik = $this->actingAs($user)->get(route('mahasiswa.riwayat-bimbingan.pdf', [
+            'kategori' => 'Akademik',
+        ]));
+        $resAkademik->assertStatus(200);
+        $resAkademik->assertHeader('Content-Type', 'application/pdf');
+        $pdfAkademik = $resAkademik->getContent();
+        $this->assertStringContainsString('Evaluasi Pengisian KRS Semester 7', $pdfAkademik);
+        $this->assertStringNotContainsString('Review Flowchart', $pdfAkademik);
+
+        // Filter kategori = Skripsi & status = ACC
+        $resSkripsiAcc = $this->actingAs($user)->get(route('mahasiswa.riwayat-bimbingan.pdf', [
+            'kategori' => 'Skripsi',
+            'status' => 'ACC',
+        ]));
+        $resSkripsiAcc->assertStatus(200);
+        $pdfAcc = $resSkripsiAcc->getContent();
+        $this->assertStringContainsString('1 Sesi Terdaftar', $pdfAcc);
+        $this->assertStringContainsString('Review Flowchart', $pdfAcc);
+        $this->assertStringNotContainsString('Evaluasi Pengisian KRS Semester 7', $pdfAcc);
+
+        // Filter search kata kunci spesifik yang tidak cocok
+        $resNoMatch = $this->actingAs($user)->get(route('mahasiswa.riwayat-bimbingan.pdf', [
+            'search' => 'TopikMustahilTidakAda',
+        ]));
+        $resNoMatch->assertStatus(200);
+        $pdfEmpty = $resNoMatch->getContent();
+        $this->assertStringContainsString('0 Sesi Terdaftar', $pdfEmpty);
+        $this->assertStringContainsString('Belum ada data riwayat bimbingan tercatat.', $pdfEmpty);
+    }
 }

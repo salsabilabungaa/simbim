@@ -103,7 +103,8 @@ class DocumentTextExtractor
                     }
                 } elseif ($node->localName === 'tbl') {
                     $rows = $node->getElementsByTagNameNS($nsW, 'tr');
-                    foreach ($rows as $row) {
+                    $tableLines = [];
+                    foreach ($rows as $rowIdx => $row) {
                         if (! $row instanceof \DOMElement) {
                             continue;
                         }
@@ -121,13 +122,17 @@ class DocumentTextExtractor
                                     }
                                 }
                             }
-                            if (! empty($pLines)) {
-                                $cellTexts[] = implode(' ', $pLines);
+                            $cellTexts[] = str_replace('|', '/', implode(' ', $pLines));
+                        }
+                        if (! empty(array_filter($cellTexts, fn (string $c): bool => trim($c) !== ''))) {
+                            $tableLines[] = '| '.implode(' | ', $cellTexts).' |';
+                            if ($rowIdx === 0 && count($cellTexts) > 0) {
+                                $tableLines[] = '| '.implode(' | ', array_fill(0, count($cellTexts), '---')).' |';
                             }
                         }
-                        if (! empty($cellTexts)) {
-                            $blocks[] = implode(' | ', $cellTexts);
-                        }
+                    }
+                    if (! empty($tableLines)) {
+                        $blocks[] = implode("\n", $tableLines);
                     }
                 }
             }
@@ -172,6 +177,11 @@ class DocumentTextExtractor
         }
         if (str_contains($styleVal, 'heading2') || str_contains($styleVal, 'heading3') || $styleVal === 'subtitle') {
             return '### '.$line;
+        }
+
+        $numPr = $paragraph->getElementsByTagNameNS($nsW, 'numPr');
+        if ($numPr->length > 0 && ! preg_match('/^([-*]|\d+\.)\s/', $line)) {
+            return '- '.$line;
         }
 
         return $line;

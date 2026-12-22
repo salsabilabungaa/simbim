@@ -80,21 +80,26 @@ abstract class BaseDosenController extends Controller
 
             return $records->map(function (PerwalianMahasiswa $record): array {
                 [$statusLabel, $badge] = match ($record->status_perwalian) {
-                    'selesai' => ['KRS Disetujui', 'success'],
-                    'proses' => ['Perlu Konsultasi SKS', 'warning'],
-                    default => ['Belum Mengajukan KRS', 'danger'],
+                    'selesai' => ['IRS Disetujui', 'success'],
+                    'proses' => ['Perlu Konsultasi IRS', 'warning'],
+                    default => ['Belum Mengajukan IRS', 'danger'],
                 };
 
+                $mahasiswa = $record->mahasiswa;
+
                 return [
-                    'nama' => $record->mahasiswa?->name ?? 'Mahasiswa PSTI',
-                    'nim' => $record->mahasiswa?->nomor_induk ?? '-',
+                    'nama' => $mahasiswa?->name ?? 'Mahasiswa PSTI',
+                    'nim' => $mahasiswa?->nomor_induk ?? '-',
+                    'avatar_url' => $mahasiswa?->has_custom_avatar ? $mahasiswa->avatar_url : null,
                     'angkatan' => (string) $record->angkatan,
                     'semester' => 'Semester '.$record->semester_berjalan,
                     'ipk' => $record->ipk !== null ? number_format((float) $record->ipk, 2) : '-',
                     'sks_lulus' => (int) $record->sks_diambil,
+                    'status_irs' => $statusLabel,
                     'status_krs' => $statusLabel,
                     'badge_status' => $badge,
                     'program_studi' => $record->program_studi ?: (string) config('simbim.prodi'),
+                    'berkas_krs' => 'KRS_'.($mahasiswa?->nomor_induk ?? $record->id).'.pdf',
                 ];
             })->all();
         } catch (\Throwable) {
@@ -126,7 +131,7 @@ abstract class BaseDosenController extends Controller
 
             return $logs->values()->map(function (KonsultasiAkademik $log, int $idx): array {
                 [$statusText, $badgeStatus] = match ($log->status_sesi) {
-                    'ACC KRS/IRS' => ['ACC', 'success'],
+                    'ACC IRS', 'ACC KRS/IRS' => ['ACC', 'success'],
                     'Perlu Tindak Lanjut' => ['Revisi', 'warning'],
                     default => ['Selesai', 'info'],
                 };
@@ -171,7 +176,7 @@ abstract class BaseDosenController extends Controller
         }
 
         try {
-            $query = SkripsiDokumen::with('mahasiswa:id,name,nomor_induk,program_studi')
+            $query = SkripsiDokumen::with('mahasiswa:id,name,nomor_induk,program_studi,foto_profil')
                 ->withCount(['komentars', 'diskusiPesans'])
                 ->orderByDesc('updated_at');
 
@@ -197,6 +202,7 @@ abstract class BaseDosenController extends Controller
                     'dokumen_id' => $dok->id,
                     'nama' => $dok->mahasiswa?->name ?? 'Mahasiswa PSTI',
                     'nim' => $nim,
+                    'avatar_url' => $dok->mahasiswa?->has_custom_avatar ? $dok->mahasiswa->avatar_url : null,
                     'angkatan' => $angkatan,
                     'program_studi' => $dok->program_studi ?: (string) config('simbim.prodi'),
                     'jenis_bimbingan' => 'skripsi',

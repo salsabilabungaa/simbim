@@ -2,7 +2,12 @@
 
 namespace App\Http\Controllers\Dosen;
 
+use App\Models\User;
+use App\Services\Exports\SimplePdfExporter;
+use App\Services\Exports\SimpleXlsxExporter;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class RiwayatBimbinganController extends BaseDosenController
@@ -14,6 +19,169 @@ class RiwayatBimbinganController extends BaseDosenController
     {
         $user = Auth::user();
         $dosen = $this->resolveDosenProfile($user);
+        $data = $this->buildRiwayatData($user);
+
+        $statistik = $data['statistik'];
+        $riwayat = $data['riwayat'];
+        $mahasiswa_options = $data['mahasiswa_options'];
+        $notifikasi = $this->defaultNotifikasi();
+
+        return view('dosen.riwayat_bimbingan', compact(
+            'dosen',
+            'statistik',
+            'riwayat',
+            'mahasiswa_options',
+            'notifikasi'
+        ));
+    }
+
+    /**
+     * Ekspor rekap logbook riwayat bimbingan dosen ke PDF atau Excel (.xlsx).
+     */
+    public function export(
+        Request $request,
+        SimplePdfExporter $pdfExporter,
+        SimpleXlsxExporter $xlsxExporter
+    ): Response {
+        $user = Auth::user();
+        $dosen = $this->resolveDosenProfile($user);
+        $data = $this->buildRiwayatData($user);
+
+        $nimFilter = trim((string) $request->query('mahasiswa', 'semua'));
+        $semesterKey = trim((string) $request->query('semester', '2026_genap'));
+        $format = strtolower(trim((string) $request->query('format', 'pdf')));
+        $kategoriFilter = strtolower(trim((string) $request->query('kategori', '')));
+        $statusFilter = trim((string) $request->query('status', ''));
+        $searchFilter = strtolower(trim((string) $request->query('search', '')));
+
+        $semesterLabel = match ($semesterKey) {
+            '2026_ganjil' => 'Ganjil 2026/2027',
+            default => 'Genap 2026/2027',
+        };
+
+        $filtered = array_values(array_filter(
+            $data['riwayat'],
+            function (array $item) use ($nimFilter, $kategoriFilter, $statusFilter, $searchFilter): bool {
+                if ($nimFilter !== '' && $nimFilter !== 'semua' && (string) $item['nim'] !== $nimFilter) {
+                    return false;
+                }
+                if ($kategoriFilter !== '' && strtolower((string) $item['kategori_key']) !== $kategoriFilter) {
+                    return false;
+                }
+                if ($statusFilter !== '' && (string) $item['status'] !== $statusFilter) {
+                    return false;
+                }
+                if ($searchFilter !== '') {
+                    $haystack = strtolower(implode(' ', [
+                        (string) ($item['mahasiswa'] ?? ''),
+                        (string) ($item['nim'] ?? ''),
+                        (string) ($item['topik'] ?? ''),
+                        (string) ($item['catatan'] ?? ''),
+                    ]));
+                    if (! str_contains($haystack, $searchFilter)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        ));
+
+        $printedAt = now()->translatedFormat('d M Y, H:i').' WIB';
+        $targetLabel = ($nimFilter !== '' && $nimFilter !== 'semua')
+            ? ($filtered[0]['mahasiswa'] ?? 'NIM '.$nimFilter).' ('.$nimFilter.')'
+            : 'Semua Mahasiswa Bimbingan';
+        $fileSlug = ($nimFilter !== '' && $nimFilter !== 'semua')
+            ? 'logbook_'.$nimFilter.'_'.now()->format('Ymd_His')
+            : 'logbook_bimbingan_dosen_'.now()->format('Ymd_His');
+
+        if ($format === 'excel') {
+            $excelRows = [];
+            foreach ($filtered as $idx => $item) {
+                $statusStyle = match ($item['status']) {
+                    'ACC' => 6,
+                    'Revisi' => 7,
+                    default => 5,
+                };
+
+                $excelRows[] = [
+                    $idx + 1,
+                    $item['tanggal']."\n".$item['waktu'].' ('.$item['metode'].')',
+                    $item['mahasiswa']."\nNIM: ".$item['nim'],
+                    $item['kategori'],
+                    $item['topik'],
+                    $item['catatan'],
+                    ['value' => $item['status'], 'style' => $statusStyle, 'type' => 's'],
+                ];
+            }
+
+            if ($excelRows === []) {
+                $excelRows[] = ['-', '-', 'Tidak ada sesi bimbingan yang sesuai filter.', '-', '-', '-', '-'];
+            }
+
+            $xlsx = $xlsxExporter->generate([[
+                'name' => 'Logbook Bimbingan',
+                'title' => 'Rekap Logbook Bimbingan Dosen — BIMASTI',
+                'subtitle' => 'Dosen: '.$dosen['nama'].' | Tahun Akademik: '.$semesterLabel.' | Filter: '.$targetLabel.' | Dicetak: '.$printedAt,
+                'headers' => ['No', 'Tanggal & Waktu', 'Mahasiswa', 'Jenis Bimbingan', 'Topik', 'Arahan / Catatan Dosen', 'Status'],
+                'widths' => [6, 26, 26, 16, 36, 44, 12],
+                'rows' => $excelRows,
+            ]]);
+
+            return response($xlsx, 200, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="'.$fileSlug.'.xlsx"',
+                'Cache-Control' => 'no-store, no-cache',
+            ]);
+        }
+
+        $pdfRows = [];
+        foreach ($filtered as $idx => $item) {
+            $pdfRows[] = [
+                (string) ($idx + 1),
+                $item['tanggal']."\n".$item['waktu'],
+                $item['mahasiswa']."\nNIM: ".$item['nim'],
+                $item['kategori'],
+                $item['topik'],
+                $item['catatan'],
+                $item['status'],
+            ];
+        }
+
+        $pdf = $pdfExporter->generateDosenLogbookPdf([
+            'title' => 'REKAP LOGBOOK BIMBINGAN DOSEN',
+            'subtitle' => strtoupper((string) config('simbim.universitas')).' — '.config('simbim.prodi'),
+            'printed_at' => $printedAt,
+            'dosen_nama' => $dosen['nama'],
+            'dosen_nip' => $dosen['nip'],
+            'metadata' => [
+                ['label' => 'Dosen Pembimbing / Wali', 'value' => $dosen['nama'].' (NIP: '.$dosen['nip'].')'],
+                ['label' => 'Mahasiswa', 'value' => $targetLabel],
+                ['label' => 'Tahun Akademik', 'value' => $semesterLabel],
+                ['label' => 'Total Sesi Tercetak', 'value' => count($filtered).' Sesi'],
+            ],
+            'rows' => $pdfRows,
+            'qr_payload' => 'BIMASTI|LOGBOOK-DOSEN|'.$dosen['nip'].'|'.$semesterKey.'|'.count($filtered),
+        ]);
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$fileSlug.'.pdf"',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
+    }
+
+    /**
+     * Susun dataset riwayat bimbingan dan daftar opsi mahasiswa untuk filter cetak logbook.
+     *
+     * @return array{
+     *     statistik: array<string, int>,
+     *     riwayat: array<int, array<string, mixed>>,
+     *     mahasiswa_options: array<int, array{nim: string, nama: string, kategori: string}>
+     * }
+     */
+    protected function buildRiwayatData(?User $user): array
+    {
         $prodi = (string) config('simbim.prodi');
         $metodeLuring = 'Luring ('.config('simbim.ruang_prodi').')';
 
@@ -122,7 +290,7 @@ class RiwayatBimbinganController extends BaseDosenController
                 'badge_kategori' => 'success',
                 'peran_dosen' => 'Dosen Pembimbing Akademik',
                 'bab' => 'Semester 5 (88 SKS)',
-                'topik' => 'Konsultasi Perencanaan Magang Bersertifikat MBKM & Konversi 20 SKS',
+                'topik' => 'Persetujuan IRS Magang Bersertifikat MBKM & Pemeriksaan Berkas KRS',
                 'catatan' => 'Disetujui mengambil program Magang Pengembang Web MBKM. Konversi mata kuliah Pilihan 1, Pilihan 2, dan Proyek Perangkat Lunak disahkan.',
                 'metode' => $metodeLuring,
                 'status' => 'Selesai',
@@ -164,12 +332,12 @@ class RiwayatBimbinganController extends BaseDosenController
                 'badge_kategori' => 'success',
                 'peran_dosen' => 'Dosen Pembimbing Akademik',
                 'bab' => 'Semester 5 (86 SKS)',
-                'topik' => 'Evaluasi Indeks Prestasi Kumulatif (IPK 3.65) & Persiapan Proposal',
+                'topik' => 'Evaluasi Indeks Prestasi Kumulatif (IPK 3.65) & Pemeriksaan KRS',
                 'catatan' => 'Performa akademik sangat baik. Mahasiswa diarahkan mulai mengidentifikasi masalah penelitian untuk tugas akhir di semester 6.',
                 'metode' => $metodeLuring,
                 'status' => 'Selesai',
                 'badge_status' => 'info',
-                'dokumen' => 'Transkrip_KRS_Dinda.pdf',
+                'dokumen' => 'KRS_Semester5_Dinda.pdf',
                 'foto' => 'konsultasi_dinda.jpg',
             ],
             [
@@ -210,13 +378,25 @@ class RiwayatBimbinganController extends BaseDosenController
             ];
         }
 
-        $notifikasi = $this->defaultNotifikasi();
+        $seenNims = [];
+        $mahasiswaOptions = [];
+        foreach ($riwayat as $row) {
+            $nim = (string) $row['nim'];
+            if (isset($seenNims[$nim])) {
+                continue;
+            }
+            $seenNims[$nim] = true;
+            $mahasiswaOptions[] = [
+                'nim' => $nim,
+                'nama' => (string) $row['mahasiswa'],
+                'kategori' => (string) $row['kategori'],
+            ];
+        }
 
-        return view('dosen.riwayat_bimbingan', compact(
-            'dosen',
-            'statistik',
-            'riwayat',
-            'notifikasi'
-        ));
+        return [
+            'statistik' => $statistik,
+            'riwayat' => $riwayat,
+            'mahasiswa_options' => $mahasiswaOptions,
+        ];
     }
 }

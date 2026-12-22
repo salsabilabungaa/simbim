@@ -40,6 +40,10 @@
         .password-toggle-btn {
             z-index: 10;
         }
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
         .auth-card-wrapper {
             background-color: #ffffff;
             box-shadow: 0 10px 40px rgba(14, 32, 70, 0.06);

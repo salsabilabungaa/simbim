@@ -1,6 +1,6 @@
 @extends($layout ?? 'layouts.mahasiswa')
 
-@section('title', 'Edit Profil — SIMBIM')
+@section('title', 'Edit Profil — BIMASTI')
 @section('page-title', 'Edit Profil')
 
 @push('styles')
@@ -52,7 +52,7 @@
         <h1 class="fs-2 fw-bolder text-gray-900 mb-1">
             Pengaturan Profil Pengguna
         </h1>
-        <p class="text-gray-500 fs-7 mb-0">Perbarui data diri, informasi akun, dan foto profil SIMBIM Anda.</p>
+        <p class="text-gray-500 fs-7 mb-0">Perbarui data diri, informasi akun, dan foto profil BIMASTI Anda.</p>
     </div>
     <a href="{{ $dashboardRoute ?? route('mahasiswa.beranda') }}" class="btn btn-sm btn-light-primary fw-bold d-inline-flex align-items-center">
         Kembali ke Dashboard
@@ -140,7 +140,7 @@
                     <h3 class="fs-4 fw-bolder text-gray-900 mb-1">Informasi Dasar &amp; Akademik</h3>
                     <p class="text-gray-500 fs-7 mb-0">Pastikan informasi di bawah ini selalu akurat dan mutakhir.</p>
                 </div>
-                <span class="badge badge-light-primary fs-8 fw-bold px-3 py-1.5 rounded">SIMBIM</span>
+                <span class="badge badge-light-primary fs-8 fw-bold px-3 py-1.5 rounded">BIMASTI</span>
             </div>
 
             <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" id="profile_form">
@@ -237,12 +237,13 @@
                     </label>
 
                     <input type="file" name="foto_profil" id="foto_profil" class="form-control form-control-solid @error('foto_profil') is-invalid @enderror" accept="image/png, image/jpeg, image/jpg, image/webp" />
+                    <input type="hidden" name="foto_profil_data" id="foto_profil_data" value="" />
 
                     @error('foto_profil')
                         <div class="invalid-feedback d-block">{{ $message }}</div>
                     @else
                         <div class="form-text fs-8 text-muted mt-1.5" id="avatar_file_name">
-                            Pilih file gambar dari komputer atau HP Anda (Maks. 2MB, JPG/PNG/WEBP).
+                            Pilih file gambar dari komputer atau HP Anda (JPG/PNG/WEBP). Foto berukuran besar otomatis disesuaikan saat diunggah.
                         </div>
                     @enderror
 
@@ -286,27 +287,48 @@
         const prodiInput = document.getElementById('program_studi');
         const previewProdi = document.getElementById('preview_prodi');
 
-        // Real-time avatar image preview
+        // Real-time avatar image preview + kompresi otomatis jika > 1.5 MB agar selalu lolos batas upload PHP
+        const fotoDataInput = document.getElementById('foto_profil_data');
         if (fileInput && avatarPreview) {
             fileInput.addEventListener('change', function(e) {
                 const file = e.target.files[0];
-                if (file) {
-                    if (file.size > 2 * 1024 * 1024) {
-                        alert('Ukuran file terlalu besar! Maksimal ukuran file foto adalah 2 MB.');
-                        fileInput.value = '';
-                        return;
-                    }
+                if (!file) return;
 
-                    if (avatarFileName) {
-                        avatarFileName.innerHTML = '<span class="text-success fw-bold">File dipilih: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)</span>';
-                    }
+                if (fotoDataInput) fotoDataInput.value = '';
 
-                    const reader = new FileReader();
-                    reader.onload = function(event) {
-                        avatarPreview.src = event.target.result;
-                    };
-                    reader.readAsDataURL(file);
+                if (avatarFileName) {
+                    avatarFileName.innerHTML = '<span class="text-success fw-bold">File dipilih: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)</span>';
                 }
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const dataUrl = event.target.result;
+                    avatarPreview.src = dataUrl;
+
+                    if (file.size > 1.5 * 1024 * 1024 && fotoDataInput) {
+                        const img = new Image();
+                        img.onload = function() {
+                            const maxDim = 960;
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxDim || h > maxDim) {
+                                const ratio = Math.min(maxDim / w, maxDim / h);
+                                w = Math.round(w * ratio);
+                                h = Math.round(h * ratio);
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                            const compressed = canvas.toDataURL('image/jpeg', 0.85);
+                            fotoDataInput.value = compressed;
+                            avatarPreview.src = compressed;
+                            fileInput.value = '';
+                        };
+                        img.src = dataUrl;
+                    }
+                };
+                reader.readAsDataURL(file);
             });
         }
 
@@ -325,7 +347,8 @@
 
         if (nimInput && previewNim) {
             nimInput.addEventListener('input', function() {
-                previewNim.textContent = (this.value.trim() || '-');
+                const labelPrefix = @json($user->isMahasiswa() ? 'NIM' : 'NIP');
+                previewNim.textContent = labelPrefix + ': ' + (this.value.trim() || '-');
             });
         }
 

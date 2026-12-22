@@ -1,6 +1,6 @@
 @extends('layouts.dosen')
 
-@section('title', 'Diskusi & Komentar Dokumen Skripsi — SIMBIM Dosen')
+@section('title', 'Diskusi & Komentar Dokumen Skripsi — BIMASTI Dosen')
 @section('page-title', 'Sesi Diskusi Revisi Skripsi')
 
 @section('content')

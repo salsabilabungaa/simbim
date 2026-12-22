@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\SkripsiBimbinganSesi;
 use App\Models\SkripsiDokumen;
 use App\Models\SkripsiDokumenKomentar;
 use App\Models\User;
@@ -305,7 +306,71 @@ class SkripsiRevisiDiskusiTest extends TestCase
         $this->actingAs($dosen)->get(route('dosen.bimbingan.skripsi.show', $dokumen))
             ->assertStatus(200)
             ->assertSee('Naskah teks tidak dapat diekstrak otomatis dari berkas')
+            ->assertDontSee('Buka File PDF Asli')
+            ->assertDontSee('id="btn_mode_pdf"', false)
             ->assertDontSee('Analisis Performa Microservices PDF Revisi Final Mahasiswa UPI');
+    }
+
+    public function test_pengajuan_bimbingan_skripsi_tampil_di_tabel_status_menyesuaikan_dan_remind_dosen_h1(): void
+    {
+        Storage::fake('local');
+
+        $dosen = User::factory()->dosen()->create(['name' => 'Dr. Pembimbing Sesi']);
+        $mahasiswa = User::factory()->mahasiswa()->create(['name' => 'Mahasiswa Sesi Skripsi']);
+
+        // 1. Pengajuan pertama dengan file draf awal
+        $file1 = UploadedFile::fake()->createWithContent(
+            'Proposal_Awal.txt',
+            "## BAB I\n\nNaskah proposal awal yang harus tetap terjaga di Review Dokumen."
+        );
+
+        $this->actingAs($mahasiswa)->post(route('mahasiswa.bimbingan-skripsi.store-awal'), [
+            'dosen_pembimbing_id' => $dosen->id,
+            'judul_skripsi' => 'Sistem Manajemen Bimbingan Terpadu',
+            'bab_aktif' => 'Bab I (Pendahuluan)',
+            'detail_agenda' => 'Pengajuan sesi konsultasi Bab I',
+            'file_draft' => $file1,
+        ])->assertRedirect();
+
+        // 2. Pengajuan kedua tanpa file -> tetap menambah baris baru di tabel & tidak menimpa konten_naskah
+        $this->actingAs($mahasiswa)->post(route('mahasiswa.bimbingan-skripsi.store-awal'), [
+            'bab_aktif' => 'Bab II (Tinjauan Pustaka)',
+            'detail_agenda' => 'Konsultasi lanjutan tinjauan pustaka Bab II',
+        ])->assertRedirect();
+
+        $this->assertSame(2, SkripsiBimbinganSesi::where('mahasiswa_id', $mahasiswa->id)->count());
+
+        $sesis = SkripsiBimbinganSesi::where('mahasiswa_id', $mahasiswa->id)->orderBy('id')->get();
+        $resBeforeAcc = $this->actingAs($mahasiswa)->get(route('mahasiswa.bimbingan-skripsi'))
+            ->assertStatus(200)
+            ->assertSee('Bab I (Pendahuluan)')
+            ->assertSee('Bab II (Tinjauan Pustaka)')
+            ->assertSee('Naskah proposal awal yang harus tetap terjaga di Review Dokumen.')
+            ->assertSee('REMIND DOSEN')
+            ->assertSee('disabled title="Tombol Remind Dosen hanya aktif ketika jadwal bimbingan H-1"', false)
+            ->assertDontSee('id="btn_mode_pdf"', false);
+
+        $this->assertFalse((bool) $resBeforeAcc->viewData('jadwal_terdekat')['is_h1']);
+
+        // 3. Dosen menyetujui & menjadwalkan sesi kedua untuk besok (H-1)
+        $this->actingAs($dosen)->postJson(route('dosen.bimbingan.pengajuan.respon'), [
+            'record_type' => 'skripsi_sesi',
+            'record_id' => $sesis[1]->id,
+            'action' => 'reschedule',
+            'tanggal' => now()->addDay()->toDateString(),
+            'jam_mulai' => '09:30',
+            'jam_selesai' => '11:00',
+            'tempat' => 'Ruang Prodi PSTI',
+            'catatan' => 'Disetujui untuk bimbingan tatap muka besok.',
+        ])->assertStatus(200);
+
+        $resAfterAcc = $this->actingAs($mahasiswa)->get(route('mahasiswa.bimbingan-skripsi'))
+            ->assertStatus(200)
+            ->assertSee('ACC')
+            ->assertSee('Besok (H-1)')
+            ->assertSee('onclick="remindDosenPembimbing(this)"', false);
+
+        $this->assertTrue((bool) $resAfterAcc->viewData('jadwal_terdekat')['is_h1']);
     }
 
     protected function buildMinimalDocxBinary(string $heading, string $paragraph): string

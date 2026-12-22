@@ -30,9 +30,6 @@
                 <a href="{{ route('super-admin.laporan-bimbingan.index') }}" class="btn btn-primary fw-bolder py-3 px-5">
                     Kotak Masuk Laporan ({{ $laporanSummary['menunggu'] + $laporanSummary['diproses'] }})
                 </a>
-                <a href="{{ route('super-admin.monitoring.admin') }}" class="btn btn-light-primary fw-bolder py-3 px-5">
-                    Pantau Role Admin
-                </a>
             </div>
         </div>
     </div>
@@ -81,50 +78,12 @@
     </div>
 </div>
 
-<!-- Pemantauan Seluruh Role -->
-<div class="card card-flush shadow-sm mb-7">
-    <div class="card-header pt-6 border-0">
-        <div class="card-title flex-column align-items-start">
-            <h3 class="fw-bolder text-dark fs-4 mb-1">Pemantauan Lintas Role (5 Role Operasional)</h3>
-            <span class="text-muted fs-7">Akses ringkasan data pemantauan maupun tampilan langsung setiap portal role</span>
-        </div>
-    </div>
-    <div class="card-body pt-3">
-        <div class="row g-5">
-            @foreach ($pantauanSemuaRole as $item)
-                <div class="col-md-6 col-xl-4">
-                    <div class="card border border-gray-200 shadow-none h-100">
-                        <div class="card-body p-5 d-flex flex-column justify-content-between">
-                            <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="badge badge-light-primary fw-bolder fs-8 px-3 py-1">{{ $item['role'] }}</span>
-                                    <span class="fw-bolder fs-4 text-dark">{{ $item['total'] }} Akun</span>
-                                </div>
-                                <p class="text-gray-600 fs-7 mb-2">{{ $item['deskripsi'] }}</p>
-                                <div class="text-primary fw-bold fs-8 mb-4">{{ $item['metrik'] }}</div>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2 pt-3 border-top border-gray-200">
-                                <a href="{{ $item['url_monitoring'] }}" class="btn btn-sm btn-primary fw-bolder flex-grow-1">
-                                    Data Monitoring
-                                </a>
-                                <a href="{{ $item['url_portal'] }}" class="btn btn-sm btn-light-primary fw-bolder">
-                                    Tinjau Portal
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</div>
-
 <!-- Laporan Kendala Bimbingan Terbaru -->
 <div class="card card-flush shadow-sm">
     <div class="card-header pt-6 border-0">
         <div class="card-title flex-column align-items-start">
             <h3 class="fw-bolder text-dark fs-4 mb-1">Laporan Kendala Bimbingan Terbaru (Help Mahasiswa &amp; Dosen)</h3>
-            <span class="text-muted fs-7">Laporan dosen sulit dihubungi oleh mahasiswa serta laporan kendala bimbingan oleh dosen</span>
+            <span class="text-muted fs-7">Ringkasan laporan dosen sulit dihubungi oleh mahasiswa serta laporan kendala bimbingan oleh dosen</span>
         </div>
         <div class="card-toolbar">
             <a href="{{ route('super-admin.laporan-bimbingan.index') }}" class="btn btn-sm btn-light-primary fw-bolder">
@@ -140,6 +99,7 @@
                         <th class="ps-4">Pelapor</th>
                         <th>Pihak Terlapor</th>
                         <th>Kategori &amp; Judul</th>
+                        <th>Waktu</th>
                         <th>Status</th>
                         <th class="text-end pe-4">Aksi</th>
                     </tr>
@@ -164,6 +124,9 @@
                                 <div class="text-muted fs-8">{{ $laporan->kategori_label }}</div>
                             </td>
                             <td>
+                                <div class="text-gray-700 fs-8">{{ ($laporan->last_message_at ?? $laporan->created_at)?->translatedFormat('d M Y, H:i') ?? '-' }}</div>
+                            </td>
+                            <td>
                                 <span class="badge badge-light-{{ $laporan->status_badge }} fw-bolder fs-8">
                                     {{ $laporan->status }}
                                 </span>
@@ -176,8 +139,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-8 fs-7">
-                                Belum ada laporan kendala bimbingan yang masuk dari tombol Help Mahasiswa maupun Dosen.
+                            <td colspan="6" class="text-center text-muted py-8 fs-7">
+                                Belum ada laporan kendala bimbingan yang masuk dari tombol Laporkan Mahasiswa maupun Dosen.
                             </td>
                         </tr>
                     @endforelse

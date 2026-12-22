@@ -21,6 +21,28 @@ class BerandaController extends Controller
      */
     public function index(): View
     {
+        $roleCounts = [
+            'mahasiswa' => 0,
+            'dosen' => 0,
+            'dewan_skripsi' => 0,
+            'gkm' => 0,
+            'admin' => 0,
+            'super_admin' => 0,
+        ];
+        $totalPengguna = 0;
+        $totalApiTokensAktif = 0;
+        $skripsiSummary = ['total' => 0, 'siap_sidang' => 0, 'lulus' => 0];
+        $gkmSummary = ['kepatuhan_persen' => 0, 'sudah_selesai' => 0, 'total_mahasiswa' => 0];
+        $laporanSummary = [
+            'total' => 0,
+            'menunggu' => 0,
+            'diproses' => 0,
+            'selesai' => 0,
+            'dari_mahasiswa' => 0,
+            'dari_dosen' => 0,
+        ];
+        $laporanTerbaru = collect();
+
         try {
             $roleCounts = [
                 'mahasiswa' => User::where('role', 'mahasiswa')->count(),
@@ -31,16 +53,33 @@ class BerandaController extends Controller
                 'super_admin' => User::where('role', 'super_admin')->count(),
             ];
             $totalPengguna = array_sum($roleCounts);
-            $totalApiTokensAktif = ApiToken::whereNull('revoked_at')->count();
+        } catch (\Throwable) {
+            // Pertahankan nilai default apabila tabel pengguna belum tersedia.
+        }
 
+        try {
+            $totalApiTokensAktif = ApiToken::whereNull('revoked_at')->count();
+        } catch (\Throwable) {
+            // Pertahankan nilai default apabila tabel api_tokens belum tersedia.
+        }
+
+        try {
             $skripsiSummary = [
                 'total' => Skripsi::count(),
                 'siap_sidang' => Skripsi::where('tahap', 'Siap Sidang')->count(),
                 'lulus' => Skripsi::where('status_kelulusan', 'Lulus/Selesai')->count(),
             ];
+        } catch (\Throwable) {
+            // Pertahankan nilai default apabila tabel skripsis belum tersedia.
+        }
 
-            $gkmSummary = $this->gkmService->getDashboardData()['summary'];
+        try {
+            $gkmSummary = $this->gkmService->getDashboardSummary();
+        } catch (\Throwable) {
+            // Pertahankan nilai default apabila data perwalian belum tersedia.
+        }
 
+        try {
             $laporanSummary = [
                 'total' => LaporanBimbingan::count(),
                 'menunggu' => LaporanBimbingan::where('status', 'Menunggu')->count(),
@@ -50,77 +89,17 @@ class BerandaController extends Controller
                 'dari_dosen' => LaporanBimbingan::where('peran_pelapor', 'dosen')->count(),
             ];
 
-            $laporanTerbaru = LaporanBimbingan::with(['pelapor:id,name,nomor_induk,role', 'terlapor:id,name,nomor_induk'])
+            $laporanTerbaru = LaporanBimbingan::with([
+                'pelapor:id,name,nomor_induk,role',
+                'terlapor:id,name,nomor_induk,role',
+            ])
                 ->orderByDesc('last_message_at')
                 ->latest()
-                ->take(5)
+                ->take(10)
                 ->get();
         } catch (\Throwable) {
-            $roleCounts = [
-                'mahasiswa' => 0,
-                'dosen' => 0,
-                'dewan_skripsi' => 0,
-                'gkm' => 0,
-                'admin' => 0,
-                'super_admin' => 0,
-            ];
-            $totalPengguna = 0;
-            $totalApiTokensAktif = 0;
-            $skripsiSummary = ['total' => 0, 'siap_sidang' => 0, 'lulus' => 0];
-            $gkmSummary = ['kepatuhan_persen' => 0, 'sudah_selesai' => 0, 'total_mahasiswa' => 0];
-            $laporanSummary = [
-                'total' => 0,
-                'menunggu' => 0,
-                'diproses' => 0,
-                'selesai' => 0,
-                'dari_mahasiswa' => 0,
-                'dari_dosen' => 0,
-            ];
-            $laporanTerbaru = collect();
+            // Pertahankan nilai default apabila tabel laporan_bimbingans belum tersedia.
         }
-
-        $pantauanSemuaRole = [
-            [
-                'role' => 'Mahasiswa',
-                'total' => $roleCounts['mahasiswa'],
-                'deskripsi' => 'Bimbingan akademik, pengajuan draf bab, dan progres skripsi',
-                'metrik' => ($gkmSummary['sudah_selesai'] ?? 0).' selesai KRS/IRS',
-                'url_monitoring' => route('super-admin.monitoring.mahasiswa.akademik'),
-                'url_portal' => route('mahasiswa.beranda'),
-            ],
-            [
-                'role' => 'Dosen Pembimbing & Wali',
-                'total' => $roleCounts['dosen'],
-                'deskripsi' => 'Kuota bimbingan, review draf, dan pengajuan konsultasi',
-                'metrik' => ($skripsiSummary['total'] ?? 0).' mahasiswa skripsi aktif',
-                'url_monitoring' => route('super-admin.monitoring.dosen'),
-                'url_portal' => route('dosen.beranda'),
-            ],
-            [
-                'role' => 'Dewan Skripsi',
-                'total' => $roleCounts['dewan_skripsi'],
-                'deskripsi' => 'Plotting pembimbing, validasi sidang, dan kelulusan',
-                'metrik' => ($skripsiSummary['siap_sidang'] ?? 0).' siap sidang • '.($skripsiSummary['lulus'] ?? 0).' lulus',
-                'url_monitoring' => route('super-admin.monitoring.dewan-skripsi'),
-                'url_portal' => route('dewan-skripsi.beranda'),
-            ],
-            [
-                'role' => 'Gugus Kendali Mutu (GKM)',
-                'total' => $roleCounts['gkm'],
-                'deskripsi' => 'Audit kepatuhan perwalian dan kelengkapan bukti akreditasi',
-                'metrik' => ($gkmSummary['kepatuhan_persen'] ?? 0).'% tingkat kepatuhan',
-                'url_monitoring' => route('super-admin.monitoring.gkm'),
-                'url_portal' => route('gkm.beranda'),
-            ],
-            [
-                'role' => 'Administrator Sistem',
-                'total' => $roleCounts['admin'],
-                'deskripsi' => 'Pengelolaan akun pengguna, integrasi API key, dan tindak lanjut bantuan',
-                'metrik' => $totalApiTokensAktif.' API Key aktif',
-                'url_monitoring' => route('super-admin.monitoring.admin'),
-                'url_portal' => route('admin.beranda'),
-            ],
-        ];
 
         return view('super_admin.beranda', compact(
             'roleCounts',
@@ -129,8 +108,7 @@ class BerandaController extends Controller
             'skripsiSummary',
             'gkmSummary',
             'laporanSummary',
-            'laporanTerbaru',
-            'pantauanSemuaRole'
+            'laporanTerbaru'
         ));
     }
 

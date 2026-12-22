@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Models\KonsultasiAkademik;
+use App\Models\SkripsiBimbinganSesi;
 use App\Services\Exports\SimplePdfExporter;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,12 +18,40 @@ class RiwayatBimbinganController extends BaseMahasiswaController
     }
 
     /**
-     * Unduh Kartu / Logbook Bimbingan Mahasiswa dalam format PDF yang rapi dan selaras dengan modal pratinjau.
+     * Unduh Kartu / Logbook Bimbingan Mahasiswa dalam format PDF sesuai filter aktif yang dicari.
      */
-    public function downloadPdf(SimplePdfExporter $pdfExporter): Response
+    public function downloadPdf(Request $request, SimplePdfExporter $pdfExporter): Response
     {
         $data = $this->buildRiwayatViewData();
         $tanggalCetak = date('d F Y');
+
+        $search = trim((string) $request->query('search', ''));
+        $kategori = trim((string) $request->query('kategori', ''));
+        $status = trim((string) $request->query('status', ''));
+
+        $filteredRiwayat = array_values(array_filter(
+            $data['riwayat'],
+            function (array $item) use ($search, $kategori, $status): bool {
+                if ($kategori !== '' && strcasecmp((string) ($item['kategori'] ?? ''), $kategori) !== 0) {
+                    return false;
+                }
+                if ($status !== '' && strcasecmp((string) ($item['status'] ?? ''), $status) !== 0) {
+                    return false;
+                }
+                if ($search !== '') {
+                    $haystack = mb_strtolower(
+                        (string) ($item['topik'] ?? '').' '.
+                        (string) ($item['dosen'] ?? '').' '.
+                        (string) ($item['catatan'] ?? '')
+                    );
+                    if (! str_contains($haystack, mb_strtolower($search))) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        ));
 
         $pdfBinary = $pdfExporter->generateKartuRiwayatPdf([
             'universitas' => (string) config('simbim.universitas_upper'),
@@ -29,7 +59,7 @@ class RiwayatBimbinganController extends BaseMahasiswaController
             'mahasiswa_nama' => (string) ($data['mahasiswa']['nama'] ?? '-'),
             'mahasiswa_nim' => (string) ($data['mahasiswa']['nim'] ?? '-'),
             'mahasiswa_prodi' => (string) ($data['mahasiswa']['program_studi'] ?? config('simbim.prodi')),
-            'total_sesi' => count($data['riwayat']),
+            'total_sesi' => count($filteredRiwayat),
             'tanggal_cetak' => $tanggalCetak,
             'status_logbook' => 'Terverifikasi Sistem',
             'penandatangan_nama' => (string) ($data['penandatangan']['nama'] ?? 'Dosen Pembimbing Utama'),
@@ -41,7 +71,7 @@ class RiwayatBimbinganController extends BaseMahasiswaController
                 'topik' => (string) ($item['topik'] ?? '-'),
                 'catatan' => (string) ($item['catatan'] ?? '-'),
                 'status' => (string) ($item['status'] ?? '-'),
-            ], $data['riwayat']),
+            ], $filteredRiwayat),
         ]);
 
         $safeNim = preg_replace('/[^A-Za-z0-9\-_]+/', '_', (string) ($data['mahasiswa']['nim'] ?? 'mahasiswa')) ?: 'mahasiswa';
@@ -71,7 +101,40 @@ class RiwayatBimbinganController extends BaseMahasiswaController
 
         if ($isPersistedStudent) {
             $skripsiRiwayat = [];
-            if ($dokumen !== null) {
+            $sesiRows = SkripsiBimbinganSesi::with('dosenPembimbing:id,name')
+                ->where('mahasiswa_id', $user->id)
+                ->latest('id')
+                ->get();
+
+            if ($sesiRows->isNotEmpty()) {
+                foreach ($sesiRows as $sesi) {
+                    $statusLabel = $sesi->status ?: 'Proses';
+                    $downloadUrl = null;
+                    if (! empty($sesi->file_path)) {
+                        $downloadUrl = route('mahasiswa.bimbingan-skripsi.sesi.download', $sesi->id);
+                    } elseif ($dokumen !== null && $sesi->nama_file === $dokumen->nama_file) {
+                        $downloadUrl = route('mahasiswa.bimbingan-skripsi.download', $dokumen->id);
+                    }
+
+                    $skripsiRiwayat[] = [
+                        'id' => 100 + $sesi->id,
+                        'tanggal' => $sesi->tanggal_bimbingan?->translatedFormat('d M Y') ?? ($sesi->created_at?->translatedFormat('d M Y') ?? '-'),
+                        'waktu' => $sesi->waktu_bimbingan ?: ($sesi->status === 'Proses' ? 'Menunggu Dosen' : '09.30 - 11.00 WIB'),
+                        'kategori' => 'Skripsi',
+                        'badge_kategori' => 'primary',
+                        'dosen' => $sesi->dosenPembimbing?->name ?? ($dokumen?->dosenPembimbing?->name ?? 'Dosen Pembimbing PSTI'),
+                        'role_dosen' => $dokumen?->peran_dosen ?: 'Dosen Pembimbing Utama',
+                        'topik' => $sesi->bab_topik.($dokumen ? ' — '.$dokumen->judul_skripsi : ''),
+                        'dokumen' => $sesi->nama_file,
+                        'download_url' => $downloadUrl,
+                        'status' => $statusLabel,
+                        'badge_status' => SkripsiBimbinganSesi::badgeForStatus($statusLabel),
+                        'catatan' => $sesi->catatan_dosen ?: ($sesi->detail_agenda ?: '-'),
+                        'foto' => $sesi->foto_dokumentasi ? route('mahasiswa.bimbingan-skripsi.sesi.foto', $sesi->id) : null,
+                        'ruangan' => $sesi->tempat ?: $ruangProdi,
+                    ];
+                }
+            } elseif ($dokumen !== null) {
                 [$skripsiStatus, $skripsiBadge] = match ($dokumen->status_draf) {
                     'Siap Sidang Skripsi' => ['Selesai', 'success'],
                     'Draf Sedang Direview', 'Bimbingan Terjadwal' => ['ACC', 'primary'],

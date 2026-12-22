@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Skripsi;
+use App\Models\SkripsiBimbinganSesi;
 use App\Models\SkripsiDiskusiPesan;
 use App\Models\SkripsiDokumen;
 use App\Models\SkripsiDokumenKomentar;
@@ -152,6 +153,55 @@ class SkripsiRevisiService
                         'heading' => $currentHeading,
                     ];
                 }
+
+                continue;
+            }
+
+            // Tabel format Markdown (| col1 | col2 |) dari DOCX/naskah terstruktur
+            $pipeLines = array_values(array_filter($lines, fn (string $l): bool => str_starts_with(trim($l), '|') && str_ends_with(trim($l), '|')));
+            if (count($pipeLines) >= 2 && count($pipeLines) === count($lines)) {
+                $tableRows = [];
+                foreach ($pipeLines as $pLine) {
+                    $trimmedLine = trim($pLine, " \t|");
+                    $cells = array_map('trim', explode('|', $trimmedLine));
+                    $isSeparator = ! empty($cells) && count(array_filter($cells, fn (string $c): bool => ! preg_match('/^:?-{2,}:?$/', $c))) === 0;
+                    if (! $isSeparator) {
+                        $tableRows[] = $cells;
+                    }
+                }
+                if (! empty($tableRows)) {
+                    $sections[] = [
+                        'id' => 'sec-'.($idx + 1).'-tbl',
+                        'type' => 'table',
+                        'text' => $trimmed,
+                        'rows' => $tableRows,
+                        'heading' => $currentHeading,
+                    ];
+
+                    continue;
+                }
+            }
+
+            // Daftar bullet / bernomor dari DOCX atau teks terstruktur
+            $listItems = [];
+            $allListLines = count($lines) > 0;
+            foreach ($lines as $l) {
+                $tl = trim($l);
+                if (preg_match('/^(?:[-*•]|(\d+[.)]))\s+(.+)$/u', $tl, $m)) {
+                    $listItems[] = trim($m[2]);
+                } else {
+                    $allListLines = false;
+                    break;
+                }
+            }
+            if ($allListLines && ! empty($listItems)) {
+                $sections[] = [
+                    'id' => 'sec-'.($idx + 1).'-list',
+                    'type' => 'list',
+                    'text' => $trimmed,
+                    'items' => $listItems,
+                    'heading' => $currentHeading,
+                ];
 
                 continue;
             }
@@ -337,6 +387,26 @@ class SkripsiRevisiService
                 : $dokumen->catatan_akhir_dosen,
         ]);
 
+        // Sinkronkan status pada sesi bimbingan skripsi terbaru milik dokumen terkait
+        $latestSesi = SkripsiBimbinganSesi::where('skripsi_dokumen_id', $dokumen->id)
+            ->latest('id')
+            ->first();
+        if ($latestSesi) {
+            $sesiUpdates = [
+                'status' => SkripsiBimbinganSesi::statusFromDraftStatus($data['status_draf']),
+            ];
+            if (array_key_exists('catatan_akhir_dosen', $data) && ! empty($data['catatan_akhir_dosen'])) {
+                $sesiUpdates['catatan_dosen'] = $data['catatan_akhir_dosen'];
+            }
+            if ($sesiUpdates['status'] !== 'Proses' && empty($latestSesi->tanggal_bimbingan)) {
+                $sesiUpdates['tanggal_bimbingan'] = $data['status_draf'] === 'Bimbingan Terjadwal'
+                    ? now()->addDay()->toDateString()
+                    : now()->toDateString();
+                $sesiUpdates['waktu_bimbingan'] = $latestSesi->waktu_bimbingan ?: '09.30 - 11.00 WIB';
+            }
+            $latestSesi->update($sesiUpdates);
+        }
+
         // Otomatis sinkronkan ACC, jumlah sesi (target 12x), dan catatan ke record Skripsi Dewan Skripsi
         $skripsi = Skripsi::where('mahasiswa_id', $dokumen->mahasiswa_id)->first();
         if ($skripsi) {
@@ -374,7 +444,7 @@ class SkripsiRevisiService
             $kontenNaskah = $extracted;
         }
 
-        return SkripsiDokumen::create([
+        $dokumen = SkripsiDokumen::create([
             'mahasiswa_id' => $mahasiswa->id,
             'dosen_pembimbing_id' => ! empty($data['dosen_pembimbing_id']) ? (int) $data['dosen_pembimbing_id'] : null,
             'program_studi' => $prodi,
@@ -391,6 +461,20 @@ class SkripsiRevisiService
             'konten_naskah' => $kontenNaskah,
             'catatan_akhir_dosen' => $detailAgenda !== '' ? $detailAgenda : null,
         ]);
+
+        SkripsiBimbinganSesi::create([
+            'skripsi_dokumen_id' => $dokumen->id,
+            'mahasiswa_id' => $mahasiswa->id,
+            'dosen_pembimbing_id' => $dokumen->dosen_pembimbing_id,
+            'bab_topik' => $dokumen->bab_aktif,
+            'detail_agenda' => $detailAgenda !== '' ? $detailAgenda : null,
+            'nama_file' => $namaFile,
+            'file_path' => $filePath,
+            'tempat' => (string) config('simbim.ruang_prodi'),
+            'status' => 'Proses',
+        ]);
+
+        return $dokumen;
     }
 
     /**

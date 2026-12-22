@@ -10,7 +10,7 @@
             <div>
                 <h2 class="text-dark fw-bolder mb-1">Manajemen Akun Pengguna</h2>
                 <span class="text-muted fs-7">
-                    Admin adalah satu-satunya otoritas yang mendata dan membuatkan akun untuk pengguna SIMBIM.
+                    Admin adalah satu-satunya otoritas yang mendata dan membuatkan akun untuk pengguna BIMASTI.
                 </span>
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -89,29 +89,13 @@
                    class="btn btn-sm {{ request('role') === 'gkm' ? 'btn-info' : 'btn-light-info' }} fw-bolder">
                     GKM ({{ $counts['gkm'] }})
                 </a>
-                <a href="{{ route('admin.users.index', array_filter(['role' => 'admin', 'search' => request('search')])) }}" 
-                   class="btn btn-sm {{ request('role') === 'admin' ? 'btn-primary' : 'btn-light-primary' }} fw-bolder">
-                    Admin ({{ $counts['admin'] }})
-                </a>
-                <a href="{{ route('admin.users.index', array_filter(['role' => 'super_admin', 'search' => request('search')])) }}" 
-                   class="btn btn-sm {{ request('role') === 'super_admin' ? 'btn-primary' : 'btn-light-primary' }} fw-bolder">
-                    Super Admin ({{ $counts['super_admin'] ?? 0 }})
-                </a>
             </div>
 
-            <!-- Search and Filter Form with Select2 -->
+            <!-- Search Form -->
             <form action="{{ route('admin.users.index') }}" method="GET" class="d-flex align-items-center gap-2 flex-wrap">
-                <div class="w-160px">
-                    <select name="role" class="form-select form-select-solid form-select-sm" data-control="select2" data-placeholder="Semua Role" onchange="this.form.submit()">
-                        <option value="">Semua Role ({{ $counts['all'] }})</option>
-                        <option value="mahasiswa" {{ request('role') === 'mahasiswa' ? 'selected' : '' }}>Mahasiswa ({{ $counts['mahasiswa'] }})</option>
-                        <option value="dosen" {{ request('role') === 'dosen' ? 'selected' : '' }}>Dosen ({{ $counts['dosen'] }})</option>
-                        <option value="dewan_skripsi" {{ request('role') === 'dewan_skripsi' ? 'selected' : '' }}>Dewan Skripsi ({{ $counts['dewan_skripsi'] }})</option>
-                        <option value="gkm" {{ request('role') === 'gkm' ? 'selected' : '' }}>GKM ({{ $counts['gkm'] }})</option>
-                        <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin ({{ $counts['admin'] }})</option>
-                        <option value="super_admin" {{ request('role') === 'super_admin' ? 'selected' : '' }}>Super Admin ({{ $counts['super_admin'] ?? 0 }})</option>
-                    </select>
-                </div>
+                @if (request('role'))
+                    <input type="hidden" name="role" value="{{ request('role') }}" />
+                @endif
                 <div class="position-relative">
                     <input type="text" name="search" value="{{ request('search') }}" 
                            class="form-control form-control-solid form-control-sm w-220px" 

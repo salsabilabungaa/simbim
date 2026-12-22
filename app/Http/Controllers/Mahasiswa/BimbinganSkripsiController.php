@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Mahasiswa;
 use App\Models\NotifikasiSistem;
 use App\Models\PerwalianMahasiswa;
 use App\Models\Skripsi;
+use App\Models\SkripsiBimbinganSesi;
 use App\Models\SkripsiDokumen;
 use App\Models\User;
 use App\Services\SkripsiRevisiService;
@@ -13,6 +14,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
@@ -206,36 +209,106 @@ class BimbinganSkripsiController extends BaseMahasiswaController
         }
 
         if ($isPersistedStudent) {
-            if ($dokumenModel !== null) {
-                [$rowStatus, $rowBadge] = match ($dokumenModel->status_draf) {
-                    'Siap Sidang Skripsi' => ['Selesai', 'success'],
-                    'Draf Sedang Direview', 'Bimbingan Terjadwal' => ['ACC', 'primary'],
-                    default => ['Proses', 'warning'],
+            $sesiRows = SkripsiBimbinganSesi::where('mahasiswa_id', $user->id)
+                ->latest('id')
+                ->get();
+
+            $scheduledSesi = $sesiRows
+                ->filter(fn (SkripsiBimbinganSesi $s): bool => $s->status === 'ACC' && $s->tanggal_bimbingan !== null)
+                ->sortBy('tanggal_bimbingan')
+                ->first();
+
+            if ($scheduledSesi !== null && $scheduledSesi->tanggal_bimbingan !== null) {
+                $daysDiff = (int) now()->startOfDay()->diffInDays($scheduledSesi->tanggal_bimbingan->copy()->startOfDay(), false);
+                $sisaLabel = match (true) {
+                    $daysDiff === 0 => 'Hari Ini (H-0)',
+                    $daysDiff === 1 => 'Besok (H-1)',
+                    $daysDiff > 1 => 'H-'.$daysDiff.' Hari Lagi',
+                    default => 'Jadwal Terlewat',
                 };
 
                 $jadwalTerdekat = [
+                    'judul' => $scheduledSesi->bab_topik,
+                    'tanggal' => $scheduledSesi->tanggal_bimbingan->translatedFormat('l, d M Y'),
+                    'waktu' => $scheduledSesi->waktu_bimbingan ?: '09.30 - 11.00 WIB',
+                    'tempat' => $scheduledSesi->tempat ?: (string) config('simbim.ruang_prodi'),
+                    'sisa' => $sisaLabel,
+                    'is_h1' => $daysDiff >= 0 && $daysDiff <= 1,
+                ];
+            } elseif ($dokumenModel !== null) {
+                $jadwalTerdekat = [
                     'judul' => $dokumenModel->bab_aktif,
-                    'tanggal' => $dokumenModel->updated_at?->translatedFormat('d M Y') ?? '-',
+                    'tanggal' => $dokumenModel->status_draf === 'Bimbingan Terjadwal'
+                        ? now()->addDay()->translatedFormat('l, d M Y')
+                        : ($dokumenModel->updated_at?->translatedFormat('d M Y') ?? '-'),
                     'waktu' => ($dokumenModel->updated_at?->translatedFormat('H.i') ?? '-').' WIB',
                     'tempat' => (string) config('simbim.ruang_prodi'),
-                    'sisa' => $dokumenModel->status_draf,
+                    'sisa' => $dokumenModel->status_draf === 'Bimbingan Terjadwal' ? 'Besok (H-1)' : $dokumenModel->status_draf,
                     'is_h1' => $dokumenModel->status_draf === 'Bimbingan Terjadwal',
                 ];
+            } else {
+                $jadwalTerdekat = [
+                    'judul' => 'Belum ada jadwal bimbingan skripsi',
+                    'tanggal' => 'Belum Ada Jadwal',
+                    'waktu' => '-',
+                    'tempat' => (string) config('simbim.ruang_prodi'),
+                    'sisa' => 'Menunggu Pengajuan',
+                    'is_h1' => false,
+                ];
+            }
+
+            if ($sesiRows->isNotEmpty()) {
+                $riwayatBimbingan = $sesiRows->map(function (SkripsiBimbinganSesi $sesi) use ($dokumenModel): array {
+                    $statusLabel = $sesi->status ?: 'Proses';
+                    $downloadUrl = null;
+                    if (! empty($sesi->file_path)) {
+                        $downloadUrl = route('mahasiswa.bimbingan-skripsi.sesi.download', $sesi->id);
+                    } elseif ($dokumenModel !== null && $sesi->nama_file === $dokumenModel->nama_file) {
+                        $downloadUrl = route('mahasiswa.bimbingan-skripsi.download', $dokumenModel->id);
+                    }
+
+                    return [
+                        'id' => $sesi->id,
+                        'sesi_id' => $sesi->id,
+                        'dokumen_id' => $sesi->skripsi_dokumen_id,
+                        'tanggal' => $sesi->status === 'Proses' ? null : $sesi->tanggal_bimbingan?->translatedFormat('d M Y'),
+                        'waktu' => $sesi->waktu_bimbingan ?: '09.30 - 11.00 WIB',
+                        'topik' => $sesi->bab_topik,
+                        'dokumen' => $sesi->nama_file,
+                        'download_url' => $downloadUrl,
+                        'dokumentasi_url' => route('mahasiswa.bimbingan-skripsi.sesi.dokumentasi', $sesi->id),
+                        'status' => $statusLabel,
+                        'badge' => SkripsiBimbinganSesi::badgeForStatus($statusLabel),
+                        'catatan' => $sesi->catatan_dosen ?: ($sesi->detail_agenda ?: '-'),
+                        'foto' => $sesi->foto_dokumentasi ? route('mahasiswa.bimbingan-skripsi.sesi.foto', $sesi->id) : null,
+                    ];
+                })->values()->all();
+            } elseif ($dokumenModel !== null) {
+                $rowStatus = SkripsiBimbinganSesi::statusFromDraftStatus($dokumenModel->status_draf);
+                $rowBadge = SkripsiBimbinganSesi::badgeForStatus($rowStatus);
 
                 $riwayatBimbingan = [
                     [
                         'id' => $dokumenModel->id,
-                        'tanggal' => $dokumenModel->updated_at?->translatedFormat('d M Y'),
+                        'sesi_id' => null,
+                        'dokumen_id' => $dokumenModel->id,
+                        'tanggal' => $rowStatus === 'Proses' ? null : $dokumenModel->updated_at?->translatedFormat('d M Y'),
                         'waktu' => ($dokumenModel->updated_at?->translatedFormat('H.i') ?? '-').' WIB',
                         'topik' => $dokumenModel->bab_aktif,
                         'dokumen' => $dokumenModel->nama_file,
+                        'download_url' => route('mahasiswa.bimbingan-skripsi.download', $dokumenModel->id),
+                        'dokumentasi_url' => route('mahasiswa.bimbingan-skripsi.dokumentasi', $dokumenModel->id),
                         'status' => $rowStatus,
                         'badge' => $rowBadge,
                         'catatan' => $dokumenModel->catatan_akhir_dosen ?: ('Status draf: '.$dokumenModel->status_draf),
                         'foto' => $dokumenModel->foto_dokumentasi ? route('mahasiswa.bimbingan-skripsi.foto', $dokumenModel->id) : null,
                     ],
                 ];
+            } else {
+                $riwayatBimbingan = [];
+            }
 
+            if ($dokumenModel !== null) {
                 $catatanPembimbing = $dokumenModel->komentars
                     ->sortByDesc('id')
                     ->take(5)
@@ -264,15 +337,6 @@ class BimbinganSkripsiController extends BaseMahasiswaController
                     ],
                 ];
             } else {
-                $jadwalTerdekat = [
-                    'judul' => 'Belum ada jadwal bimbingan skripsi',
-                    'tanggal' => 'Belum Ada Jadwal',
-                    'waktu' => '-',
-                    'tempat' => (string) config('simbim.ruang_prodi'),
-                    'sisa' => 'Menunggu Pengajuan',
-                    'is_h1' => false,
-                ];
-                $riwayatBimbingan = [];
                 $catatanPembimbing = [];
                 $notifikasi = [
                     [
@@ -374,6 +438,10 @@ class BimbinganSkripsiController extends BaseMahasiswaController
         $riwayatBimbinganPaginated = $this->paginateItems($riwayatBimbingan, 6);
         $semesterBerjalan = $perwalian?->semester_berjalan !== null ? (int) $perwalian->semester_berjalan : 7;
         $isEligibleSemester = $semesterBerjalan >= 7;
+        $skripsiModel = $isPersistedStudent
+            ? Skripsi::where('mahasiswa_id', $user->id)->latest('updated_at')->first()
+            : null;
+        $remindWhatsapp = $user ? $this->buildRemindWhatsappPayload($user, $dokumenModel, $skripsiModel) : null;
 
         return view('mahasiswa.bimbingan_skripsi', [
             'mahasiswa' => $mahasiswa,
@@ -385,6 +453,7 @@ class BimbinganSkripsiController extends BaseMahasiswaController
             'active_dokumen_id' => $activeDokumenId,
             'ringkasan' => $ringkasan,
             'jadwal_terdekat' => $jadwalTerdekat,
+            'remind_whatsapp' => $remindWhatsapp,
             'riwayat_bimbingan' => $riwayatBimbinganPaginated,
             'progres_bab' => $progresBab,
             'catatan_pembimbing' => $catatanPembimbing,
@@ -435,25 +504,64 @@ class BimbinganSkripsiController extends BaseMahasiswaController
         if ($existing === null) {
             $dokumen = $this->revisiService->createStudentInitialDraft($user, $validated, $file);
 
+            NotifikasiSistem::notifyUser(
+                $dokumen->dosen_pembimbing_id,
+                'Pengajuan Bimbingan Skripsi Baru',
+                $user->name.' mengajukan bimbingan '.$dokumen->bab_aktif.'.',
+                'bimbingan_skripsi',
+                route('dosen.bimbingan.pengajuan')
+            );
+
             return back()->with('success', 'Pengajuan & draf awal skripsi ('.$dokumen->nama_file.') berhasil dikirim ke Dosen Pembimbing.')
-                ->with('active_tab', $file !== null ? 'review' : 'tabel');
+                ->with('active_tab', 'tabel');
         }
 
-        if ($file !== null || ! empty(trim((string) ($validated['detail_agenda'] ?? '')))) {
-            $this->revisiService->storeStudentRevisionUpload(
+        $sesiNamaFile = $existing->nama_file;
+        $sesiFilePath = null;
+
+        if ($file !== null) {
+            $updated = $this->revisiService->storeStudentRevisionUpload(
                 $existing,
                 $file,
-                $file === null ? trim((string) $validated['detail_agenda']) : null,
+                null,
                 $validated['bab_aktif']
             );
+            $sesiNamaFile = $updated->nama_file;
+            $sesiFilePath = $updated->file_path;
+        } else {
+            $existing->update([
+                'bab_aktif' => trim($validated['bab_aktif']),
+                'status_draf' => 'Menunggu Review Dosen',
+                'badge_status' => SkripsiDokumen::badgeForStatus('Menunggu Review Dosen'),
+            ]);
         }
+
+        SkripsiBimbinganSesi::create([
+            'skripsi_dokumen_id' => $existing->id,
+            'mahasiswa_id' => $user->id,
+            'dosen_pembimbing_id' => $existing->dosen_pembimbing_id,
+            'bab_topik' => trim($validated['bab_aktif']),
+            'detail_agenda' => trim($validated['detail_agenda']),
+            'nama_file' => $sesiNamaFile,
+            'file_path' => $sesiFilePath,
+            'tempat' => (string) config('simbim.ruang_prodi'),
+            'status' => 'Proses',
+        ]);
 
         if (! empty($validated['judul_skripsi'])) {
             $existing->update(['judul_skripsi' => trim($validated['judul_skripsi'])]);
         }
 
-        return back()->with('success', 'Pengajuan bimbingan skripsi terbaru berhasil diperbarui dan disinkronkan ke Dosen Pembimbing.')
-            ->with('active_tab', $file !== null ? 'review' : 'tabel');
+        NotifikasiSistem::notifyUser(
+            $existing->dosen_pembimbing_id,
+            'Pengajuan Bimbingan Skripsi Baru',
+            $user->name.' mengajukan bimbingan '.$validated['bab_aktif'].'.',
+            'bimbingan_skripsi',
+            route('dosen.bimbingan.pengajuan')
+        );
+
+        return back()->with('success', 'Pengajuan bimbingan skripsi terbaru berhasil ditambahkan dan menunggu konfirmasi Dosen Pembimbing.')
+            ->with('active_tab', 'tabel');
     }
 
     /**
@@ -714,7 +822,112 @@ class BimbinganSkripsiController extends BaseMahasiswaController
     }
 
     /**
-     * Simpan pengingat bimbingan skripsi H-1 ke tabel notifikasi sistem untuk Dosen Pembimbing.
+     * Simpan dokumentasi foto webcam pada baris sesi bimbingan skripsi.
+     */
+    public function storeSesiDokumentasi(Request $request, SkripsiBimbinganSesi $sesi): JsonResponse
+    {
+        $user = Auth::user();
+        abort_if(
+            ! $user || ((int) $sesi->mahasiswa_id !== (int) $user->id && ! $user->hasGlobalMonitoringAccess()),
+            403,
+            'Anda tidak berwenang mengunggah dokumentasi untuk sesi ini.'
+        );
+
+        $path = $this->storeWebcamDokumentasi($request, 'skripsi', $sesi->id, $sesi->foto_dokumentasi);
+        $sesi->update(['foto_dokumentasi' => $path]);
+        if ($sesi->skripsiDokumen) {
+            $sesi->skripsiDokumen->update(['foto_dokumentasi' => $path]);
+        }
+
+        NotifikasiSistem::notifyUser(
+            $sesi->dosen_pembimbing_id,
+            'Dokumentasi Bimbingan Skripsi Diunggah',
+            ($user->name ?: 'Mahasiswa').' mengunggah foto dokumentasi sesi '.$sesi->bab_topik.'.',
+            'bimbingan_skripsi',
+            route('dosen.riwayat-bimbingan')
+        );
+
+        return response()->json([
+            'message' => 'Dokumentasi foto bimbingan skripsi berhasil disimpan ke database.',
+            'foto_url' => route('mahasiswa.bimbingan-skripsi.sesi.foto', $sesi->id),
+        ]);
+    }
+
+    /**
+     * Tampilkan foto dokumentasi tersimpan pada sesi bimbingan skripsi.
+     */
+    public function showSesiFoto(SkripsiBimbinganSesi $sesi): Response
+    {
+        $user = Auth::user();
+        $isAllowed = $user && (
+            (int) $sesi->mahasiswa_id === (int) $user->id
+            || (int) $sesi->dosen_pembimbing_id === (int) $user->id
+            || $user->isDewanSkripsi()
+            || $user->hasGlobalMonitoringAccess()
+        );
+        abort_if(! $isAllowed, 403);
+
+        return $this->serveWebcamDokumentasi($sesi->foto_dokumentasi);
+    }
+
+    /**
+     * Unduh lampiran draf pada suatu sesi bimbingan skripsi.
+     */
+    public function downloadSesiFile(SkripsiBimbinganSesi $sesi): Response
+    {
+        $user = Auth::user();
+        $isAllowed = $user && (
+            (int) $sesi->mahasiswa_id === (int) $user->id
+            || (int) $sesi->dosen_pembimbing_id === (int) $user->id
+            || $user->isDewanSkripsi()
+            || $user->hasGlobalMonitoringAccess()
+        );
+        abort_if(! $isAllowed, 403);
+
+        if (! empty($sesi->file_path) && Storage::disk('local')->exists($sesi->file_path)) {
+            return Storage::disk('local')->download($sesi->file_path, $sesi->nama_file ?: 'Draf_Skripsi.pdf');
+        }
+
+        abort(404);
+    }
+
+    /**
+     * Siapkan payload tautan dan konfigurasi pengiriman WhatsApp pengingat bimbingan H-1.
+     *
+     * @return array{dosen_id: ?int, dosen_nama: string, number: string, message: string, url: string, gateway_configured: bool}
+     */
+    protected function buildRemindWhatsappPayload(User $user, ?SkripsiDokumen $dokumen = null, ?Skripsi $skripsi = null): array
+    {
+        $dosenId = $dokumen?->dosen_pembimbing_id ?? $skripsi?->pembimbing_1_id;
+        $dosenUser = $dosenId ? User::find((int) $dosenId) : null;
+        $dosenNama = $dosenUser?->name ?? $skripsi?->nama_pembimbing_1 ?? 'Dosen Pembimbing';
+
+        $rawPhone = (string) ($dosenUser?->telepon ?? $dosenUser?->no_hp ?? config('simbim.whatsapp.test_number', '083820870585'));
+        $digits = preg_replace('/\D+/', '', $rawPhone) ?: '083820870585';
+        $whatsappNumber = str_starts_with($digits, '0')
+            ? '62'.substr($digits, 1)
+            : (str_starts_with($digits, '62') ? $digits : '62'.$digits);
+
+        $babLabel = $dokumen?->bab_aktif ?: 'bimbingan skripsi';
+        $nimLabel = $user->nomor_induk ?: '-';
+        $whatsappMessage = "Halo Bapak/Ibu {$dosenNama},\n\n"
+            ."Saya {$user->name} (NIM: {$nimLabel}) izin mengirimkan pengingat jadwal bimbingan skripsi ({$babLabel}) melalui BIMASTI.\n"
+            .'Terima kasih atas waktu dan bimbingannya.';
+        $whatsappUrl = 'https://wa.me/'.$whatsappNumber.'?text='.rawurlencode($whatsappMessage);
+        $gatewayConfigured = ! empty(config('simbim.whatsapp.api_url')) && ! empty(config('simbim.whatsapp.api_token'));
+
+        return [
+            'dosen_id' => $dosenId ? (int) $dosenId : null,
+            'dosen_nama' => $dosenNama,
+            'number' => $whatsappNumber,
+            'message' => $whatsappMessage,
+            'url' => $whatsappUrl,
+            'gateway_configured' => $gatewayConfigured,
+        ];
+    }
+
+    /**
+     * Simpan pengingat bimbingan skripsi H-1 ke tabel notifikasi sistem dan kirim ke WhatsApp Dosen Pembimbing.
      */
     public function remindDosen(Request $request): JsonResponse
     {
@@ -723,11 +936,11 @@ class BimbinganSkripsiController extends BaseMahasiswaController
 
         $dokumen = SkripsiDokumen::where('mahasiswa_id', $user->id)->latest('updated_at')->first();
         $skripsi = Skripsi::where('mahasiswa_id', $user->id)->latest('updated_at')->first();
-        $dosenId = $dokumen?->dosen_pembimbing_id ?? $skripsi?->pembimbing_1_id;
+        $payload = $this->buildRemindWhatsappPayload($user, $dokumen, $skripsi);
 
-        if ($dosenId) {
+        if ($payload['dosen_id'] !== null) {
             NotifikasiSistem::notifyUser(
-                (int) $dosenId,
+                $payload['dosen_id'],
                 'Pengingat Bimbingan Skripsi H-1',
                 $user->name.' mengirimkan pengingat jadwal bimbingan skripsi bersama Anda.',
                 'bimbingan_skripsi',
@@ -735,9 +948,58 @@ class BimbinganSkripsiController extends BaseMahasiswaController
             );
         }
 
+        $gatewaySent = false;
+        $gatewayError = null;
+        if ($payload['gateway_configured']) {
+            $apiUrl = (string) config('simbim.whatsapp.api_url');
+            $apiToken = (string) config('simbim.whatsapp.api_token');
+
+            try {
+                $gatewayResponse = Http::timeout(8)
+                    ->withHeaders(['Authorization' => $apiToken])
+                    ->post($apiUrl, [
+                        'target' => $payload['number'],
+                        'message' => $payload['message'],
+                    ]);
+
+                $jsonStatus = $gatewayResponse->json('status');
+                if ($gatewayResponse->successful() && $jsonStatus !== false) {
+                    $gatewaySent = true;
+                } else {
+                    $gatewayError = (string) ($gatewayResponse->json('reason') ?? $gatewayResponse->json('message') ?? 'HTTP '.$gatewayResponse->status());
+                    Log::warning('Pengiriman pengingat WhatsApp via gateway gagal.', [
+                        'status' => $gatewayResponse->status(),
+                        'target' => $payload['number'],
+                        'error' => $gatewayError,
+                        'body' => $gatewayResponse->body(),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                $gatewayError = $e->getMessage();
+                Log::warning('Koneksi ke WhatsApp gateway gagal saat mengirim pengingat.', [
+                    'target' => $payload['number'],
+                    'error' => $gatewayError,
+                ]);
+            }
+        }
+
+        if ($gatewaySent) {
+            $responseMessage = "Pengingat bimbingan skripsi telah dikirim otomatis ke WhatsApp {$payload['dosen_nama']} ({$payload['number']}).";
+        } elseif ($payload['gateway_configured']) {
+            $responseMessage = "Notifikasi internal tersimpan, namun pengiriman otomatis via WhatsApp gateway gagal ({$gatewayError}). Silakan klik Buka WhatsApp untuk mengirim manual ke {$payload['dosen_nama']} ({$payload['number']}).";
+        } else {
+            $responseMessage = "Notifikasi internal tersimpan. WhatsApp gateway otomatis belum dikonfigurasi di .env — silakan tekan Kirim pada WhatsApp Web/Aplikasi untuk menghubungi {$payload['dosen_nama']} ({$payload['number']}).";
+        }
+
         return response()->json([
-            'message' => 'Notifikasi pengingat bimbingan skripsi telah disimpan dan dikirimkan ke Dosen Pembimbing.',
-            'notified' => (bool) $dosenId,
+            'message' => $responseMessage,
+            'notified' => $payload['dosen_id'] !== null,
+            'whatsapp_number' => $payload['number'],
+            'whatsapp_message' => $payload['message'],
+            'whatsapp_url' => $payload['url'],
+            'gateway_configured' => $payload['gateway_configured'],
+            'gateway_sent' => $gatewaySent,
+            'gateway_error' => $gatewayError,
         ]);
     }
 }

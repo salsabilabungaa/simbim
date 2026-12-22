@@ -1,6 +1,6 @@
 @extends('layouts.dosen')
 
-@section('title', 'Riwayat Bimbingan Mahasiswa — SIMBIM Dosen')
+@section('title', 'Riwayat Bimbingan Mahasiswa — BIMASTI Dosen')
 @section('page-title', 'Riwayat Bimbingan')
 
 @section('content')
@@ -84,7 +84,7 @@
                     </div>
                 </div>
                 <span class="badge badge-light-success fw-bolder fs-8 align-self-start px-2 py-1">
-                    KRS & Evaluasi IPK
+                    IRS, KRS &amp; Evaluasi IPK
                 </span>
             </div>
         </div>
@@ -166,8 +166,8 @@
                         <th class="ps-4 min-w-40px rounded-start">NO</th>
                         <th class="min-w-130px">TANGGAL & WAKTU</th>
                         <th class="min-w-180px">MAHASISWA</th>
-                        <th class="min-w-140px">JENIS & PERAN</th>
-                        <th class="min-w-220px">BAB & TOPIK</th>
+                        <th class="min-w-140px">JENIS BIMBINGAN</th>
+                        <th class="min-w-220px">TOPIK</th>
                         <th class="min-w-220px">ARAHAN / CATATAN DOSEN</th>
                         <th class="min-w-100px text-center">BUKTI & BERKAS</th>
                         <th class="min-w-90px text-center">STATUS</th>
@@ -201,17 +201,15 @@
                                 </div>
                             </td>
 
-                            <!-- Jenis & Peran -->
+                            <!-- Jenis Bimbingan -->
                             <td>
-                                <span class="badge badge-light-{{ $item['badge_kategori'] }} fw-bolder px-2.5 py-1 fs-8 mb-1 d-inline-block">
+                                <span class="badge badge-light-{{ $item['badge_kategori'] }} fw-bolder px-2.5 py-1 fs-8 d-inline-block">
                                     {{ $item['kategori'] }}
                                 </span>
-                                <div class="text-muted fs-8 fw-bold">{{ $item['peran_dosen'] }}</div>
                             </td>
 
-                            <!-- Bab & Topik -->
+                            <!-- Topik -->
                             <td>
-                                <div class="text-primary fw-bolder fs-8 mb-1">{{ $item['bab'] }}</div>
                                 <div class="text-dark fw-bold fs-7" style="line-height: 1.35; max-width: 250px;">
                                     {{ $item['topik'] }}
                                 </div>
@@ -372,11 +370,9 @@
                         <label class="form-label fw-bolder text-gray-700 fs-7 required">Pilih Mahasiswa</label>
                         <select class="form-select form-select-solid" id="cetak_pilih_mhs" data-control="select2" data-dropdown-parent="#modal_cetak_logbook" data-placeholder="Pilih Mahasiswa" required>
                             <option value="semua">Semua Mahasiswa Bimbingan (Rekap Lengkap Dosen)</option>
-                            <option value="2108107010001">Andi Pratama (2108107010001) - Skripsi</option>
-                            <option value="2108107010034">Cut Nadia Zahra (2108107010034) - Skripsi</option>
-                            <option value="2008107010045">Rahmat Hidayat (2008107010045) - Skripsi</option>
-                            <option value="2108107010088">Siti Aisyah Putri (2108107010088) - Skripsi</option>
-                            <option value="2208107010012">Muhammad Fikri (2208107010012) - Akademik</option>
+                            @foreach ($mahasiswa_options as $opt)
+                                <option value="{{ $opt['nim'] }}">{{ $opt['nama'] }} ({{ $opt['nim'] }}) - {{ $opt['kategori'] }}</option>
+                            @endforeach
                         </select>
                     </div>
 
@@ -462,16 +458,34 @@
 
     function submitCetakLogbook(e) {
         e.preventDefault();
-        const format = document.getElementById('cetak_format').value.toUpperCase();
-        bootstrap.Modal.getInstance(document.getElementById('modal_cetak_logbook')).hide();
+        const mahasiswa = document.getElementById('cetak_pilih_mhs').value || 'semua';
+        const semester = document.getElementById('cetak_semester').value || '2026_genap';
+        const format = document.getElementById('cetak_format').value || 'pdf';
+        const search = document.getElementById('filter_search_riwayat').value.trim();
+        const kategori = document.getElementById('filter_kategori_riwayat').value.trim();
+        const status = document.getElementById('filter_status_riwayat').value.trim();
 
-        Swal.fire({
-            icon: 'success',
-            title: 'Logbook Sedang Diproses',
-            text: 'Dokumen rekapitulasi riwayat bimbingan berformat ' + format + ' sedang di-generate dan akan segera diunduh.',
-            confirmButtonText: 'Selesai',
-            customClass: { confirmButton: 'btn btn-primary' }
-        });
+        const params = new URLSearchParams();
+        params.set('mahasiswa', mahasiswa);
+        params.set('semester', semester);
+        params.set('format', format);
+        if (search) {
+            params.set('search', search);
+        }
+        if (kategori) {
+            params.set('kategori', kategori);
+        }
+        if (status) {
+            params.set('status', status);
+        }
+
+        const modalEl = document.getElementById('modal_cetak_logbook');
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+
+        window.location.href = '{{ route('dosen.riwayat-bimbingan.export') }}?' + params.toString();
     }
 </script>
 @endpush

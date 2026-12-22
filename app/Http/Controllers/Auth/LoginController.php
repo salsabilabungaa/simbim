@@ -100,7 +100,7 @@ class LoginController extends Controller
 
             return redirect()->route('admin.beranda')->with(
                 'success',
-                'Selamat datang di Panel Administrator SIMBIM, '.$user->name.'!'
+                'Selamat datang di Panel Administrator BIMASTI, '.$user->name.'!'
             );
         }
 

@@ -139,12 +139,6 @@
                                 <td>Menentukan hak akses menu pengguna dalam sistem</td>
                             </tr>
                             <tr>
-                                <td class="fw-bolder font-monospace text-primary">program_studi</td>
-                                <td><span class="badge badge-light-secondary fw-bold">Opsional</span></td>
-                                <td>Contoh: <code>Pendidikan Sistem dan Teknologi Informasi (PSTI)</code></td>
-                                <td>Default diisi Pendidikan Sistem dan Teknologi Informasi (PSTI) — UPI jika dikosongkan</td>
-                            </tr>
-                            <tr>
                                 <td class="fw-bolder font-monospace text-primary">password</td>
                                 <td><span class="badge badge-light-secondary fw-bold">Opsional</span></td>
                                 <td>Minimal 6 karakter</td>

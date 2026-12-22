@@ -1,6 +1,6 @@
 @extends('layouts.mahasiswa')
 
-@section('title', 'Bimbingan Akademik — SIMBIM')
+@section('title', 'Bimbingan Akademik — BIMASTI')
 @section('page-title', 'Bimbingan Akademik')
 
 @section('content')
@@ -361,7 +361,7 @@
             <div class="modal-body text-center p-6">
                 <img id="view_foto_img" src="" class="img-fluid rounded-3 border border-gray-300 mb-3 shadow-sm" alt="Foto Dokumentasi Full" />
                 <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
-                    Tervalidasi Sistem SIMBIM
+                    Tervalidasi Sistem BIMASTI
                 </span>
             </div>
         </div>
@@ -504,7 +504,7 @@
 
             context.fillStyle = "#3699ff";
             context.font = "bold 24px Poppins, sans-serif";
-            context.fillText("SIMBIM WEBCAM DOCUMENTATION", 120, 200);
+            context.fillText("BIMASTI WEBCAM DOCUMENTATION", 120, 200);
 
             context.fillStyle = "#ffffff";
             context.font = "16px Poppins, sans-serif";

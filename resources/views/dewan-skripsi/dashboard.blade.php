@@ -42,9 +42,6 @@
                 <a href="{{ route('dewan-skripsi.pembimbing.index') }}" class="btn btn-sm btn-light-primary fw-bolder">
                     Penetapan Pembimbing &amp; SK
                 </a>
-                <a href="{{ route('dewan-skripsi.pusat-cetak.index') }}" class="btn btn-sm btn-light-primary fw-bolder">
-                    Pusat Cetak
-                </a>
                 <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-light fw-bolder">
                     Edit Profil
                 </a>

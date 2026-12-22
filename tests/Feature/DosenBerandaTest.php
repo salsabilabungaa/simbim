@@ -27,6 +27,8 @@ class DosenBerandaTest extends TestCase
         $response->assertSee('Daftar Mahasiswa Bimbingan', false);
         $response->assertSee('Jadwal Bimbingan Terdekat');
         $response->assertSee('Aktivitas', false);
+        $response->assertSee('Status IRS');
+        $response->assertDontSee('class="timeline-label"', false);
     }
 
     public function test_dosen_yang_login_mengakses_root_diarahkan_ke_dashboard_dosen(): void

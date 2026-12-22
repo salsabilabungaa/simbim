@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AkreditasiController as AdminAkreditasiController;
 use App\Http\Controllers\Admin\ApiTokenController as AdminApiTokenController;
 use App\Http\Controllers\Admin\BerandaController as AdminBerandaController;
+use App\Http\Controllers\Admin\DewanWorkflowAdminController;
 use App\Http\Controllers\Admin\MonitoringController as AdminMonitoringController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
@@ -98,6 +99,27 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{laporan}/pesan', [LaporanBimbinganController::class, 'storePesan'])->name('pesan');
         Route::patch('/{laporan}/status', [LaporanBimbinganController::class, 'updateStatus'])->name('status');
     });
+
+    // 7. Alur Tugas Akhir Terhubung Dewan Skripsi (Upload Syarat Kualifikasi, Sidang 15 Berkas, Pasca Sidang 5 Berkas, Logbook & Pusat Cetak)
+    Route::get('/syarat-kualifikasi', [DewanWorkflowAdminController::class, 'syaratKualifikasi'])->name('syarat-kualifikasi.index');
+    Route::post('/syarat-kualifikasi', [DewanWorkflowAdminController::class, 'storeSyaratKualifikasi'])->name('syarat-kualifikasi.store');
+    Route::post('/syarat-kualifikasi/{skripsi}', [DewanWorkflowAdminController::class, 'updateSyaratKualifikasi'])->name('syarat-kualifikasi.update');
+
+    Route::get('/syarat-sidang', [DewanWorkflowAdminController::class, 'syaratSidang'])->name('syarat-sidang.index');
+    Route::post('/syarat-sidang/import', [DewanWorkflowAdminController::class, 'importSyaratSidang'])->name('syarat-sidang.import');
+    Route::get('/syarat-sidang/template/{format}', [DewanWorkflowAdminController::class, 'downloadTemplateSyaratSidang'])->name('syarat-sidang.template');
+    Route::post('/syarat-sidang/{skripsi}', [DewanWorkflowAdminController::class, 'updateSyaratSidang'])->name('syarat-sidang.update');
+
+    Route::get('/berkas-pasca-sidang', [DewanWorkflowAdminController::class, 'berkasPascaSidang'])->name('berkas-pasca-sidang.index');
+    Route::post('/berkas-pasca-sidang/import', [DewanWorkflowAdminController::class, 'importBerkasPascaSidang'])->name('berkas-pasca-sidang.import');
+    Route::get('/berkas-pasca-sidang/template/{format}', [DewanWorkflowAdminController::class, 'downloadTemplatePascaSidang'])->name('berkas-pasca-sidang.template');
+    Route::post('/berkas-pasca-sidang/{skripsi}', [DewanWorkflowAdminController::class, 'updateBerkasPascaSidang'])->name('berkas-pasca-sidang.update');
+
+    Route::get('/logbook-bimbingan', [DewanWorkflowAdminController::class, 'logbookBimbingan'])->name('logbook-bimbingan.index');
+
+    Route::get('/pusat-cetak', [DewanWorkflowAdminController::class, 'pusatCetak'])->name('pusat-cetak.index');
+    Route::get('/pusat-cetak/pdf', [DewanWorkflowAdminController::class, 'exportPdf'])->name('pusat-cetak.pdf');
+    Route::get('/pusat-cetak/excel', [DewanWorkflowAdminController::class, 'exportExcel'])->name('pusat-cetak.excel');
 });
 
 // Protected Super Admin (Kepala Prodi) Routes: Pemantau seluruh role & kotak masuk laporan kendala
@@ -148,6 +170,9 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasi
     Route::post('/bimbingan-skripsi/dokumen/{dokumen}/upload', [BimbinganSkripsiController::class, 'uploadRevision'])->name('bimbingan-skripsi.upload');
     Route::post('/bimbingan-skripsi/dokumen/{dokumen}/dokumentasi', [BimbinganSkripsiController::class, 'storeDokumentasi'])->name('bimbingan-skripsi.dokumentasi');
     Route::get('/bimbingan-skripsi/dokumen/{dokumen}/foto', [BimbinganSkripsiController::class, 'showDokumentasiFoto'])->name('bimbingan-skripsi.foto');
+    Route::post('/bimbingan-skripsi/sesi/{sesi}/dokumentasi', [BimbinganSkripsiController::class, 'storeSesiDokumentasi'])->name('bimbingan-skripsi.sesi.dokumentasi');
+    Route::get('/bimbingan-skripsi/sesi/{sesi}/foto', [BimbinganSkripsiController::class, 'showSesiFoto'])->name('bimbingan-skripsi.sesi.foto');
+    Route::get('/bimbingan-skripsi/sesi/{sesi}/download', [BimbinganSkripsiController::class, 'downloadSesiFile'])->name('bimbingan-skripsi.sesi.download');
     Route::post('/bimbingan-skripsi/remind', [BimbinganSkripsiController::class, 'remindDosen'])->name('bimbingan-skripsi.remind');
     Route::get('/bimbingan-skripsi/dokumen/{dokumen}/download', [BimbinganSkripsiController::class, 'downloadFile'])->name('bimbingan-skripsi.download');
     Route::get('/bimbingan-skripsi/dokumen/{dokumen}/preview', [BimbinganSkripsiController::class, 'previewFile'])->name('bimbingan-skripsi.preview');
@@ -170,7 +195,9 @@ Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->grou
     // Bagian Bimbingan
     Route::prefix('bimbingan')->name('bimbingan.')->group(function () {
         Route::get('/mahasiswa', [MahasiswaBimbinganController::class, 'index'])->name('mahasiswa');
+        Route::get('/mahasiswa/export', [MahasiswaBimbinganController::class, 'exportExcel'])->name('mahasiswa.export');
         Route::get('/pengajuan', [PengajuanBimbinganController::class, 'index'])->name('pengajuan');
+        Route::post('/pengajuan/respon', [PengajuanBimbinganController::class, 'respon'])->name('pengajuan.respon');
 
         // Sesi Diskusi Revisi Skripsi & Komentar Dokumen Langsung
         Route::get('/skripsi/{dokumen}', [DosenSkripsiRevisiController::class, 'show'])->name('skripsi.show');
@@ -184,6 +211,7 @@ Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->grou
 
     // Riwayat Bimbingan
     Route::get('/riwayat-bimbingan', [DosenRiwayatBimbinganController::class, 'index'])->name('riwayat-bimbingan');
+    Route::get('/riwayat-bimbingan/export', [DosenRiwayatBimbinganController::class, 'export'])->name('riwayat-bimbingan.export');
     Route::get('/bimbingan/akademik/{konsultasi}/foto', [BimbinganAkademikController::class, 'showDokumentasiFoto'])->name('bimbingan.akademik.foto');
 
     // Pusat Bantuan (Help): Lapor Mahasiswa Bermasalah Bimbingan + Chat
@@ -202,12 +230,17 @@ Route::middleware(['auth', 'role:dewan_skripsi'])->prefix('dewan-skripsi')->name
     Route::get('/beranda', [DewanSkripsiController::class, 'dashboard'])->name('beranda');
     Route::get('/dashboard', [DewanSkripsiController::class, 'dashboard'])->name('dashboard');
 
-    // 2. Uji Kualifikasi (Verifikasi 5 Portofolio & Plotting 3 Penguji Berbasis Kepakaran)
+    // 2. Uji Kualifikasi (Verifikasi 4 Syarat dari Admin, Plotting Penguji, Jadwal, & Approve)
     Route::get('/kualifikasi', [DewanWorkflowController::class, 'kualifikasi'])->name('kualifikasi.index');
+    Route::post('/kualifikasi/{skripsi}/approve', [DewanWorkflowController::class, 'approveKualifikasi'])->name('kualifikasi.approve');
     Route::post('/kualifikasi/{skripsi}', [DewanWorkflowController::class, 'updateKualifikasi'])->name('kualifikasi.update');
 
-    // 3. Penetapan Pembimbing & Generator SK (2 Alur + Cetak PDF SK)
+    // 3. Penetapan Pembimbing & SK Massal (Import Excel/CSV + SK PDF Massal per Gelombang)
     Route::get('/pembimbing', [DewanWorkflowController::class, 'pembimbing'])->name('pembimbing.index');
+    Route::post('/pembimbing/import', [DewanWorkflowController::class, 'importPembimbing'])->name('pembimbing.import');
+    Route::get('/pembimbing/template/{format}', [DewanWorkflowController::class, 'downloadTemplatePembimbing'])->name('pembimbing.template');
+    Route::post('/pembimbing/terbitkan-sk-massal', [DewanWorkflowController::class, 'terbitkanSkMassalPembimbing'])->name('pembimbing.sk-massal.store');
+    Route::get('/pembimbing/sk-massal', [DewanWorkflowController::class, 'downloadSkMassalPembimbingPdf'])->name('pembimbing.sk-massal.pdf');
     Route::post('/pembimbing/{skripsi}', [DewanWorkflowController::class, 'updatePembimbing'])->name('pembimbing.update');
     Route::get('/pembimbing/{skripsi}/sk-pdf', [DewanWorkflowController::class, 'downloadSkPdf'])->name('pembimbing.sk-pdf');
 
@@ -215,8 +248,11 @@ Route::middleware(['auth', 'role:dewan_skripsi'])->prefix('dewan-skripsi')->name
     Route::get('/plotting', [DewanSkripsiController::class, 'plotting'])->name('plotting');
     Route::post('/plotting/{skripsi}', [DewanSkripsiController::class, 'updatePlotting'])->name('plotting.update');
 
-    // 4. Seminar Proposal (Sempro) & SIAS Flag
+    // 4. Seminar Proposal (Sempro) + Approve + SK Massal Lulus Sempro
     Route::get('/sempro', [DewanWorkflowController::class, 'sempro'])->name('sempro.index');
+    Route::post('/sempro/terbitkan-sk-massal', [DewanWorkflowController::class, 'terbitkanSkMassalSempro'])->name('sempro.sk-massal.store');
+    Route::get('/sempro/sk-massal', [DewanWorkflowController::class, 'downloadSkMassalSemproPdf'])->name('sempro.sk-massal.pdf');
+    Route::post('/sempro/{skripsi}/approve', [DewanWorkflowController::class, 'approveSempro'])->name('sempro.approve');
     Route::post('/sempro/{skripsi}', [DewanWorkflowController::class, 'updateSempro'])->name('sempro.update');
 
     // 5. Monitoring Bimbingan & Progres (Read-Only + Indikator Minimal 12x)
@@ -235,9 +271,10 @@ Route::middleware(['auth', 'role:dewan_skripsi'])->prefix('dewan-skripsi')->name
     Route::post('/verifikasi-pasca-sidang/{skripsi}/lulus', [DewanSkripsiController::class, 'keluarkanStatusLulus'])->name('verifikasi-pasca-sidang.lulus');
     Route::get('/verifikasi-pasca-sidang/{skripsi}/surat-keterangan', [DewanSkripsiController::class, 'cetakSuratKeterangan'])->name('cetak-surat');
 
-    // 7. Jadwal Ujian Terpadu
+    // 7. Jadwal Ujian Terpadu (+ Approve Ujian Terlaksana)
     Route::get('/jadwal-ujian', [DewanWorkflowController::class, 'jadwalUjian'])->name('jadwal-ujian.index');
     Route::post('/jadwal-ujian', [DewanWorkflowController::class, 'storeOrUpdateJadwalUjian'])->name('jadwal-ujian.store');
+    Route::post('/jadwal-ujian/{skripsi}/approve-terlaksana', [DewanWorkflowController::class, 'approveUjianSidangTerlaksana'])->name('jadwal-ujian.approve-terlaksana');
 
     // 8. Logbook Bimbingan (Per Mahasiswa & Cetak Massal)
     Route::get('/logbook', [DewanWorkflowController::class, 'logbook'])->name('logbook.index');
@@ -261,4 +298,5 @@ Route::middleware(['auth', 'role:gkm'])->prefix('gkm')->name('gkm.')->group(func
 Route::middleware('auth')->prefix('profile')->name('profile.')->group(function () {
     Route::get('/edit', [ProfileController::class, 'edit'])->name('edit');
     Route::put('/update', [ProfileController::class, 'update'])->name('update');
+    Route::get('/avatar/{user}/{path}', [ProfileController::class, 'avatar'])->where('path', '.*')->name('avatar');
 });

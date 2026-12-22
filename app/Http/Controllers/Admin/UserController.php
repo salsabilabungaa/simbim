@@ -88,8 +88,8 @@ class UserController extends Controller
             'name.required' => 'Nama lengkap pengguna wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email ini sudah terdaftar di SIMBIM.',
-            'nomor_induk.unique' => 'Nomor induk (NIM/NIP) ini sudah terdaftar di SIMBIM.',
+            'email.unique' => 'Email ini sudah terdaftar di BIMASTI.',
+            'nomor_induk.unique' => 'Nomor induk (NIM/NIP) ini sudah terdaftar di BIMASTI.',
             'role.required' => 'Peran / Role akun wajib dipilih.',
             'role.in' => 'Peran akun yang dipilih tidak valid.',
             'dosen_wali_id.exists' => 'Dosen Pembimbing Akademik (Dosen Wali) yang dipilih tidak valid.',
@@ -266,7 +266,7 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')->with(
             'success',
-            "Akun {$name} berhasil dihapus dari sistem SIMBIM."
+            "Akun {$name} berhasil dihapus dari sistem BIMASTI."
         );
     }
 

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProfileController extends Controller
 {
@@ -50,7 +51,7 @@ class ProfileController extends Controller
         };
 
         $mahasiswa = [
-            'nama' => $user?->name ?? 'Pengguna SIMBIM',
+            'nama' => $user?->name ?? 'Pengguna BIMASTI',
             'nim' => $user?->nomor_induk ?? ($user?->nim ?? '-'),
             'program_studi' => $user?->program_studi ?? config('simbim.prodi'),
             'semester' => 'Semester Aktif',
@@ -92,6 +93,7 @@ class ProfileController extends Controller
             'bidang_kepakaran' => ['nullable', 'string', 'max:120'],
             'angkatan' => ['nullable', 'string', 'max:10'],
             'foto_profil' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'foto_profil_data' => ['nullable', 'string', 'max:7000000'],
         ];
 
         // Validasi nomor identitas (NIM untuk mahasiswa, NIP/Nomor Induk untuk peran lainnya)
@@ -152,7 +154,7 @@ class ProfileController extends Controller
             }
         }
 
-        // 3. Penanganan upload foto profil
+        // 3. Penanganan upload foto profil (file upload standar atau fallback data URL terkompresi)
         if ($request->hasFile('foto_profil')) {
             if ($user->foto_profil && Storage::disk('public')->exists($user->foto_profil)) {
                 Storage::disk('public')->delete($user->foto_profil);
@@ -160,6 +162,20 @@ class ProfileController extends Controller
 
             $path = $request->file('foto_profil')->store('avatars', 'public');
             $user->foto_profil = $path;
+        } elseif ($request->filled('foto_profil_data')) {
+            $dataUrl = (string) $request->input('foto_profil_data');
+            if (preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)$/', $dataUrl, $matches)) {
+                $binary = base64_decode($matches[2], true);
+                if ($binary !== false && $binary !== '') {
+                    if ($user->foto_profil && Storage::disk('public')->exists($user->foto_profil)) {
+                        Storage::disk('public')->delete($user->foto_profil);
+                    }
+                    $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
+                    $path = 'avatars/user_'.$user->id.'_'.now()->format('YmdHis').'.'.$ext;
+                    Storage::disk('public')->put($path, $binary);
+                    $user->foto_profil = $path;
+                }
+            }
         } elseif ($request->boolean('hapus_foto')) {
             if ($user->foto_profil && Storage::disk('public')->exists($user->foto_profil)) {
                 Storage::disk('public')->delete($user->foto_profil);
@@ -180,20 +196,30 @@ class ProfileController extends Controller
 
         Auth::setUser($user->fresh());
 
-        // 5. Redirect sesuai role pengguna
-        if ($user->isMahasiswa() && Route::has('berandaMahasiswa')) {
-            return redirect()->route('berandaMahasiswa')->with('success', 'Data profil Anda berhasil diperbarui!');
+        // 5. Tetap berada di halaman Edit Profil agar pengguna langsung melihat hasil simpan
+        return redirect()->route('profile.edit')->with('success', 'Data profil Anda berhasil diperbarui!');
+    }
+
+    /**
+     * Sajikan foto profil pengguna secara aman tanpa bergantung pada symlink public/storage.
+     */
+    public function avatar(User $user, string $path): Response
+    {
+        $cleanPath = ltrim($path, '/');
+        abort_if(empty($user->foto_profil) || ltrim((string) $user->foto_profil, '/') !== $cleanPath, 404);
+
+        if (Storage::disk('public')->exists($user->foto_profil)) {
+            return response()->file(Storage::disk('public')->path($user->foto_profil), [
+                'Cache-Control' => 'no-cache, must-revalidate',
+            ]);
         }
 
-        $targetRoute = match ($user->role) {
-            'super_admin' => 'super-admin.beranda',
-            'admin' => 'admin.beranda',
-            'dosen' => 'dosen.beranda',
-            'dewan_skripsi' => 'dewan-skripsi.beranda',
-            'gkm' => 'gkm.beranda',
-            default => 'mahasiswa.beranda',
-        };
+        if (Storage::disk('local')->exists($user->foto_profil)) {
+            return response()->file(Storage::disk('local')->path($user->foto_profil), [
+                'Cache-Control' => 'no-cache, must-revalidate',
+            ]);
+        }
 
-        return redirect()->route($targetRoute)->with('success', 'Data profil Anda berhasil diperbarui!');
+        abort(404);
     }
 }

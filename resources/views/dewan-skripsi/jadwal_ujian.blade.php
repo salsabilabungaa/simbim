@@ -60,6 +60,7 @@
                         <th>Ruangan / Tautan Daring</th>
                         <th>Tim Penguji</th>
                         <th>Status</th>
+                        <th class="text-start">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="fs-7">
@@ -89,10 +90,26 @@
                             <td>
                                 <span class="badge badge-light-primary fw-bolder fs-8">{{ $ev['status'] }}</span>
                             </td>
+                            <td class="text-start">
+                                @if ($ev['jenis_key'] === 'sidang')
+                                    @if ($ev['skripsi']->ujian_sidang_terlaksana)
+                                        <span class="badge badge-light-success fw-bolder fs-8">Terlaksana</span>
+                                    @else
+                                        <form method="POST" action="{{ route('dewan-skripsi.jadwal-ujian.approve-terlaksana', $ev['skripsi']) }}" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-primary fw-bolder">
+                                                Approve
+                                            </button>
+                                        </form>
+                                    @endif
+                                @else
+                                    <span class="text-muted fs-8">-</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-10">Belum ada jadwal ujian terpublikasi.</td>
+                            <td colspan="6" class="text-center text-muted py-10">Belum ada jadwal ujian terpublikasi.</td>
                         </tr>
                     @endforelse
                 </tbody>

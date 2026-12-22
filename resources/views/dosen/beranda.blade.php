@@ -250,7 +250,7 @@
                                 <th class="min-w-125px">Angkatan & Semester</th>
                                 <th class="min-w-100px">IPK Kumulatif</th>
                                 <th class="min-w-100px">SKS Lulus</th>
-                                <th class="min-w-150px">Status KRS</th>
+                                <th class="min-w-150px">Status IRS</th>
                                 <th class="min-w-100px text-end pe-4 rounded-end">Aksi</th>
                             </tr>
                         </thead>
@@ -282,11 +282,11 @@
                                     </td>
                                     <td>
                                         <span class="badge badge-light-{{ $perwalian['badge_status'] }} fw-bolder fs-8 px-3 py-2">
-                                            {{ $perwalian['status_krs'] }}
+                                            {{ $perwalian['status_irs'] ?? $perwalian['status_krs'] }}
                                         </span>
                                     </td>
                                     <td class="text-end pe-4">
-                                        <button type="button" class="btn btn-sm btn-light-primary fw-bolder fs-8 py-2 px-3" onclick="Swal.fire({icon: 'primary', title: 'Data Akademik Mahasiswa', text: 'KHS dan KRS mahasiswa perwalian {{ $perwalian['nama'] }} akan terintegrasi pada modul berikutnya.', confirmButtonText: 'Tutup', customClass: {confirmButton: 'btn btn-primary'}})">
+                                        <button type="button" class="btn btn-sm btn-light-primary fw-bolder fs-8 py-2 px-3" onclick="Swal.fire({icon: 'info', title: 'Data Akademik Mahasiswa', text: 'IRS {{ $perwalian['nama'] }} dapat disetujui dosen wali, sedangkan berkas KRS dapat diperiksa, dilihat, atau diunduh pada menu Mahasiswa Bimbingan.', confirmButtonText: 'Tutup', customClass: {confirmButton: 'btn btn-primary'}})">
                                             Detail
                                         </button>
                                     </td>
@@ -356,13 +356,13 @@
                 </h3>
             </div>
             <div class="card-body pt-2">
-                <div class="timeline-label">
+                <div class="d-flex flex-column">
                     @foreach ($aktivitas_terbaru as $aktivitas)
-                        <div class="d-flex align-items-start py-3 border-bottom border-gray-100">
+                        <div class="d-flex align-items-start py-3 {{ $loop->last ? '' : 'border-bottom border-gray-100' }}">
                             <div class="d-flex flex-column flex-grow-1">
-                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                                     <span class="fw-bolder text-dark fs-7">{{ $aktivitas['judul'] }}</span>
-                                    <span class="text-muted fs-8">{{ $aktivitas['waktu'] }}</span>
+                                    <span class="text-muted fs-8 text-nowrap">{{ $aktivitas['waktu'] }}</span>
                                 </div>
                                 <span class="text-primary fw-bold fs-8 mb-1">{{ $aktivitas['mahasiswa'] }}</span>
                                 <span class="text-muted fs-8">{{ $aktivitas['keterangan'] }}</span>

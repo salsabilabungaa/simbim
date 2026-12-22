@@ -123,6 +123,25 @@ class WorkflowController extends Controller
     }
 
     /**
+     * Satu tombol Approve Uji Kualifikasi (menentukan Lolos / Tidak Lolos).
+     */
+    public function approveKualifikasi(Request $request, Skripsi $skripsi): RedirectResponse
+    {
+        Gate::authorize('manageDewanWorkflow', $skripsi);
+
+        $keputusan = $request->input('keputusan', 'Lolos') === 'Tidak Lolos' ? 'Tidak Lolos' : 'Lolos';
+
+        $updates = ['status_kualifikasi' => $keputusan];
+        if ($keputusan === 'Lolos' && $skripsi->tahap === 'Uji Kualifikasi') {
+            $updates['tahap'] = 'Penyusunan Proposal';
+        }
+
+        $skripsi->update($updates);
+
+        return back()->with('success', 'Status Uji Kualifikasi '.($skripsi->mahasiswa?->name ?? '')." ditetapkan: {$keputusan}.");
+    }
+
+    /**
      * Menu 3: Penetapan Dosen Pembimbing (2 Alur: Usulan Mahasiswa & Penunjukan Langsung) + Generator SK.
      */
     public function pembimbing(Request $request): View
@@ -158,11 +177,20 @@ class WorkflowController extends Controller
 
         $skripsis = $query->paginate(6)->withQueryString();
         $dosens = $this->dewanService->getDosensByKepakaran($kepakaran);
+        $gelombangList = Skripsi::query()
+            ->whereNotNull('gelombang_sk')
+            ->distinct()
+            ->orderByDesc('gelombang_sk')
+            ->pluck('gelombang_sk')
+            ->filter()
+            ->values()
+            ->all();
 
         return view('dewan-skripsi.pembimbing', [
             'skripsis' => $skripsis,
             'dosens' => $dosens,
             'kepakaranOptions' => $this->dewanService->getKepakaranOptions(),
+            'gelombangList' => $gelombangList,
             'jalur' => $jalur,
             'kepakaran' => $kepakaran,
             'search' => $search,
@@ -172,6 +200,104 @@ class WorkflowController extends Controller
                 'sk_terbit' => Skripsi::whereNotNull('nomor_sk_pembimbing')->count(),
                 'belum_pembimbing' => Skripsi::whereNull('pembimbing_1_id')->count(),
             ],
+        ]);
+    }
+
+    /**
+     * Import massal data plotting pembimbing oleh Dewan Skripsi (mirip import akun Admin).
+     */
+    public function importPembimbing(Request $request): RedirectResponse
+    {
+        Gate::authorize('manageDewanWorkflow', Skripsi::class);
+
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:10240'],
+            'gelombang_sk' => ['required', 'string', 'max:100'],
+        ]);
+
+        $result = $this->dewanService->importPlottingPembimbing(
+            $request->file('file'),
+            trim($validated['gelombang_sk'])
+        );
+
+        return back()
+            ->with('success', "Import plotting pembimbing selesai: {$result['imported_count']} berhasil, {$result['skipped_count']} dilewati (Gelombang: {$validated['gelombang_sk']}).")
+            ->with('import_result', $result);
+    }
+
+    /**
+     * Unduh template plotting pembimbing (.xlsx / .csv).
+     */
+    public function downloadTemplatePembimbing(string $format): Response
+    {
+        Gate::authorize('viewAny', Skripsi::class);
+
+        $ext = strtolower($format) === 'xlsx' ? 'xlsx' : 'csv';
+        $path = public_path("templates/template_plotting_pembimbing.{$ext}");
+        abort_if(! file_exists($path), 404, 'Template plotting pembimbing tidak ditemukan.');
+
+        $mime = $ext === 'xlsx'
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            : 'text/csv';
+
+        return response(file_get_contents($path) ?: '', 200, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'attachment; filename="template_plotting_pembimbing.'.$ext.'"',
+        ]);
+    }
+
+    /**
+     * Terbitkan 1 Nomor SK Massal untuk seluruh mahasiswa yang mendaftar di gelombang yang sama.
+     */
+    public function terbitkanSkMassalPembimbing(Request $request): RedirectResponse
+    {
+        Gate::authorize('manageDewanWorkflow', Skripsi::class);
+
+        $validated = $request->validate([
+            'gelombang_sk' => ['required', 'string', 'max:100'],
+            'nomor_sk_pembimbing' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $gelombang = trim($validated['gelombang_sk']);
+        $nomorSk = ! empty($validated['nomor_sk_pembimbing'])
+            ? trim($validated['nomor_sk_pembimbing'])
+            : 'SK-PB-MASSAL/PSTI-PWK/'.date('Y').'/'.strtoupper(substr(md5($gelombang), 0, 5));
+
+        $items = Skripsi::where('gelombang_sk', $gelombang)->get();
+        if ($items->isEmpty()) {
+            return back()->with('warning', "Tidak ada mahasiswa terdaftar pada gelombang '{$gelombang}'.");
+        }
+
+        foreach ($items as $s) {
+            $s->update([
+                'nomor_sk_pembimbing' => $nomorSk,
+                'tanggal_sk_pembimbing' => now()->toDateString(),
+            ]);
+            $this->dewanService->syncSkripsiRelationsToDokumenAndStudent($s);
+            $this->dewanService->dispatchSkPembimbingNotifications($s);
+        }
+
+        return back()->with('success', "SK Massal ({$nomorSk}) berhasil diterbitkan untuk {$items->count()} mahasiswa pada {$gelombang}.");
+    }
+
+    /**
+     * Unduh 1 PDF SK Massal Penetapan Pembimbing per gelombang.
+     */
+    public function downloadSkMassalPembimbingPdf(Request $request): Response
+    {
+        Gate::authorize('viewAny', Skripsi::class);
+
+        $gelombang = trim((string) $request->query('gelombang', ''));
+        if ($gelombang === '') {
+            $gelombang = (string) (Skripsi::whereNotNull('gelombang_sk')->latest('updated_at')->value('gelombang_sk') ?: 'Gelombang 1 - '.date('Y'));
+        }
+
+        $pdf = $this->dewanService->generateSkMassalPembimbingPdf($gelombang, $request->user());
+        $slug = 'SK_Massal_Pembimbing_'.preg_replace('/[^A-Za-z0-9_-]+/', '_', $gelombang).'.pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$slug.'"',
         ]);
     }
 
@@ -268,12 +394,21 @@ class WorkflowController extends Controller
         $skripsis = $query->paginate(6)->withQueryString();
         $dosens = $this->dewanService->getDosensByKepakaran($kepakaran);
         $allDosens = $this->dewanService->getDosensByKepakaran();
+        $gelombangSemproList = Skripsi::query()
+            ->whereNotNull('gelombang_sempro')
+            ->distinct()
+            ->orderByDesc('gelombang_sempro')
+            ->pluck('gelombang_sempro')
+            ->filter()
+            ->values()
+            ->all();
 
         return view('dewan-skripsi.sempro', [
             'skripsis' => $skripsis,
             'dosens' => $dosens,
             'allDosens' => $allDosens,
             'kepakaranOptions' => $this->dewanService->getKepakaranOptions(),
+            'gelombangSemproList' => $gelombangSemproList,
             'statusSempro' => $statusSempro,
             'kepakaran' => $kepakaran,
             'search' => $search,
@@ -283,6 +418,89 @@ class WorkflowController extends Controller
                 'revisi' => Skripsi::where('status_sempro', 'Revisi Proposal')->count(),
                 'sias_ready' => Skripsi::where('siap_input_sias', true)->count(),
             ],
+        ]);
+    }
+
+    /**
+     * Satu tombol Approve Seminar Proposal -> Lulus Sempro & terhubung ke Monitoring Bimbingan & Progres.
+     */
+    public function approveSempro(Request $request, Skripsi $skripsi): RedirectResponse
+    {
+        Gate::authorize('manageDewanWorkflow', $skripsi);
+
+        $gelombang = trim((string) ($request->input('gelombang_sempro') ?: ($skripsi->gelombang_sempro ?: 'Gelombang 1 - '.date('Y'))));
+
+        $skripsi->update([
+            'status_sempro' => 'Fix/Disetujui',
+            'siap_input_sias' => true,
+            'gelombang_sempro' => $gelombang,
+            'tahap' => in_array($skripsi->tahap, ['Uji Kualifikasi', 'Penyusunan Proposal', 'Seminar Proposal'], true)
+                ? 'Proses Bimbingan Aktif'
+                : $skripsi->tahap,
+        ]);
+
+        return back()->with('success', 'Seminar Proposal '.($skripsi->mahasiswa?->name ?? '').' telah di-Approve (Lulus) dan terhubung ke Monitoring Bimbingan & Progres.');
+    }
+
+    /**
+     * Terbitkan 1 Nomor SK Massal Lulus Sempro untuk semua mahasiswa lulus dalam gelombang yang sama.
+     */
+    public function terbitkanSkMassalSempro(Request $request): RedirectResponse
+    {
+        Gate::authorize('manageDewanWorkflow', Skripsi::class);
+
+        $validated = $request->validate([
+            'gelombang_sempro' => ['required', 'string', 'max:100'],
+            'nomor_sk_sempro' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $gelombang = trim($validated['gelombang_sempro']);
+        $nomorSk = ! empty($validated['nomor_sk_sempro'])
+            ? trim($validated['nomor_sk_sempro'])
+            : 'SK-SP-MASSAL/PSTI-PWK/'.date('Y').'/'.strtoupper(substr(md5($gelombang), 0, 5));
+
+        $items = Skripsi::where('status_sempro', 'Fix/Disetujui')
+            ->where(function (Builder $q) use ($gelombang): void {
+                $q->where('gelombang_sempro', $gelombang)->orWhereNull('gelombang_sempro');
+            })
+            ->get();
+
+        if ($items->isEmpty()) {
+            return back()->with('warning', 'Belum ada mahasiswa lulus Seminar Proposal untuk diterbitkan SK Massal.');
+        }
+
+        foreach ($items as $s) {
+            $s->update([
+                'gelombang_sempro' => $gelombang,
+                'nomor_sk_sempro' => $nomorSk,
+                'tanggal_sk_sempro' => now()->toDateString(),
+                'tahap' => in_array($s->tahap, ['Uji Kualifikasi', 'Penyusunan Proposal', 'Seminar Proposal'], true)
+                    ? 'Proses Bimbingan Aktif'
+                    : $s->tahap,
+            ]);
+        }
+
+        return back()->with('success', "SK Massal Lulus Sempro ({$nomorSk}) berhasil diterbitkan untuk {$items->count()} mahasiswa dan tersambung ke Monitoring Bimbingan.");
+    }
+
+    /**
+     * Unduh 1 PDF SK Massal Lulus Seminar Proposal per gelombang.
+     */
+    public function downloadSkMassalSemproPdf(Request $request): Response
+    {
+        Gate::authorize('viewAny', Skripsi::class);
+
+        $gelombang = trim((string) $request->query('gelombang', ''));
+        if ($gelombang === '') {
+            $gelombang = (string) (Skripsi::whereNotNull('gelombang_sempro')->latest('updated_at')->value('gelombang_sempro') ?: 'Gelombang 1 - '.date('Y'));
+        }
+
+        $pdf = $this->dewanService->generateSkMassalSemproPdf($gelombang, $request->user());
+        $slug = 'SK_Massal_Sempro_'.preg_replace('/[^A-Za-z0-9_-]+/', '_', $gelombang).'.pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$slug.'"',
         ]);
     }
 
@@ -482,7 +700,7 @@ class WorkflowController extends Controller
             'skor_ptesol' => ['nullable', 'integer', 'min:0', 'max:677'],
             'sertifikat_kompetensi' => ['nullable', 'string', 'max:255'],
             'sertifikat_kewirausahaan' => ['nullable', 'string', 'max:255'],
-            'jalur_kelulusan' => ['required', Rule::in(['skripsi', 'artikel'])],
+            'jalur_kelulusan' => ['nullable', Rule::in(['skripsi', 'artikel'])],
             'bukti_publish_artikel' => ['nullable', 'string', 'max:255'],
             'syarat_sidang_terverifikasi_admin' => ['nullable', 'boolean'],
             'penguji_1_id' => ['nullable', Rule::exists('users', 'id')],
@@ -497,16 +715,19 @@ class WorkflowController extends Controller
         $p2 = ! empty($validated['penguji_2_id']) ? User::find((int) $validated['penguji_2_id']) : null;
         $p3 = ! empty($validated['penguji_3_id']) ? User::find((int) $validated['penguji_3_id']) : null;
 
-        $isArtikel = $validated['jalur_kelulusan'] === 'artikel';
+        $jalurKelulusan = $validated['jalur_kelulusan'] ?? ($skripsi->jalur_kelulusan ?: 'skripsi');
+        $isArtikel = $jalurKelulusan === 'artikel';
 
         $updates = [
             'skor_ptesol' => $validated['skor_ptesol'] ?? $skripsi->skor_ptesol,
             'sertifikat_kompetensi' => $validated['sertifikat_kompetensi'] ?? $skripsi->sertifikat_kompetensi,
             'sertifikat_kewirausahaan' => $validated['sertifikat_kewirausahaan'] ?? $skripsi->sertifikat_kewirausahaan,
-            'jalur_kelulusan' => $validated['jalur_kelulusan'],
+            'jalur_kelulusan' => $jalurKelulusan,
             'bukti_publish_artikel' => $validated['bukti_publish_artikel'] ?? $skripsi->bukti_publish_artikel,
             'wajib_revisi_pasca_sidang' => ! $isArtikel,
-            'syarat_sidang_terverifikasi_admin' => $request->boolean('syarat_sidang_terverifikasi_admin'),
+            'syarat_sidang_terverifikasi_admin' => $request->has('syarat_sidang_terverifikasi_admin')
+                ? $request->boolean('syarat_sidang_terverifikasi_admin')
+                : (bool) $skripsi->syarat_sidang_terverifikasi_admin,
             'penguji_1_id' => $p1?->id ?? $skripsi->penguji_1_id,
             'penguji_1_nama' => $p1?->name ?? $skripsi->penguji_1_nama,
             'penguji_2_id' => $p2?->id ?? $skripsi->penguji_2_id,
@@ -711,6 +932,24 @@ class WorkflowController extends Controller
         );
 
         return back()->with('success', "Jadwal {$label} untuk {$skripsi->mahasiswa?->name} berhasil dipublikasikan dan notifikasi terkirim.");
+    }
+
+    /**
+     * Approve Ujian Sidang telah terlaksana di Jadwal Ujian -> membuka input 5 berkas pasca sidang di Admin.
+     */
+    public function approveUjianSidangTerlaksana(Skripsi $skripsi): RedirectResponse
+    {
+        Gate::authorize('manageDewanWorkflow', $skripsi);
+
+        $skripsi->update([
+            'ujian_sidang_terlaksana' => true,
+            'tanggal_approve_sidang_terlaksana' => now(),
+            'status_sidang' => 'Terlaksana',
+            'tahap' => $skripsi->tahap === 'Lulus/Selesai' ? 'Lulus/Selesai' : 'Revisi Final',
+            'status_berkas_pasca_5' => $skripsi->status_berkas_pasca_5 === 'Lengkap' ? 'Lengkap' : 'Belum Lengkap',
+        ]);
+
+        return back()->with('success', 'Ujian sidang '.($skripsi->mahasiswa?->name ?? '').' telah di-approve terlaksana dan diteruskan ke Admin untuk unggah 5 berkas pasca sidang.');
     }
 
     /**

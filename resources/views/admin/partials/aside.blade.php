@@ -167,7 +167,59 @@
                     </a>
                 </div>
 
-                <!-- 5. Pusat Bantuan & Aduan -->
+                <!-- 5. Alur Tugas Akhir & Arsip (Terhubung Dewan Skripsi) -->
+                <div class="menu-item">
+                    <div class="menu-content pt-6 pb-2">
+                        <span class="menu-section text-muted text-uppercase fs-8 ls-1">Syarat &amp; Arsip Tugas Akhir</span>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('admin.syarat-kualifikasi*') ? 'active' : '' }}" href="{{ route('admin.syarat-kualifikasi.index') }}" title="Syarat Uji Kualifikasi (4 Berkas)">
+                        <span class="menu-icon">
+                            <i class="fas fa-clipboard-check fs-4"></i>
+                        </span>
+                        <span class="menu-title">Syarat Uji Kualifikasi</span>
+                    </a>
+                </div>
+
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('admin.syarat-sidang*') ? 'active' : '' }}" href="{{ route('admin.syarat-sidang.index') }}" title="Syarat Ujian Sidang (15 Berkas)">
+                        <span class="menu-icon">
+                            <i class="fas fa-file-alt fs-4"></i>
+                        </span>
+                        <span class="menu-title">Syarat Sidang (15 Berkas)</span>
+                    </a>
+                </div>
+
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('admin.berkas-pasca-sidang*') ? 'active' : '' }}" href="{{ route('admin.berkas-pasca-sidang.index') }}" title="Berkas Pasca Sidang (5 Berkas)">
+                        <span class="menu-icon">
+                            <i class="fas fa-folder-plus fs-4"></i>
+                        </span>
+                        <span class="menu-title">Berkas Pasca Sidang (5)</span>
+                    </a>
+                </div>
+
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('admin.logbook-bimbingan*') ? 'active' : '' }}" href="{{ route('admin.logbook-bimbingan.index') }}" title="Logbook Bimbingan (Min. 12x)">
+                        <span class="menu-icon">
+                            <i class="fas fa-book fs-4"></i>
+                        </span>
+                        <span class="menu-title">Logbook Bimbingan</span>
+                    </a>
+                </div>
+
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('admin.pusat-cetak*') ? 'active' : '' }}" href="{{ route('admin.pusat-cetak.index') }}" title="Pusat Cetak & Arsip Evidence">
+                        <span class="menu-icon">
+                            <i class="fas fa-print fs-4"></i>
+                        </span>
+                        <span class="menu-title">Pusat Cetak &amp; Arsip</span>
+                    </a>
+                </div>
+
+                <!-- 6. Pusat Bantuan & Aduan -->
                 <div class="menu-item">
                     <div class="menu-content pt-6 pb-2">
                         <span class="menu-section text-muted text-uppercase fs-8 ls-1">Pusat Bantuan &amp; Aduan</span>

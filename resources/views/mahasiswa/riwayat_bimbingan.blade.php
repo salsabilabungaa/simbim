@@ -29,6 +29,7 @@
                                 <option value="">Semua Status Bimbingan</option>
                                 <option value="ACC">ACC</option>
                                 <option value="Selesai">Selesai</option>
+                                <option value="Proses">Proses</option>
                                 <option value="Revisi">Revisi</option>
                             </select>
                         </div>
@@ -273,7 +274,7 @@
                     </div>
                     <div class="col-6">
                         <table class="table table-borderless table-sm">
-                            <tr><td class="fw-bold text-muted w-120px">Total Sesi</td><td class="fw-bolder text-dark">: {{ count($riwayat) }} Sesi Terdaftar</td></tr>
+                            <tr><td class="fw-bold text-muted w-120px">Total Sesi</td><td class="fw-bolder text-dark">: <span id="logbook_preview_total_sesi">{{ count($riwayat) }} Sesi Terdaftar</span></td></tr>
                             <tr><td class="fw-bold text-muted">Tanggal Cetak</td><td class="fw-bolder text-dark">: {{ date('d F Y') }}</td></tr>
                             <tr><td class="fw-bold text-muted">Status Logbook</td><td class="fw-bolder text-success">: Terverifikasi Sistem</td></tr>
                         </table>
@@ -294,8 +295,11 @@
                         </thead>
                         <tbody class="fw-bold">
                             @forelse ($riwayat as $idx => $r)
-                                <tr>
-                                    <td class="text-center">{{ $idx + 1 }}</td>
+                                <tr class="row-logbook-preview"
+                                    data-kategori="{{ $r['kategori'] }}"
+                                    data-status="{{ $r['status'] }}"
+                                    data-search="{{ strtolower($r['topik'] . ' ' . $r['dosen'] . ' ' . $r['catatan']) }}">
+                                    <td class="text-center col-preview-no">{{ $idx + 1 }}</td>
                                     <td>{{ $r['tanggal'] }}</td>
                                     <td>{{ $r['kategori'] }}</td>
                                     <td>{{ $r['dosen'] }}</td>
@@ -310,6 +314,11 @@
                                     <td colspan="6" class="text-center text-muted py-4">Belum ada data riwayat bimbingan tercatat.</td>
                                 </tr>
                             @endforelse
+                            @if (count($riwayat) > 0)
+                                <tr id="logbook_preview_empty_filter" style="display: none;">
+                                    <td colspan="6" class="text-center text-muted py-4">Tidak ada data riwayat bimbingan yang sesuai filter.</td>
+                                </tr>
+                            @endif
                         </tbody>
                     </table>
                 </div>
@@ -330,7 +339,10 @@
                 </div>
             </div>
             <div class="modal-footer border-top p-4">
-                <a href="{{ route('mahasiswa.riwayat-bimbingan.pdf') }}" class="btn btn-primary fw-bolder fs-7 px-6">
+                <a id="btn_unduh_kartu_pdf"
+                   href="{{ route('mahasiswa.riwayat-bimbingan.pdf') }}"
+                   data-base-href="{{ route('mahasiswa.riwayat-bimbingan.pdf') }}"
+                   class="btn btn-primary fw-bolder fs-7 px-6">
                     Unduh PDF
                 </a>
                 <button type="button" class="btn btn-secondary fw-bold fs-7 px-4" data-bs-dismiss="modal">Tutup</button>
@@ -361,7 +373,59 @@
         });
 
         window.SimbimUI?.refreshPagination('tabel_riwayat_bimbingan', true);
+        syncLogbookPreviewAndPdfUrl();
     }
+
+    function syncLogbookPreviewAndPdfUrl() {
+        const query = (document.getElementById('filter_search')?.value || '').trim().toLowerCase();
+        const kategori = document.getElementById('filter_kategori')?.value || '';
+        const status = document.getElementById('filter_status')?.value || '';
+
+        const btnPdf = document.getElementById('btn_unduh_kartu_pdf');
+        if (btnPdf) {
+            const baseHref = btnPdf.getAttribute('data-base-href') || btnPdf.getAttribute('href');
+            const params = new URLSearchParams();
+            if (query) params.set('search', document.getElementById('filter_search').value.trim());
+            if (kategori) params.set('kategori', kategori);
+            if (status) params.set('status', status);
+            const qs = params.toString();
+            btnPdf.href = baseHref + (qs ? '?' + qs : '');
+        }
+
+        const previewRows = document.querySelectorAll('#printable_logbook tbody tr.row-logbook-preview');
+        let visibleCount = 0;
+        previewRows.forEach(row => {
+            const rowSearch = row.getAttribute('data-search') || '';
+            const rowKategori = row.getAttribute('data-kategori') || '';
+            const rowStatus = row.getAttribute('data-status') || '';
+
+            const matchSearch = !query || rowSearch.includes(query);
+            const matchKategori = !kategori || rowKategori === kategori;
+            const matchStatus = !status || rowStatus === status;
+            const visible = matchSearch && matchKategori && matchStatus;
+
+            row.style.display = visible ? '' : 'none';
+            if (visible) {
+                visibleCount++;
+                const noCell = row.querySelector('.col-preview-no');
+                if (noCell) noCell.textContent = String(visibleCount);
+            }
+        });
+
+        const totalEl = document.getElementById('logbook_preview_total_sesi');
+        if (totalEl) {
+            totalEl.textContent = visibleCount + ' Sesi Terdaftar';
+        }
+
+        const emptyFilterRow = document.getElementById('logbook_preview_empty_filter');
+        if (emptyFilterRow) {
+            emptyFilterRow.style.display = visibleCount === 0 ? '' : 'none';
+        }
+    }
+
+    document.getElementById('modalCetakLogbook')?.addEventListener('show.bs.modal', function () {
+        syncLogbookPreviewAndPdfUrl();
+    });
 
     function resetFilterRiwayat() {
         document.getElementById('filter_search').value = '';

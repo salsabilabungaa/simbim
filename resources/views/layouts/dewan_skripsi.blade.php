@@ -142,26 +142,6 @@
                                     <span class="menu-title">Jadwal Ujian</span>
                                 </a>
                             </div>
-
-                            <!-- 8. Logbook Bimbingan -->
-                            <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.logbook*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.logbook.index') }}" title="Logbook Bimbingan">
-                                    <span class="menu-icon">
-                                        <i class="fas fa-book fs-4"></i>
-                                    </span>
-                                    <span class="menu-title">Logbook Bimbingan</span>
-                                </a>
-                            </div>
-
-                            <!-- 9. Pusat Cetak & Arsip Evidence -->
-                            <div class="menu-item">
-                                <a class="menu-link {{ request()->routeIs('dewan-skripsi.pusat-cetak*') ? 'active' : '' }}" href="{{ route('dewan-skripsi.pusat-cetak.index') }}" title="Pusat Cetak & Arsip Evidence">
-                                    <span class="menu-icon">
-                                        <i class="fas fa-print fs-4"></i>
-                                    </span>
-                                    <span class="menu-title">Pusat Cetak &amp; Arsip Evidence</span>
-                                </a>
-                            </div>
                         </div>
                     </div>
                 </div>

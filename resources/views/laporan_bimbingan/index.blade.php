@@ -160,7 +160,8 @@
                         <form method="POST" action="{{ route($routePrefix.'.status', $activeLaporan) }}" class="d-flex align-items-center gap-2">
                             @csrf
                             @method('PATCH')
-                            <select name="status" class="form-select form-select-sm form-select-solid fw-bold" onchange="this.form.submit()">
+                            <label class="fs-8 fw-bold text-gray-600 text-nowrap mb-0">Ubah Status:</label>
+                            <select name="status" class="form-select form-select-sm form-select-solid fw-bold w-140px" onchange="this.form.submit()">
                                 <option value="Menunggu" {{ $activeLaporan->status === 'Menunggu' ? 'selected' : '' }}>Menunggu</option>
                                 <option value="Diproses" {{ $activeLaporan->status === 'Diproses' ? 'selected' : '' }}>Diproses</option>
                                 <option value="Selesai" {{ $activeLaporan->status === 'Selesai' ? 'selected' : '' }}>Selesai</option>
@@ -202,15 +203,7 @@
                             <div class="mb-3">
                                 <textarea name="pesan" id="admin_help_reply_input" rows="3" class="form-control form-control-solid fs-7" placeholder="Tulis balasan chat kepada {{ $activeLaporan->pelapor?->name ?? 'pelapor' }}..." required></textarea>
                             </div>
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                <div class="d-flex align-items-center gap-2">
-                                    <label class="fs-8 fw-bold text-gray-600 text-nowrap">Ubah Status:</label>
-                                    <select name="status" class="form-select form-select-sm form-select-solid w-140px">
-                                        <option value="Diproses" {{ $activeLaporan->status !== 'Selesai' ? 'selected' : '' }}>Diproses</option>
-                                        <option value="Selesai" {{ $activeLaporan->status === 'Selesai' ? 'selected' : '' }}>Selesai</option>
-                                        <option value="Menunggu">Menunggu</option>
-                                    </select>
-                                </div>
+                            <div class="d-flex justify-content-end align-items-center gap-2">
                                 <button type="submit" class="btn btn-sm btn-primary fw-bolder px-5">
                                     Kirim Balasan Chat
                                 </button>

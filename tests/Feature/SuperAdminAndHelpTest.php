@@ -37,13 +37,33 @@ class SuperAdminAndHelpTest extends TestCase
     public function test_super_admin_memiliki_wewenang_pemantau_seluruh_role(): void
     {
         $kaprodi = User::factory()->superAdmin()->create();
+        $mahasiswa = User::factory()->mahasiswa()->create(['name' => 'Pelapor Beranda Mhs']);
+        $dosen = User::factory()->dosen()->create(['name' => 'Dosen Terlapor Beranda']);
+
+        $laporan = LaporanBimbingan::create([
+            'pelapor_id' => $mahasiswa->id,
+            'peran_pelapor' => 'mahasiswa',
+            'terlapor_id' => $dosen->id,
+            'kategori' => 'dosen_sulit_dihubungi',
+            'judul' => 'Laporan Terintegrasi Beranda Kaprodi',
+            'status' => 'Menunggu',
+            'last_message_at' => now(),
+        ]);
 
         // Dasbor & monitoring internal Super Admin (termasuk Data Admin & Akreditasi)
         $this->actingAs($kaprodi)->get('/')->assertRedirect(route('super-admin.beranda'));
-        $this->actingAs($kaprodi)->get(route('super-admin.beranda'))
+        $resBeranda = $this->actingAs($kaprodi)->get(route('super-admin.beranda'))
             ->assertStatus(200)
             ->assertSee('Dasbor Pemantauan Terpadu Seluruh Role')
-            ->assertSee('Administrator Sistem');
+            ->assertDontSee('Pemantauan Lintas Role (5 Role Operasional)')
+            ->assertDontSee('Pantau Role Admin')
+            ->assertSee('Laporan Terintegrasi Beranda Kaprodi')
+            ->assertSee('Pelapor Beranda Mhs')
+            ->assertSee('Dosen Terlapor Beranda')
+            ->assertSee(route('super-admin.laporan-bimbingan.index', ['laporan' => $laporan->id]), false);
+
+        $this->assertGreaterThan(0, (int) $resBeranda->viewData('totalPengguna'));
+        $this->assertGreaterThan(0, (int) $resBeranda->viewData('laporanSummary')['total']);
 
         $this->actingAs($kaprodi)->get(route('super-admin.monitoring.mahasiswa.akademik'))->assertStatus(200);
         $this->actingAs($kaprodi)->get(route('super-admin.monitoring.mahasiswa.skripsi'))->assertStatus(200);
@@ -229,16 +249,18 @@ class SuperAdminAndHelpTest extends TestCase
             'pesan' => 'Mahasiswa belum menyerahkan revisi bab 2.',
         ]);
 
-        // Keduanya masuk ke Admin dan Super Admin
-        $this->actingAs($admin)->get(route('admin.laporan-bimbingan.index'))
+        // Keduanya masuk ke Admin dan Super Admin, dan hanya ada satu dropdown "Ubah Status:"
+        $resAdminInbox = $this->actingAs($admin)->get(route('admin.laporan-bimbingan.index'))
             ->assertStatus(200)
             ->assertSee('Dosen sulit dihubungi 2 minggu')
             ->assertSee('Mahasiswa tidak mengumpulkan revisi');
+        $this->assertSame(1, substr_count($resAdminInbox->getContent(), 'Ubah Status:'));
 
-        $this->actingAs($kaprodi)->get(route('super-admin.laporan-bimbingan.index'))
+        $resKaprodiInbox = $this->actingAs($kaprodi)->get(route('super-admin.laporan-bimbingan.index'))
             ->assertStatus(200)
             ->assertSee('Dosen sulit dihubungi 2 minggu')
             ->assertSee('Mahasiswa tidak mengumpulkan revisi');
+        $this->assertSame(1, substr_count($resKaprodiInbox->getContent(), 'Ubah Status:'));
 
         // Admin membalas laporan Mahasiswa
         $this->actingAs($admin)->post(route('admin.laporan-bimbingan.pesan', $laporanMhs), [

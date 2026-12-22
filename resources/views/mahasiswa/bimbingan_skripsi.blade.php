@@ -1,6 +1,6 @@
 @extends('layouts.mahasiswa')
 
-@section('title', 'Bimbingan Skripsi — SIMBIM')
+@section('title', 'Bimbingan Skripsi — BIMASTI')
 @section('page-title', 'Bimbingan Skripsi')
 
 @section('content')
@@ -120,7 +120,16 @@
                         {{ $jadwal_terdekat['tempat'] }}
                     </span>
                     @if (!empty($jadwal_terdekat['is_h1']))
-                        <button type="button" class="btn btn-primary btn-sm fw-bolder px-2.5 py-1 fs-9" onclick="remindDosenPembimbing(this)">
+                        <button type="button"
+                                class="btn btn-primary btn-sm fw-bolder px-2.5 py-1 fs-9"
+                                data-wa-url="{{ $remind_whatsapp['url'] ?? '' }}"
+                                data-wa-number="{{ $remind_whatsapp['number'] ?? '' }}"
+                                data-wa-gateway="{{ !empty($remind_whatsapp['gateway_configured']) ? '1' : '0' }}"
+                                onclick="remindDosenPembimbing(this)">
+                            REMIND DOSEN
+                        </button>
+                    @else
+                        <button type="button" class="btn btn-light btn-sm fw-bolder px-2.5 py-1 fs-9 text-muted cursor-not-allowed" disabled title="Tombol Remind Dosen hanya aktif ketika jadwal bimbingan H-1">
                             REMIND DOSEN
                         </button>
                     @endif
@@ -194,7 +203,11 @@
                                 <td class="text-center">
                                     <div id="doc_draft_container_{{ $item['id'] }}">
                                         @if (!empty($item['dokumen']))
-                                            @if (!empty($active_dokumen_id) && $item['dokumen'] === ($review_dokumen['nama_file'] ?? ''))
+                                            @if (!empty($item['download_url']))
+                                                <a href="{{ $item['download_url'] }}" class="badge badge-light-primary border border-primary border-dashed fw-bolder px-3 py-2 fs-8 text-primary text-hover-underline me-1">
+                                                    {{ $item['dokumen'] }}
+                                                </a>
+                                            @elseif (!empty($active_dokumen_id) && $item['dokumen'] === ($review_dokumen['nama_file'] ?? ''))
                                                 <a href="{{ route('mahasiswa.bimbingan-skripsi.download', $active_dokumen_id) }}" class="badge badge-light-primary border border-primary border-dashed fw-bolder px-3 py-2 fs-8 text-primary text-hover-underline me-1">
                                                     {{ $item['dokumen'] }}
                                                 </a>
@@ -203,13 +216,13 @@
                                                     {{ $item['dokumen'] }}
                                                 </a>
                                             @endif
-                                            @if ($item['status'] === 'ACC' || $item['status'] === 'Selesai' || !empty($active_dokumen_id))
+                                            @if ($item['status'] === 'ACC' || $item['status'] === 'Selesai' || $item['status'] === 'Revisi' || !empty($active_dokumen_id))
                                                 <button type="button" class="btn btn-icon btn-bg-light btn-active-color-primary btn-sm h-25px w-25px" title="Ganti File Draft" onclick="openUploadModal({{ $item['id'] }}, '{{ addslashes($item['topik']) }}')">
                                                     <i class="fas fa-pencil-alt fs-9"></i>
                                                 </button>
                                             @endif
                                         @else
-                                            @if ($item['status'] === 'ACC' || $item['status'] === 'Selesai')
+                                            @if ($item['status'] === 'ACC' || $item['status'] === 'Selesai' || $item['status'] === 'Revisi')
                                                 <button type="button" class="btn btn-sm btn-light-info fw-bolder px-3 py-1.5 fs-8" onclick="openUploadModal({{ $item['id'] }}, '{{ addslashes($item['topik']) }}')">
                                                     Upload Draft
                                                 </button>
@@ -229,6 +242,10 @@
                                     @elseif ($item['status'] === 'ACC')
                                         <span class="badge badge-light-primary fw-bolder px-3 py-2 fs-8">
                                             ACC
+                                        </span>
+                                    @elseif ($item['status'] === 'Revisi')
+                                        <span class="badge badge-light-danger fw-bolder px-3 py-2 fs-8">
+                                            Revisi
                                         </span>
                                     @else
                                         <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
@@ -261,7 +278,10 @@
                                                 Terkirim
                                             </button>
                                         @else
-                                            <button type="button" class="btn btn-sm btn-light-primary fw-bolder px-3 py-1.5" onclick="openWebcamModal({{ $item['id'] }}, '{{ addslashes($item['topik']) }}')">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-light-primary fw-bolder px-3 py-1.5"
+                                                    data-dokumentasi-url="{{ $item['dokumentasi_url'] ?? (! empty($active_dokumen_id) ? route('mahasiswa.bimbingan-skripsi.dokumentasi', $active_dokumen_id) : '') }}"
+                                                    onclick="openWebcamModal({{ $item['id'] }}, '{{ addslashes($item['topik']) }}', this)">
                                                 Ambil Foto
                                             </button>
                                         @endif
@@ -562,7 +582,7 @@
             <div class="modal-body text-center p-6">
                 <img id="view_foto_img" src="" class="img-fluid rounded-3 border border-gray-300 mb-3 shadow-sm" alt="Foto Dokumentasi Full" />
                 <span class="badge badge-light-success fw-bolder px-3 py-2 fs-8">
-                    Tervalidasi Sistem SIMBIM
+                    Tervalidasi Sistem BIMASTI
                 </span>
             </div>
         </div>
@@ -573,6 +593,7 @@
 @push('scripts')
 <script>
     let activeBimbinganId = null;
+    let activeDokumentasiUrl = '';
     let activeUploadBimbinganId = null;
     let webcamStreamTrack = null;
     let capturedDataUrl = null;
@@ -624,8 +645,23 @@
         return false;
     }
 
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = String(text ?? '');
+        return div.innerHTML;
+    }
+
     async function remindDosenPembimbing(btn) {
         if (!btn) return;
+
+        const preUrl = btn.dataset.waUrl || '';
+        const isGatewayConfigured = btn.dataset.waGateway === '1';
+
+        // Buka tautan wa.me secara sinkron di dalam event klik agar tidak diblokir popup blocker browser.
+        if (!isGatewayConfigured && preUrl) {
+            window.open(preUrl, '_blank', 'noopener,noreferrer');
+        }
+
         btn.disabled = true;
         try {
             const res = await fetch("{{ route('mahasiswa.bimbingan-skripsi.remind') }}", {
@@ -636,18 +672,61 @@
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
                 }
             });
+            if (!res.ok) {
+                throw new Error('HTTP ' + res.status);
+            }
+
             const data = await res.json();
-            btn.className = "btn btn-success btn-sm fw-bolder px-2.5 py-1 fs-9";
-            btn.innerHTML = 'TERKIRIM';
-            alert(data.message || "Notifikasi pengingat bimbingan skripsi H-1 telah dikirimkan kepada {{ addslashes($dosen_pembimbing['nama']) }}!");
+            const waUrl = data.whatsapp_url || preUrl;
+            const waSent = data.gateway_sent === true;
+
+            if (waSent) {
+                btn.className = "btn btn-success btn-sm fw-bolder px-2.5 py-1 fs-9";
+                btn.innerHTML = 'TERKIRIM';
+            } else {
+                btn.disabled = false;
+                btn.className = "btn btn-primary btn-sm fw-bolder px-2.5 py-1 fs-9";
+                btn.innerHTML = 'REMIND DOSEN';
+            }
+
+            if (window.Swal) {
+                const title = waSent
+                    ? 'Pengingat WhatsApp Terkirim'
+                    : (data.gateway_configured ? 'Gateway Gagal — Kirim via WhatsApp' : 'Lanjutkan Kirim di WhatsApp');
+                const safeMessage = escapeHtml(data.message || "Pengingat bimbingan skripsi berhasil diproses.");
+                const waButtonHtml = waUrl
+                    ? '<div class="mt-3"><a href="' + escapeHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary fw-bolder">Buka WhatsApp</a></div>'
+                    : '';
+
+                Swal.fire({
+                    icon: waSent ? 'success' : 'info',
+                    title: title,
+                    html: safeMessage + waButtonHtml,
+                    confirmButtonText: 'Tutup',
+                    customClass: { confirmButton: 'btn btn-light' }
+                });
+            } else {
+                alert(data.message || "Pengingat bimbingan skripsi H-1 telah diproses untuk {{ addslashes($dosen_pembimbing['nama']) }}.");
+            }
         } catch (err) {
             btn.disabled = false;
-            alert("Gagal mengirim pengingat bimbingan skripsi.");
+            if (window.Swal) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Memproses Pengingat',
+                    text: 'Gagal menyimpan pengingat bimbingan skripsi ke server.',
+                    confirmButtonText: 'Tutup',
+                    customClass: { confirmButton: 'btn btn-light' }
+                });
+            } else {
+                alert("Gagal mengirim pengingat bimbingan skripsi.");
+            }
         }
     }
 
-    function openWebcamModal(id, topik) {
+    function openWebcamModal(id, topik, triggerBtn) {
         activeBimbinganId = id;
+        activeDokumentasiUrl = triggerBtn?.getAttribute('data-dokumentasi-url') || '';
         capturedDataUrl = null;
         document.getElementById('webcam_topik_title').innerText = topik;
 
@@ -700,7 +779,7 @@
 
             context.fillStyle = "#3699ff";
             context.font = "bold 24px Poppins, sans-serif";
-            context.fillText("SIMBIM SKRIPSI DOCUMENTATION", 110, 200);
+            context.fillText("BIMASTI SKRIPSI DOCUMENTATION", 110, 200);
 
             context.fillStyle = "#ffffff";
             context.font = "16px Poppins, sans-serif";
@@ -755,7 +834,7 @@
 
         @if (! empty($active_dokumen_id))
         try {
-            const url = "{{ route('mahasiswa.bimbingan-skripsi.dokumentasi', ['dokumen' => $active_dokumen_id]) }}";
+            const url = activeDokumentasiUrl || "{{ route('mahasiswa.bimbingan-skripsi.dokumentasi', ['dokumen' => $active_dokumen_id]) }}";
             const res = await fetch(url, {
                 method: 'POST',
                 headers: {
